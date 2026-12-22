@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plan-fitness-v7';
+const CACHE_NAME = 'plan-fitness-v8';
 
 // La base sale de dónde está publicado el propio sw.js: vale para cualquier `base`.
 const BASE = new URL('./', self.location).pathname;
