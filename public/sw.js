@@ -6,7 +6,7 @@ const BASE = new URL('./', self.location).pathname;
 const PRECACHE = [
   BASE,
   `${BASE}index.html`,
-];
+].map(url => new Request(url, { cache: 'reload' }));
 
 // Install: cache shell, skip waiting immediately
 self.addEventListener('install', (e) => {
@@ -56,7 +56,9 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith(
-    fetch(request)
+    // GitHub Pages deja guardar la página 10 minutos: hay que preguntar siempre
+    // si hay una nueva, o la app tarda en actualizarse.
+    fetch(request, origin === self.location.origin ? { cache: 'no-cache' } : undefined)
       .then(res => {
         const clone = res.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(request, clone));

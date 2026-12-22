@@ -28,7 +28,12 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then(reg => {
       // Check for updates every 60 seconds
-      setInterval(() => reg.update(), 60 * 1000);
+      const checkForUpdate = () => { reg.update().catch(() => {}); }; // sin conexión falla, y no pasa nada
+      setInterval(checkForUpdate, 60 * 1000);
+      // En el iPhone la app vuelve de segundo plano sin recargarse
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkForUpdate();
+      });
 
       reg.addEventListener('updatefound', () => {
         const newSW = reg.installing;
