@@ -32,6 +32,14 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const { request } = e;
 
+  // Solo se guardan los archivos de la app y las fuentes. Las llamadas de inicio
+  // de sesión y de datos van directas a la red y no quedan en la caché.
+  const { origin } = new URL(request.url);
+  const isCacheable = origin === self.location.origin
+    || origin === 'https://fonts.googleapis.com'
+    || origin === 'https://fonts.gstatic.com';
+  if (request.method !== 'GET' || !isCacheable) return;
+
   e.respondWith(
     fetch(request)
       .then(res => {

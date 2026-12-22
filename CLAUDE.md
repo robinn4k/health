@@ -26,16 +26,22 @@ npm run build
 - `src/shared/ui/` — Button, Card, ScreenHeader, SegmentedToggle, NoteField, BottomSheet y paletas
 - `src/shared/hooks/` — estado persistente, estado del día y notas
 - `src/shared/storage/` — único sitio que toca localStorage, con las migraciones
+- `src/shared/cloud/` — inicio de sesión con Google y sincronización; `firebase.js` es el único que usa Firebase. Ver `docs/nube.md`
 - `src/styles/globals.css` — variables CSS, fuentes, animaciones
-- `tests/` — tests de migración e historial
+- `tests/` — tests de migración, historial y sincronización
 
 ## Datos guardados (no romper)
 - `workout_log`: `{ "Tue Dec 22 2026_push": { day, exercises: { [id]: [{ kg, reps, done }] } } }`
 - `plan_fitness_notes`: claves `ex_<id>` y `meal_<id>`
 - `plan_fitness_v1`: estado del día, se reinicia al cambiar la fecha
 - `plan_fitness_tab`: última pestaña · `plan_fitness_data_version`: versión del formato
+- `plan_fitness_sync`: qué registros están ya en la nube
 - El `id` de un ejercicio no se cambia ni se reutiliza. `LEGACY_EXERCISE_IDS` está congelado.
 - Para cambiar un formato: migración nueva en `migrations.js` que se pueda repetir sin efecto, con copia previa y tests, y sube `DATA_VERSION`.
+
+## Nube
+- El acceso lo limitan las reglas de Firestore (`firestore.rules`), no el código. No escribas el correo autorizado en el repo: es público.
+- Sin `VITE_FIREBASE_CONFIG` la app debe seguir funcionando solo en local.
 
 ## Estilo
 - Fonts: Playfair Display (headers), Outfit (body), JetBrains Mono (datos)

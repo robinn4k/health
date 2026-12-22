@@ -1,11 +1,17 @@
-import { StrictMode } from 'react';
+import { Fragment, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/globals.css';
 import App from './app/App';
+import CloudGate from './shared/cloud/CloudGate';
+
+// Sin configuración de Firebase la app funciona solo en el dispositivo.
+const Gate = import.meta.env.VITE_FIREBASE_CONFIG ? CloudGate : Fragment;
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <Gate>
+      <App />
+    </Gate>
   </StrictMode>
 );
 

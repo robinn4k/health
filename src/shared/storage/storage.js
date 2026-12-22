@@ -1,5 +1,5 @@
 // Único módulo que lee y escribe en localStorage.
-import { DATA_VERSION, KEYS, loadNotes, loadWorkoutLog } from './migrations';
+import { BACKUP_KEYS, DATA_VERSION, KEYS, loadNotes, loadWorkoutLog } from './migrations';
 
 // Se accede en cada llamada porque Safari puede lanzar un error solo con leer
 // `localStorage` si está bloqueado, y la app debe abrir igualmente.
@@ -22,6 +22,21 @@ function write(key, value) {
   } catch {}
 }
 
+// Avisos: `local` cuando la app guarda entrenos o notas; `replaced` cuando la
+// nube los sustituye y la pantalla debe volver a leerlos.
+function createSignal() {
+  const listeners = new Set();
+  return {
+    emit: () => listeners.forEach(fn => fn()),
+    subscribe: (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+}
+const local = createSignal();
+const replaced = createSignal();
+
 export function getToday() {
   return new Date().toDateString();
 }
@@ -38,11 +53,31 @@ export const storage = {
   saveWorkoutLog: (log) => {
     write(KEYS.workoutLog, log);
     write(KEYS.version, DATA_VERSION);
+    local.emit();
   },
 
   loadNotes: () => loadNotes(store),
-  saveNotes: (notes) => write(KEYS.notes, notes),
+  saveNotes: (notes) => {
+    write(KEYS.notes, notes);
+    local.emit();
+  },
 
   loadTab: () => read(KEYS.tab),
   saveTab: (tab) => write(KEYS.tab, tab),
+
+  // Lo que se guarda en la nube. El estado del día se queda en el móvil.
+  loadSyncable: () => ({ log: loadWorkoutLog(store), notes: loadNotes(store) }),
+  replaceSyncable({ log, notes }) {
+    write(KEYS.workoutLog, log);
+    write(KEYS.notes, notes);
+    replaced.emit();
+  },
+  backupBeforeCloud() {
+    if (read(BACKUP_KEYS.beforeCloud) === null) write(BACKUP_KEYS.beforeCloud, this.loadSyncable());
+  },
+  loadSync: () => read(KEYS.sync),
+  saveSync: (sync) => write(KEYS.sync, sync),
+
+  onLocalChange: local.subscribe,
+  onReplaced: replaced.subscribe,
 };

@@ -32,6 +32,9 @@ npm test
 npm run build
 ```
 
+## Nube
+Inicio de sesión con Google y copia de los datos en Firebase, opcional: [docs/nube.md](docs/nube.md).
+
 ## Deploy
 Cada push a `main` publica en GitHub Pages, bajo `/health/`, con GitHub Actions.
 

@@ -1,5 +1,6 @@
 import BottomNav from './BottomNav';
 import { tabs } from './tabs';
+import { AccountFooter } from '../shared/cloud/CloudGate';
 import { useWorkoutLog } from '../features/workout/useWorkoutLog';
 import { useDailyState } from '../shared/hooks/useDailyState';
 import { useNotes } from '../shared/hooks/useNotes';
@@ -18,6 +19,7 @@ export default function App() {
     <div className="relative z-[1] w-full max-w-[640px] mx-auto min-h-dvh flex flex-col safe-top">
       <div className="flex-1 pb-24">
         <Screen daily={daily} workout={workout} notes={notes} />
+        <AccountFooter />
       </div>
       <BottomNav tabs={tabs} activeId={activeId} onChange={setTabId} />
     </div>
