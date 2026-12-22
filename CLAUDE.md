@@ -16,6 +16,7 @@ npm run build
 - La app se publica en `/health/`: `base` en `vite.config.js`, que debe coincidir con el nombre del repo.
 - `public/sw.js` y `public/manifest.json` usan rutas relativas y `src/main.jsx` usa `import.meta.env.BASE_URL`. No escribas `/health/` en ningún otro sitio.
 - Cada push a `main` publica en GitHub Pages con `.github/workflows/deploy.yml`. No hagas push a `main` sin permiso.
+- `npm run build` firma `sw.js` con la versión (`vite.config.js`): así la app abierta detecta que hay una nueva y se recarga sola.
 - Si cambias la estrategia de caché, sube `CACHE_NAME` en `public/sw.js`.
 
 ## Estructura
