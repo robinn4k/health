@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import NutritionTab from './components/NutritionTab';
 import WorkoutTab from './components/WorkoutTab';
+import { WORKOUT_LOG_KEY, NOTES_KEY, loadWorkoutLog, loadNotes } from './lib/migrations';
 
 const STORAGE_KEY = 'plan_fitness_v1';
-const WORKOUT_LOG_KEY = 'workout_log';
-const NOTES_KEY = 'plan_fitness_notes';
 
 function getToday() {
   return new Date().toDateString();
@@ -27,39 +26,10 @@ function saveState(state) {
   } catch {}
 }
 
-function loadWorkoutLog() {
-  try {
-    const raw = localStorage.getItem(WORKOUT_LOG_KEY);
-    if (raw) {
-      const log = JSON.parse(raw);
-      // Migrate: remove old-format entries (corrupt mixed push/pull data)
-      const migrated = {};
-      for (const [key, entry] of Object.entries(log)) {
-        if (key.includes('_')) {
-          migrated[key] = entry;
-        }
-      }
-      if (Object.keys(migrated).length !== Object.keys(log).length) {
-        localStorage.setItem(WORKOUT_LOG_KEY, JSON.stringify(migrated));
-      }
-      return migrated;
-    }
-  } catch {}
-  return {};
-}
-
 function saveWorkoutLog(log) {
   try {
     localStorage.setItem(WORKOUT_LOG_KEY, JSON.stringify(log));
   } catch {}
-}
-
-function loadNotes() {
-  try {
-    const raw = localStorage.getItem(NOTES_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {}
-  return {};
 }
 
 function saveNotes(notes) {
@@ -68,40 +38,17 @@ function saveNotes(notes) {
   } catch {}
 }
 
-export function getLastWeight(log, dayId, exerciseN) {
-  const dates = Object.keys(log).sort().reverse();
-  for (const date of dates) {
-    const entry = log[date];
-    if (entry.day === dayId && entry.exercises[exerciseN]) {
-      const sets = entry.exercises[exerciseN];
-      const lastWithKg = sets.find(s => s.kg > 0);
-      if (lastWithKg) return lastWithKg.kg;
-    }
-  }
-  return null;
-}
-
 export default function App() {
   const [tab, setTab] = useState('nutrition');
-  const [isTraining, setIsTraining] = useState(true);
-  const [selectedSnacks, setSelectedSnacks] = useState([]);
-  const [openCards, setOpenCards] = useState([]);
-  const [activeDay, setActiveDay] = useState('push');
-  const [workoutLog, setWorkoutLog] = useState({});
-  const [notes, setNotes] = useState({});
-
-  // Load on mount
-  useEffect(() => {
-    const saved = loadState();
-    if (saved) {
-      setIsTraining(saved.isTraining ?? true);
-      setSelectedSnacks(saved.selectedSnacks ?? []);
-      setOpenCards(saved.openCards ?? []);
-      setActiveDay(saved.activeDay ?? 'push');
-    }
-    setWorkoutLog(loadWorkoutLog());
-    setNotes(loadNotes());
-  }, []);
+  // Se carga antes del primer render: si se cargara en un efecto, los efectos de
+  // guardado escribirían antes el estado vacío encima de los datos reales.
+  const [saved] = useState(loadState);
+  const [isTraining, setIsTraining] = useState(saved?.isTraining ?? true);
+  const [selectedSnacks, setSelectedSnacks] = useState(saved?.selectedSnacks ?? []);
+  const [openCards, setOpenCards] = useState(saved?.openCards ?? []);
+  const [activeDay, setActiveDay] = useState(saved?.activeDay ?? 'push');
+  const [workoutLog, setWorkoutLog] = useState(() => loadWorkoutLog(localStorage));
+  const [notes, setNotes] = useState(() => loadNotes(localStorage));
 
   // Save daily state on change
   useEffect(() => {
@@ -145,7 +92,7 @@ export default function App() {
     });
   }
 
-  function updateExerciseSets(exerciseN, sets) {
+  function updateExerciseSets(exerciseId, sets) {
     const key = getToday() + '_' + activeDay;
     setWorkoutLog(prev => ({
       ...prev,
@@ -153,7 +100,7 @@ export default function App() {
         day: activeDay,
         exercises: {
           ...(prev[key]?.exercises || {}),
-          [exerciseN]: sets,
+          [exerciseId]: sets,
         },
       },
     }));

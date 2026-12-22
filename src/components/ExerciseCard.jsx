@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { getLastWeight } from '../App';
+import { getLastWeight } from '../lib/workoutLog';
 
-export default function ExerciseCard({ exercise, palette, index, sets, onUpdateSets, workoutLog, dayId, note, onNoteChange }) {
+export default function ExerciseCard({ exercise, palette, index, sets, onUpdateSets, workoutLog, note, onNoteChange }) {
   const [isOpen, setIsOpen] = useState(false);
   const [showNote, setShowNote] = useState(false);
-  const lastKg = getLastWeight(workoutLog, dayId, exercise.n);
+  const lastKg = getLastWeight(workoutLog, exercise.id);
 
   const defaultSet = { kg: '', reps: '', done: false };
   const currentSets = sets || Array.from({ length: exercise.sets }, () => ({ ...defaultSet }));
@@ -14,21 +14,21 @@ export default function ExerciseCard({ exercise, palette, index, sets, onUpdateS
 
   function updateSet(idx, field, value) {
     const next = currentSets.map((s, i) => i === idx ? { ...s, [field]: value } : s);
-    onUpdateSets(exercise.n, next);
+    onUpdateSets(exercise.id, next);
   }
 
   function toggleDone(idx) {
     const next = currentSets.map((s, i) => i === idx ? { ...s, done: !s.done } : s);
-    onUpdateSets(exercise.n, next);
+    onUpdateSets(exercise.id, next);
   }
 
   function addSet() {
-    onUpdateSets(exercise.n, [...currentSets, { ...defaultSet }]);
+    onUpdateSets(exercise.id, [...currentSets, { ...defaultSet }]);
   }
 
   function removeSet() {
     if (currentSets.length <= 1) return;
-    onUpdateSets(exercise.n, currentSets.slice(0, -1));
+    onUpdateSets(exercise.id, currentSets.slice(0, -1));
   }
 
   return (
