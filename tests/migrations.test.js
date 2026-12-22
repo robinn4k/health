@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LEGACY_EXERCISE_IDS, WORKOUT_LOG_KEY, WORKOUT_LOG_BACKUP_KEY, NOTES_KEY, NOTES_BACKUP_KEY,
+  BACKUP_KEYS, KEYS, LEGACY_EXERCISE_IDS,
   loadNotes, loadWorkoutLog, migrateNotes, migrateWorkoutLog,
-} from '../src/lib/migrations.js';
+} from '../src/shared/storage/migrations.js';
+import { workoutDays } from '../src/features/workout/data/workout.js';
 
 function fakeStorage(initial = {}, { failOn } = {}) {
   const data = { ...initial };
@@ -48,9 +49,9 @@ test('no descarta nada que no sepa traducir', () => {
 
 test('guarda copia exacta antes de migrar, y la segunda vez no cambia nada', () => {
   const raw = JSON.stringify(oldLog());
-  const storage = fakeStorage({ [WORKOUT_LOG_KEY]: raw });
+  const storage = fakeStorage({ [KEYS.workoutLog]: raw });
   const first = loadWorkoutLog(storage);
-  assert.equal(storage.data[WORKOUT_LOG_BACKUP_KEY], raw);
+  assert.equal(storage.data[BACKUP_KEYS.workoutLog], raw);
   const snapshot = { ...storage.data };
   assert.deepEqual(loadWorkoutLog(storage), first);
   assert.deepEqual(storage.data, snapshot);
@@ -58,15 +59,15 @@ test('guarda copia exacta antes de migrar, y la segunda vez no cambia nada', () 
 
 test('si la copia falla, lo guardado no se toca', () => {
   const raw = JSON.stringify(oldLog());
-  const storage = fakeStorage({ [WORKOUT_LOG_KEY]: raw }, { failOn: WORKOUT_LOG_BACKUP_KEY });
+  const storage = fakeStorage({ [KEYS.workoutLog]: raw }, { failOn: BACKUP_KEYS.workoutLog });
   assert.ok(loadWorkoutLog(storage)['Wed Dec 16 2026_push'].exercises['press-banca-plano']);
-  assert.equal(storage.data[WORKOUT_LOG_KEY], raw);
+  assert.equal(storage.data[KEYS.workoutLog], raw);
 });
 
 test('datos ilegibles: se apartan en vez de perderse', () => {
-  const storage = fakeStorage({ [WORKOUT_LOG_KEY]: '{roto' });
+  const storage = fakeStorage({ [KEYS.workoutLog]: '{roto' });
   assert.deepEqual(loadWorkoutLog(storage), {});
-  assert.equal(storage.data[`${WORKOUT_LOG_KEY}_corrupt`], '{roto');
+  assert.equal(storage.data[`${KEYS.workoutLog}_corrupt`], '{roto');
 });
 
 test('sin datos no crea nada', () => {
@@ -79,11 +80,11 @@ test('sin datos no crea nada', () => {
 test('notas: migra las de ejercicios y respeta las de comidas', () => {
   const notes = { ex_push_4: 'asiento 3', ex_pull_4: 'agarre V', meal_cena: 'sin pan', ex_push_99: '?' };
   const raw = JSON.stringify(notes);
-  const storage = fakeStorage({ [NOTES_KEY]: raw });
+  const storage = fakeStorage({ [KEYS.notes]: raw });
   const migrated = loadNotes(storage);
   assert.deepEqual(migrated, {
     ex_butterfly: 'asiento 3', 'ex_remo-polea-baja': 'agarre V', meal_cena: 'sin pan', ex_push_99: '?',
   });
-  assert.equal(storage.data[NOTES_BACKUP_KEY], raw);
+  assert.equal(storage.data[BACKUP_KEYS.notes], raw);
   assert.equal(migrateNotes(migrated), migrated);
 });

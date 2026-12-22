@@ -1,39 +1,132 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700&display=swap');
 
 @import "tailwindcss";
 
+/* ── Diseño: todos los colores, tamaños y radios salen de aquí ─────────────── */
+
+/* Tema claro. `shared/theme.js` pone data-theme en <html>. */
 :root {
-  --bg: #06060A;
-  --bg2: #0C0C12;
-  --card: #0F0F16;
-  --card-up: #14141E;
-  --border: rgba(255,255,255,0.05);
-  --border-gold: rgba(212,175,55,0.2);
-  --border-gold-hi: rgba(212,175,55,0.45);
-  --gold: #D4AF37;
-  --gold2: #E8C547;
-  --gold-dim: rgba(212,175,55,0.12);
-  --gold-glow: rgba(212,175,55,0.06);
-  --carb: #60A5FA;
-  --carb-bg: rgba(96,165,250,0.1);
-  --prot: #FB7185;
-  --prot-bg: rgba(251,113,133,0.1);
-  --fat: #FBBF24;
-  --fat-bg: rgba(251,191,36,0.1);
-  --text: #F0EDE6;
-  --text2: rgba(240,237,230,0.6);
-  --text3: rgba(240,237,230,0.3);
-  --rest: #A78BFA;
-  --rest-bg: rgba(167,139,250,0.1);
-  --green: #4ADE80;
-  --cyan: #22D3EE;
-  --cyan-bg: rgba(34,211,238,0.1);
+  --bg: #FFFFFF;
+  --surface: #EDEFEE;
+  --line: #CBD0CE;
+  --text: #15181C;
+  --muted: #545B63;
+  --accent: #C4122F;
+  --on-accent: #FFFFFF;
+  --accent-text: #C4122F;
+  --plate: #15181C;
+  --on-plate: #FFFFFF;
+  --done: #0C6B45;
+  --carb: #1D4ED8;
+  --prot: #B4235A;
+  --fat: #8A5A00;
+  /* Cuerpo en 3D: de ninguna serie a muchas, y lo que no se mide */
+  --level-0: #A9B0AE;
+  --level-1: #E7A9B1;
+  --level-2: #D65A6D;
+  --level-3: #C4122F;
+  --body-rest: #DDE1DF;
+  --body-bone: #F1F2EF;
+  --status-bar: var(--accent);
+  color-scheme: light;
 }
+
+/* Tema oscuro */
+:root[data-theme='dark'] {
+  --bg: #0B0C0E;
+  --surface: #202328;
+  --line: #3A3E45;
+  --text: #F5F4F0;
+  --muted: #B4B5B8;
+  --accent: #D2183A;
+  --on-accent: #FFFFFF;
+  --accent-text: #FF7A8E;
+  --plate: #F5F4F0;
+  --on-plate: #0B0C0E;
+  --done: #6FD79A;
+  --carb: #8AB6FF;
+  --prot: #FF9BB0;
+  --fat: #F5C451;
+  --level-0: #7B8088;
+  --level-1: #9C6570;
+  --level-2: #BC4058;
+  --level-3: #E3173E;
+  --body-rest: #3C4047;
+  --body-bone: #595D65;
+  --status-bar: var(--bg);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #FFFFFF;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-plate: var(--plate);
+  --color-on-plate: var(--on-plate);
+  --color-done: var(--done);
+  --color-carb: var(--carb);
+  --color-prot: var(--prot);
+  --color-fat: var(--fat);
+  --color-level-0: var(--level-0);
+  --color-level-1: var(--level-1);
+  --color-level-2: var(--level-2);
+  --color-level-3: var(--level-3);
+  --color-status-bar: var(--status-bar);
+
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-label: 13px;
+  --text-label--line-height: 1.35;
+  --text-small: 15px;
+  --text-small--line-height: 1.4;
+  --text-body: 17px;
+  --text-body--line-height: 1.4;
+  --text-title: 26px;
+  --text-title--line-height: 1.1;
+  --text-hero: 40px;
+  --text-hero--line-height: 0.98;
+  --text-figure: 64px;
+  --text-figure--line-height: 0.9;
+  --text-timer: min(200px, 26dvh);
+  --text-timer--line-height: 0.8;
+
+  --radius-*: initial;
+  --radius-control: 14px;
+  --radius-card: 20px;
+
+  --container-app: 640px;
+  --spacing-nav: calc(60px + max(env(safe-area-inset-bottom), 8px));
+  --spacing-body: min(440px, 56dvh);
+  --spacing-safe-top: env(safe-area-inset-top);
+  --spacing-safe-bottom: max(env(safe-area-inset-bottom), 16px);
+  --spacing-screen-area: calc(100dvh - env(safe-area-inset-top) - 60px - max(env(safe-area-inset-bottom), 8px));
+
+  --animate-rise: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes rise {
+    from { transform: translateY(100%); }
+  }
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────────── */
 
 * { -webkit-tap-highlight-color: transparent; }
 
 body {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -41,134 +134,20 @@ body {
   overscroll-behavior: none;
 }
 
-/* Grain overlay — z-index below overlays */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 2;
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 2px;
 }
 
-/* Ambient glow */
-body::after {
-  content: '';
-  position: fixed;
-  top: -30%;
-  left: -20%;
-  width: 80vw;
-  height: 80vw;
-  background: radial-gradient(circle, rgba(212,175,55,0.04) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Font utilities */
-.font-display { font-family: 'Playfair Display', serif; }
-.font-mono { font-family: 'JetBrains Mono', monospace; }
-
-/* Animations */
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.animate-slide-up {
-  animation: slideUp 0.4s ease backwards;
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.3s ease backwards;
-}
-
-/* Exercise inputs */
-.exercise-input {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  -moz-appearance: textfield;
-  min-height: 44px;
-}
-
-.exercise-input::-webkit-inner-spin-button,
-.exercise-input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.exercise-input:focus {
-  border-color: var(--border-gold);
-  box-shadow: 0 0 0 2px var(--gold-glow);
-}
-
-.exercise-input::placeholder {
-  color: var(--text3);
-  font-weight: 400;
-}
-
-/* Recipe search overlay */
-.recipe-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: var(--bg);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  animation: slideUpFull 0.35s cubic-bezier(0.4, 0, 0.15, 1);
-}
-
-@keyframes slideUpFull {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-.recipe-search-input {
-  width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 16px 14px 40px;
-  font-family: 'Outfit', sans-serif;
-  font-size: 16px;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  min-height: 48px;
-}
-
-.recipe-search-input:focus {
-  border-color: var(--border-gold);
-  box-shadow: 0 0 0 2px var(--gold-glow);
-}
-
-.recipe-search-input::placeholder {
-  color: var(--text3);
-}
-
-/* Scrollbar */
 ::-webkit-scrollbar { width: 0; }
 
-/* Safe areas */
-.safe-top { padding-top: env(safe-area-inset-top, 20px); }
-.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 20px); }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 
-/* Responsive: tablet+ */
-@media (min-width: 640px) {
-  .exercise-input {
-    font-size: 14px;
-    padding: 8px 10px;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
 }

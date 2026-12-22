@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Solo la cuenta autorizada puede leer o escribir, y solo sus propios datos.
+// Esta es la protección real: vive en Firebase, no en el código de la app.
+// El correo no se guarda aquí porque el repo es público: sustituye
+// CORREO_AUTORIZADO al pegar las reglas en la consola de Firebase.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/records/{record} {
+      function isOwner() {
+        return request.auth != null
+          && request.auth.uid == uid
+          && request.auth.token.email == 'CORREO_AUTORIZADO'
+          && request.auth.token.email_verified == true
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['v', 't'])
+        && request.resource.data.t is number
+        && (request.resource.data.v == null || request.resource.data.v is string);
+    }
+  }
+}

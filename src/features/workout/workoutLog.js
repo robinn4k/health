@@ -1,0 +1,134 @@
+// Funciones puras sobre el historial y las series.
+//
+// Una serie guardada es { kg, reps, done, drops }: `kg` es el primer peso y
+// `drops` los de las bajadas. Las antiguas no tienen `drops`. `reps` ya no se
+// pide, pero se conserva si estaba.
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const MAX_WEIGHTS = 4;
+
+// "Tue Dec 22 2026_push" → { time, day: 'push' }. Devuelve null si no encaja.
+// Se interpreta a mano para no depender de cómo lea Date.parse cada navegador.
+export function parseLogKey(key) {
+  const match = /^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{4})_(\w+)$/.exec(key);
+  if (!match) return null;
+  const month = MONTHS.indexOf(match[1]);
+  if (month === -1) return null;
+  return { time: Date.UTC(Number(match[3]), month, Number(match[2])), day: match[4] };
+}
+
+// Claves del historial de la más reciente a la más antigua, por fecha real.
+export function sortedLogKeys(log) {
+  return Object.keys(log)
+    .map(key => ({ key, parsed: parseLogKey(key) }))
+    .filter(({ parsed }) => parsed)
+    .sort((a, b) => b.parsed.time - a.parsed.time)
+    .map(({ key }) => key);
+}
+
+const setWeights = (set) => [String(set.kg ?? ''), ...(set.drops ?? [])];
+const hasData = (set) => Boolean(set) && (set.done || Number(set.kg) > 0);
+
+// Series con datos de la última vez que se hizo el ejercicio, sin contar hoy.
+export function getLastSets(log, exerciseId, today) {
+  for (const key of sortedLogKeys(log)) {
+    if (key.startsWith(`${today}_`)) continue;
+    const sets = log[key]?.exercises?.[exerciseId];
+    if (!Array.isArray(sets)) continue;
+    const used = sets.filter(hasData);
+    if (used.length > 0) return used;
+  }
+  return null;
+}
+
+// Pesos de la última vez, para enseñarlos. null si no se apuntó ninguno.
+export function getLastWeights(lastSets) {
+  const set = lastSets?.find(s => Number(s.kg) > 0) ?? lastSets?.find(s => s.kg !== '' && s.kg != null);
+  return set ? setWeights(set) : null;
+}
+
+// Series de hoy listas para la pantalla. Una serie sin tocar propone los pesos de
+// la última hecha hoy; si no hay, los de la última vez; si no, los de la rutina.
+export function planSets(exercise, todaySets, lastSets) {
+  const count = todaySets?.length || exercise.sets;
+  // Una serie del formato antiguo no dice si hubo bajada: manda la rutina.
+  const previous = lastSets?.filter(s => Array.isArray(s.drops) && s.kg !== '') ?? [];
+  let lastDone = null;
+
+  return Array.from({ length: count }, (_, i) => {
+    const stored = todaySets?.[i];
+    const isOwn = Boolean(stored) && (stored.done || (stored.kg ?? '') !== '');
+    let weights;
+    if (exercise.kind === 'timed') weights = [];
+    else if (isOwn) weights = setWeights(stored);
+    else if (lastDone) weights = lastDone;
+    else if (previous.length > 0) weights = setWeights(previous[Math.min(i, previous.length - 1)]);
+    else weights = exercise.weights;
+
+    if (stored?.done) lastDone = weights;
+    return { weights, done: Boolean(stored?.done), isOwn, reps: stored?.reps ?? '' };
+  });
+}
+
+// Las series sin tocar se guardan vacías para que sigan proponiendo pesos.
+export function toStoredSets(sets) {
+  return sets.map(({ weights, done, isOwn, reps }) => (
+    isOwn || done
+      ? { kg: weights[0] ?? '', reps, done, drops: weights.slice(1) }
+      : { kg: '', reps, done: false, drops: [] }
+  ));
+}
+
+export const isFinished = (storedSets) => Boolean(storedSets?.length) && storedSets.every(s => s.done);
+
+const hasDoneSet = (session) => Object.values(session?.exercises ?? {})
+  .some(sets => Array.isArray(sets) && sets.some(s => s?.done));
+
+// Última sesión con alguna serie hecha: { time, day }. Solo Push y Pull.
+export function getLastSession(log, today) {
+  for (const key of sortedLogKeys(log)) {
+    if (today && key.startsWith(`${today}_`)) continue;
+    const parsed = parseLogKey(key);
+    if ((parsed.day === 'push' || parsed.day === 'pull') && hasDoneSet(log[key])) return parsed;
+  }
+  return null;
+}
+
+// Lo empezado hoy o, si no hay nada, el contrario del último hecho.
+export function suggestDay(log, today) {
+  for (const day of ['push', 'pull', 'pierna']) {
+    if (hasDoneSet(log[`${today}_${day}`])) return day;
+  }
+  return getLastSession(log, today)?.day === 'push' ? 'pull' : 'push';
+}
+
+// "6,8" → "6.8". null si no es un peso válido.
+export function parseWeight(text) {
+  const clean = text.trim().replace(',', '.');
+  return /^\d{1,3}(\.\d{1,2})?$/.test(clean) ? String(Number(clean)) : null;
+}
+
+export function stepWeight(weight, delta) {
+  return String(Math.max(0, Math.round((Number(weight) + delta) * 100) / 100));
+}
+
+export const formatNumber = (weight) => String(weight).replace('.', ',');
+
+// Texto de un peso dentro de un disco.
+export function formatWeight(exercise, weight) {
+  if (weight === '') return '?';
+  if (exercise.kind !== 'added') return formatNumber(weight);
+  return Number(weight) === 0 ? 'Cuerpo' : `+${formatNumber(weight)}`;
+}
+
+// Resumen de una serie: "24 → 14 kg", "+15 kg → sin lastre", "30-45 s".
+export function formatWeights(exercise, weights) {
+  if (exercise.kind === 'timed') return exercise.time;
+  if (weights.every(w => w === '')) return 'Sin peso apuntado';
+  if (exercise.kind === 'added') {
+    if (weights.every(w => Number(w) === 0)) return 'Peso corporal';
+    return weights.map(w => (Number(w) === 0 ? 'sin lastre' : `+${formatNumber(w)} kg`)).join(' → ');
+  }
+  return `${weights.map(w => formatWeight(exercise, w)).join(' → ')} kg`;
+}

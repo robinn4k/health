@@ -2,50 +2,67 @@
 
 ## Proyecto
 PWA de fitness personal (nutrición + entrenamiento). React + Vite + Tailwind CSS.
-Optimizada para iPhone 15 con estética dark luxury (negro + dorado).
+Optimizada para iPhone 15, con tema claro (rojo sobre blanco) y oscuro (rojo sobre negro).
 
-## Setup
+## Comandos
 ```bash
-npm create vite@latest . -- --template react
 npm install
-npm install -D tailwindcss @tailwindcss/vite
-```
-
-Después copiar los archivos de `src/` y `public/` al proyecto.
-
-## Configurar Tailwind
-En `vite.config.js`:
-```js
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  base: '/plan-fitness/', // Para GitHub Pages
-})
-```
-
-## Deploy a GitHub Pages
-```bash
+npm run dev
+npm test        # node --test, sin dependencias
 npm run build
-npx gh-pages -d dist
 ```
 
-O configurar GitHub Actions para deploy automático.
+## Ruta base y deploy
+- La app se publica en `/health/`: `base` en `vite.config.js`, que debe coincidir con el nombre del repo.
+- `public/sw.js` y `public/manifest.json` usan rutas relativas y `src/main.jsx` usa `import.meta.env.BASE_URL`. No escribas `/health/` en ningún otro sitio.
+- Cada push a `main` publica en GitHub Pages con `.github/workflows/deploy.yml`. No hagas push a `main` sin permiso.
+- Si cambias la estrategia de caché, sube `CACHE_NAME` en `public/sw.js`.
 
-## Estructura clave
-- `src/data/meals.js` — Datos nutricionales (comidas, macros, snacks, claves)
-- `src/data/workout.js` — Rutina Push & Pull con ejercicios
-- `src/components/` — Componentes React
-- `src/styles/globals.css` — Variables CSS, fuentes, animaciones
-- `public/manifest.json` — PWA manifest
+## Estructura
+- `src/app/` — App, navegación inferior y `tabs.js` (añadir una pestaña = añadirla ahí)
+- `src/features/today/` — pantalla de inicio: entreno del día, progreso y macros
+- `src/features/nutrition/` — pantalla de comida; `data/meals.js` y `data/recipes.js`
+- `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina) y `workoutLog.js` (funciones puras)
+- `src/features/settings/` — tema, descanso, exportar/importar y cuenta
+- `src/features/body/` — pestaña Cuerpo; `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
+- `src/features/body/model/` — cuerpo en 3D. Es lo único que usa Three.js y se carga con `import()`: no lo importes desde otro sitio. Ver `docs/modelo-3d.md`
+- `src/shared/ui/` — botones, tarjetas, selector, hoja inferior, iconos SVG y pantalla de error
+- `src/shared/hooks/` — estado persistente, estado del día, notas y ajustes
+- `src/shared/storage/` — único sitio que toca localStorage, con las migraciones y la copia en JSON (`backup.js`)
+- `src/shared/cloud/` — inicio de sesión con Google y sincronización; `firebase.js` es el único que usa Firebase. Ver `docs/nube.md`
+- `src/styles/globals.css` — único sitio con colores, tamaños de letra y radios
+- `public/ejercicios/` — imágenes de los ejercicios (`<id>.gif` y `<id>.jpg`)
+- `tests/` — tests de migración, historial, series, músculos, copia y sincronización
+
+## Datos guardados (no romper)
+- `workout_log`: `{ "Tue Dec 22 2026_push": { day, exercises: { [id]: [{ kg, reps, done, drops? }] } } }`. `drops` son las bajadas de peso de la serie; las antiguas no lo tienen
+- `plan_fitness_notes`: claves `ex_<id>` y `meal_<id>`
+- `plan_fitness_v1`: estado del día, se reinicia al cambiar la fecha
+- `plan_fitness_tab`: última pestaña · `plan_fitness_data_version`: versión del formato
+- `plan_fitness_settings`: `{ theme, rest, weekly }` · `plan_fitness_rest`: descanso en marcha
+- `plan_fitness_backup_before_import`: lo que había antes de la última importación
+- `plan_fitness_sync`: qué registros están ya en la nube
+- El `id` de un ejercicio no se cambia ni se reutiliza. `LEGACY_EXERCISE_IDS` está congelado.
+- Para cambiar un formato: migración nueva en `migrations.js` que se pueda repetir sin efecto, con copia previa y tests, y sube `DATA_VERSION`.
+
+## Nube
+- El acceso lo limitan las reglas de Firestore (`firestore.rules`), no el código. No escribas el correo autorizado en el repo: es público.
+- Sin `VITE_FIREBASE_CONFIG` la app debe seguir funcionando solo en local.
+
+## Entreno
+- No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
+- Una serie con bajadas de peso (dropset) cuenta como una sola serie.
+- Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.
+- La pestaña Cuerpo mide series, no crecimiento, y la lista debe dar la misma información que el 3D.
+- Un músculo sin estiramiento es a propósito: no añadas ninguno de espalda baja o abdomen sin preguntar.
+- Las imágenes son de Gym visual: mantén el texto «© Gym visual» y el enlace a gymvisual.com. Un ejercicio sin imagen no lleva `media`.
 
 ## Estilo
-- Fonts: Playfair Display (headers), Outfit (body), JetBrains Mono (datos)
-- Colores: Negro #06060A, Dorado #D4AF37, macro colors (carb azul, prot rosa, fat amarillo)
-- Push = dorado, Pull = cyan
-- localStorage para persistencia diaria con auto-reset
+- Fuentes: Barlow Condensed (títulos y cifras) y Barlow (texto)
+- Colores solo con las variables de `globals.css`; cada color nuevo necesita su valor en los dos temas y contraste ≥ 4,5
+- Texto ≥ 13 px, zonas de toque ≥ 44 px, iconos SVG de `icons.jsx`, textos en español
+- El cuerpo en 3D solo dibuja si algo cambia (`frameloop="demand"`)
+- El tema sigue al del móvil salvo que se fije en Ajustes (`shared/theme.js`)
 
 ## Testing
 La app debe verse perfecta en:

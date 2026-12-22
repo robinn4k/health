@@ -3,47 +3,53 @@
 PWA de nutrición y entrenamiento personal. React + Vite + Tailwind CSS.
 
 ## Stack
-- **React 18** + Vite
-- **Tailwind CSS** (dark theme, gold accent)
-- **localStorage** para persistencia diaria
+- **React 19** + Vite
+- **Tailwind CSS** (tema claro y oscuro, acento rojo)
+- **localStorage** para guardar los datos, con copia en JSON y nube opcional
+- **Three.js** y **React Three Fiber** para el cuerpo en 3D, solo se descargan en la pestaña Cuerpo
 - **PWA** instalable en iPhone 15
 
 ## Estructura
 ```
 src/
-  components/
-    App.jsx          — Layout principal con tabs
-    NavBar.jsx       — Bottom navigation (Nutrición / Entreno)
-    NutritionTab.jsx — Plan nutricional interactivo
-    WorkoutTab.jsx   — Rutina Push & Pull
-    DayToggle.jsx    — Toggle entreno/descanso
-    MealCard.jsx     — Card expandible de comida
-    SnackGrid.jsx    — Grid seleccionable de snacks
-    ExerciseCard.jsx — Card de ejercicio
-    MacroSummary.jsx — Resumen de macros
-  data/
-    meals.js         — Datos de comidas y opciones
-    workout.js       — Datos de ejercicios Push & Pull
-  styles/
-    globals.css      — Variables CSS, fuentes, animaciones
+  app/        — App, navegación inferior y lista de pestañas
+  features/
+    today/     — inicio: entreno del día, progreso y macros
+    nutrition/ — comidas, snacks, macros y recetas
+    workout/   — rutina, series e historial
+    settings/  — tema, descanso, copia de datos y cuenta
+    body/      — series por músculo, cuerpo en 3D y estiramientos
+  shared/
+    ui/        — botones, tarjetas, hoja inferior, iconos…
+    hooks/     — estado persistente, estado del día, notas, ajustes
+    storage/   — acceso a localStorage y migraciones
+  styles/      — colores, tamaños y radios de toda la app
+tests/        — tests de migración, historial, series, músculos, copia y sincronización
 ```
 
-## Setup con Claude Code
+## Uso
 ```bash
-npm create vite@latest . -- --template react
 npm install
-npm install -D tailwindcss @tailwindcss/vite
-# Copiar los archivos src/ y public/
 npm run dev
+npm test
+npm run build
 ```
 
-## Deploy a GitHub Pages
-```bash
-npm run build
-# Push dist/ a gh-pages branch
-```
+## Nube
+Inicio de sesión con Google y copia de los datos en Firebase, opcional: [docs/nube.md](docs/nube.md).
+
+## Copia de los datos
+En Hoy → Ajustes se exporta un JSON con entrenos, notas y ajustes. Al importar se valida el archivo y se pide confirmación antes de sustituir nada.
+
+## Deploy
+Cada push a `main` publica en GitHub Pages, bajo `/health/`, con GitHub Actions.
 
 ## Datos personales
-- 77 kg · 2600-2800 kcal · Prot 2.2g/kg
+- 74 kg · 2300-2700 kcal · Prot 2,4 g/kg
 - Entreno mañana · 4-5 días/sem
-- Push & Pull All Around (2 días, rotación)
+- Push y Pull en rotación, y pierna y abdomen cualquier día
+
+## Créditos
+Imágenes y animaciones de los ejercicios: © [Gym visual](https://gymvisual.com/), tomadas de [exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset). Su uso no queda cubierto por este repositorio.
+
+Cuerpo en 3D: adaptado de [Écorché](https://github.com/Charleeh/ecorche), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Basado en BodyParts3D, © The Database Center for Life Science, CC BY 4.0, y Z-Anatomy, de Gauthier Kervyn, CC BY-SA 4.0. El archivo adaptado se comparte con la misma licencia; cambios en [docs/modelo-3d.md](docs/modelo-3d.md).

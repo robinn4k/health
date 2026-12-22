@@ -1,8 +1,11 @@
-const CACHE_NAME = 'plan-fitness-v4';
+const CACHE_NAME = 'plan-fitness-v7';
+
+// La base sale de dónde está publicado el propio sw.js: vale para cualquier `base`.
+const BASE = new URL('./', self.location).pathname;
 
 const PRECACHE = [
-  '/health/',
-  '/health/index.html',
+  BASE,
+  `${BASE}index.html`,
 ];
 
 // Install: cache shell, skip waiting immediately
@@ -25,9 +28,32 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Fetch: network-first for everything
+// Lo que no cambia nunca (archivos con huella en el nombre e imágenes de los
+// ejercicios) sale de la caché; el resto, primero de la red.
 self.addEventListener('fetch', (e) => {
   const { request } = e;
+
+  // Solo se guardan los archivos de la app y las fuentes. Las llamadas de inicio
+  // de sesión y de datos van directas a la red y no quedan en la caché.
+  const { origin } = new URL(request.url);
+  const isCacheable = origin === self.location.origin
+    || origin === 'https://fonts.googleapis.com'
+    || origin === 'https://fonts.gstatic.com';
+  if (request.method !== 'GET' || !isCacheable) return;
+
+  const { pathname } = new URL(request.url);
+  if (pathname.startsWith(`${BASE}assets/`) || pathname.startsWith(`${BASE}ejercicios/`)) {
+    e.respondWith(
+      caches.match(request).then(cached => cached || fetch(request).then(res => {
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+        }
+        return res;
+      }))
+    );
+    return;
+  }
 
   e.respondWith(
     fetch(request)
