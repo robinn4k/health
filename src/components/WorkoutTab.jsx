@@ -11,7 +11,7 @@ export default function WorkoutTab({ activeDay, setActiveDay, workoutLog, todayS
   const palette = dayColors[day.color];
 
   const completedCount = day.exercises.filter(ex => {
-    const sets = todaySets[ex.n];
+    const sets = todaySets[ex.id];
     return sets && sets.length > 0 && sets.every(s => s.done);
   }).length;
 
@@ -94,16 +94,15 @@ export default function WorkoutTab({ activeDay, setActiveDay, workoutLog, todayS
       <div className="px-3 flex flex-col gap-2">
         {day.exercises.map((ex, i) => (
           <ExerciseCard
-            key={`${activeDay}-${ex.n}`}
+            key={ex.id}
             exercise={ex}
             palette={palette}
             index={i}
-            sets={todaySets[ex.n]}
+            sets={todaySets[ex.id]}
             onUpdateSets={updateExerciseSets}
             workoutLog={workoutLog}
-            dayId={activeDay}
-            note={notes[`ex_${activeDay}_${ex.n}`] || ''}
-            onNoteChange={(text) => updateNote(`ex_${activeDay}_${ex.n}`, text)}
+            note={notes[`ex_${ex.id}`] || ''}
+            onNoteChange={(text) => updateNote(`ex_${ex.id}`, text)}
           />
         ))}
       </div>
