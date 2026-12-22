@@ -17,13 +17,13 @@ src/
     nutrition/ — comidas, snacks, macros y recetas
     workout/   — rutina, series e historial
     settings/  — tema, descanso, copia de datos y cuenta
-    body/      — pestaña Cuerpo (en preparación)
+    body/      — series por músculo: últimos 7 días y rutina
   shared/
     ui/        — botones, tarjetas, hoja inferior, iconos…
     hooks/     — estado persistente, estado del día, notas, ajustes
     storage/   — acceso a localStorage y migraciones
   styles/      — colores, tamaños y radios de toda la app
-tests/        — tests de migración, historial, series, copia y sincronización
+tests/        — tests de migración, historial, series, músculos, copia y sincronización
 ```
 
 ## Uso

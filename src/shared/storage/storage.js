@@ -44,11 +44,17 @@ const failed = createSignal();
 
 export const THEMES = ['auto', 'light', 'dark'];
 export const REST_OPTIONS = [60, 90, 120, 180];
+export const WEEKLY_OPTIONS = [0, 1, 2, 3, 4];
+const DEFAULT_WEEKLY = { push: 2, pull: 2, pierna: 1 };
 
 function readSettings(saved) {
   return {
     theme: THEMES.includes(saved?.theme) ? saved.theme : 'auto',
     rest: REST_OPTIONS.includes(saved?.rest) ? saved.rest : 90,
+    // Veces por semana que se hace cada día de la rutina.
+    weekly: Object.fromEntries(Object.entries(DEFAULT_WEEKLY).map(([day, times]) => (
+      [day, WEEKLY_OPTIONS.includes(saved?.weekly?.[day]) ? saved.weekly[day] : times]
+    ))),
   };
 }
 

@@ -24,21 +24,21 @@ npm run build
 - `src/features/nutrition/` — pantalla de comida; `data/meals.js` y `data/recipes.js`
 - `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina) y `workoutLog.js` (funciones puras)
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
-- `src/features/body/` — pestaña Cuerpo (fases 4 y 5)
+- `src/features/body/` — pestaña Cuerpo; `data/muscles.js` (músculos de cada ejercicio) y `muscleLoad.js` (series por músculo, funciones puras). El modelo 3D llega en la fase 5
 - `src/shared/ui/` — botones, tarjetas, selector, hoja inferior, iconos SVG y pantalla de error
 - `src/shared/hooks/` — estado persistente, estado del día, notas y ajustes
 - `src/shared/storage/` — único sitio que toca localStorage, con las migraciones y la copia en JSON (`backup.js`)
 - `src/shared/cloud/` — inicio de sesión con Google y sincronización; `firebase.js` es el único que usa Firebase. Ver `docs/nube.md`
 - `src/styles/globals.css` — único sitio con colores, tamaños de letra y radios
 - `public/ejercicios/` — imágenes de los ejercicios (`<id>.gif` y `<id>.jpg`)
-- `tests/` — tests de migración, historial, series, copia y sincronización
+- `tests/` — tests de migración, historial, series, músculos, copia y sincronización
 
 ## Datos guardados (no romper)
 - `workout_log`: `{ "Tue Dec 22 2026_push": { day, exercises: { [id]: [{ kg, reps, done, drops? }] } } }`. `drops` son las bajadas de peso de la serie; las antiguas no lo tienen
 - `plan_fitness_notes`: claves `ex_<id>` y `meal_<id>`
 - `plan_fitness_v1`: estado del día, se reinicia al cambiar la fecha
 - `plan_fitness_tab`: última pestaña · `plan_fitness_data_version`: versión del formato
-- `plan_fitness_settings`: `{ theme, rest }` · `plan_fitness_rest`: descanso en marcha
+- `plan_fitness_settings`: `{ theme, rest, weekly }` · `plan_fitness_rest`: descanso en marcha
 - `plan_fitness_backup_before_import`: lo que había antes de la última importación
 - `plan_fitness_sync`: qué registros están ya en la nube
 - El `id` de un ejercicio no se cambia ni se reutiliza. `LEGACY_EXERCISE_IDS` está congelado.
@@ -51,6 +51,7 @@ npm run build
 ## Entreno
 - No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
 - Una serie con bajadas de peso (dropset) cuenta como una sola serie.
+- Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.
 - Las imágenes son de Gym visual: mantén el texto «© Gym visual» y el enlace a gymvisual.com. Un ejercicio sin imagen no lleva `media`.
 
 ## Estilo

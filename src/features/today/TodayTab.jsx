@@ -4,10 +4,14 @@ import { Card } from '../../shared/ui/Card';
 import { SettingsIcon } from '../../shared/ui/icons';
 import SettingsSheet from '../settings/SettingsSheet';
 import { MACROS_REST, MACROS_TRAIN } from '../nutrition/data/meals';
+import { getMuscleLoad } from '../body/muscleLoad';
+import { formatSets } from '../body/BodyTab';
 import DayToggle from '../nutrition/DayToggle';
 import MacroSummary from '../nutrition/MacroSummary';
 import { workoutDays } from '../workout/data/workout';
 import { isFinished } from '../workout/workoutLog';
+
+const WEAKEST_COUNT = 4;
 
 const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
 const formatDate = (date, options) => capitalize(date.toLocaleDateString('es-ES', options));
@@ -22,6 +26,10 @@ export default function TodayTab({ daily, workout, settings, goTo }) {
   // Un ejercicio cambiado por su alternativa cuenta igual.
   const done = day.exercises.filter(ex => isFinished(sets[ex.id]) || isFinished(sets[ex.alternative?.id])).length;
   const hasStarted = Object.values(sets).some(list => list.some(s => s.done));
+  const muscles = getMuscleLoad(workout.recentSets);
+  // Los que empatan con el último de la lista y no caben en ella.
+  const tied = muscles.slice(WEAKEST_COUNT).filter(m => m.sets === muscles[WEAKEST_COUNT - 1].sets).length;
+  const hasRecent = muscles.at(-1).sets > 0;
   const isComplete = done === total;
 
   return (
@@ -62,7 +70,24 @@ export default function TodayTab({ daily, workout, settings, goTo }) {
       </Card>
 
       <Card title="Músculos menos trabajados">
-        <p className="text-small text-muted">Todavía no se calculan. Saldrán aquí a partir de las series que marques.</p>
+        {hasRecent ? (
+          <>
+            <p className="text-small text-muted">En los últimos 7 días</p>
+            <ul className="mt-2">
+              {muscles.slice(0, WEAKEST_COUNT).map(({ id, name, sets }) => (
+                <li key={id} className="flex justify-between gap-3 border-b border-line py-2 text-body">
+                  {name} <span className="font-semibold">{formatSets(sets)}</span>
+                </li>
+              ))}
+            </ul>
+            {tied > 0 && (
+              <p className="text-small text-muted mt-2">Y {tied} más con {formatSets(muscles[WEAKEST_COUNT - 1].sets)}.</p>
+            )}
+            <Button variant="outline" className="w-full mt-4" onClick={() => goTo('body')}>Ver todos</Button>
+          </>
+        ) : (
+          <p className="text-small text-muted">No hay series marcadas en los últimos 7 días. Cuando marques alguna, aquí verás qué músculos van por detrás.</p>
+        )}
       </Card>
 
       {showSettings && <SettingsSheet settings={settings} onClose={() => setShowSettings(false)} />}
