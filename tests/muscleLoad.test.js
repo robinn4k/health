@@ -37,8 +37,8 @@ test('1 punto al principal y 0,5 al secundario, de menos a más', () => {
 
 test('la rutina, una vez cada día, da los totales de la tabla aprobada', () => {
   assert.deepEqual(totals(countRoutineSets(workoutDays, { push: 1, pull: 1, pierna: 1 })), {
-    'hombro-posterior': 1, oblicuos: 1, trapecio: 2, lumbar: 2, abdomen: 2, gluteo: 2, cuadriceps: 2, femoral: 2,
-    gemelo: 2, 'hombro-lateral': 6, antebrazo: 6, 'espalda-media': 6, pecho: 9, 'hombro-anterior': 10, dorsal: 10, biceps: 11, triceps: 13,
+    'hombro-posterior': 4, oblicuos: 4, trapecio: 4, lumbar: 2, abdomen: 5, gluteo: 8.5, cuadriceps: 7, femoral: 6,
+    gemelo: 4, 'hombro-lateral': 6, antebrazo: 7, 'espalda-media': 7.5, pecho: 9, 'hombro-anterior': 10, dorsal: 10, biceps: 11, triceps: 13,
   });
   const twice = totals(countRoutineSets(workoutDays, { push: 2, pull: 0, pierna: 0 }));
   assert.equal(twice.pecho, 18);
