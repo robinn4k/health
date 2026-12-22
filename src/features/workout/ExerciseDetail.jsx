@@ -1,7 +1,7 @@
 import BottomSheet from '../../shared/ui/BottomSheet';
 import Button from '../../shared/ui/Button';
 import NoteField from '../../shared/ui/NoteField';
-import ExerciseImage from './ExerciseImage';
+import ExerciseImage, { ImageCredit } from './ExerciseImage';
 import { MAX_WEIGHTS } from './workoutLog';
 
 export default function ExerciseDetail({ exercise, swapTo, sets, note, onChangeSets, onChangeNote, onSwap, onClose }) {
@@ -14,11 +14,7 @@ export default function ExerciseDetail({ exercise, swapTo, sets, note, onChangeS
   return (
     <BottomSheet title={exercise.name} onClose={onClose}>
       <ExerciseImage exercise={exercise} className="mx-auto w-45" />
-      {exercise.media && (
-        <p className="mt-1 text-center text-label text-muted">
-          Animación: <a href="https://gymvisual.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline">gymvisual.com</a>
-        </p>
-      )}
+      {exercise.media && <ImageCredit />}
       <p className="mt-3 text-center text-body">{exercise.target}</p>
 
       <div className="mt-5 grid gap-4">

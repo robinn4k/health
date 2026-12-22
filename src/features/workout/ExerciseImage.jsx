@@ -30,7 +30,15 @@ export default function ExerciseImage({ exercise, className = '' }) {
   );
 }
 
-// Deja las imágenes del día en la caché, para el gimnasio sin cobertura.
+export function ImageCredit() {
+  return (
+    <p className="text-center text-label text-muted">
+      Animación: <a href="https://gymvisual.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline">gymvisual.com</a>
+    </p>
+  );
+}
+
+// Deja estas imágenes en la caché, para el gimnasio sin cobertura.
 export function preloadImages(exercises) {
   const type = window.matchMedia(REDUCED_MOTION).matches ? 'jpg' : 'gif';
   for (const { id, media } of exercises) {

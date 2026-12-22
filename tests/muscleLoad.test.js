@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { getLevel, LEVELS } from '../src/features/body/data/scale.js';
+import { STRETCHES } from '../src/features/body/data/stretches.js';
 import { EXERCISE_MUSCLES, MUSCLES } from '../src/features/body/data/muscles.js';
 import { countRecentSets, countRoutineSets, getMuscleLoad } from '../src/features/body/muscleLoad.js';
 import { workoutDays } from '../src/features/workout/data/workout.js';
@@ -61,4 +64,23 @@ test('aguanta sesiones raras y ejercicios que no conoce', () => {
   const log = { [`${TODAY}_push`]: null, [`${TODAY}_pull`]: { day: 'pull' }, [`${TODAY}_x`]: session({ butterfly: 'x', 'remo-barra': [set(true)], toString: [set(true)] }), basura: 1 };
   const counts = countRecentSets(log, TODAY);
   assert.equal(getMuscleLoad(counts).at(-1).sets, 0);
+});
+
+test('los niveles de color van en orden y cubren cualquier número de series', () => {
+  assert.equal(LEVELS[0].from, 0);
+  assert.ok(LEVELS.every((level, i) => i === 0 || level.from > LEVELS[i - 1].from));
+  assert.deepEqual([0, 0.5, 4.5, 5, 9.5, 10, 40].map(getLevel), [0, 1, 1, 2, 2, 3, 3]);
+});
+
+test('los estiramientos son de músculos que existen y tienen imagen', () => {
+  for (const [muscle, { id, text }] of Object.entries(STRETCHES)) {
+    assert.ok(MUSCLES[muscle] && text);
+    for (const type of ['gif', 'jpg']) assert.ok(existsSync(new URL(`../public/ejercicios/${id}.${type}`, import.meta.url)), id);
+  }
+});
+
+test('el modelo 3D tiene una pieza por músculo', () => {
+  const glb = readFileSync(new URL('../src/features/body/model/cuerpo.glb', import.meta.url));
+  const { nodes } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)));
+  assert.deepEqual(nodes.map(n => n.name).sort(), [...Object.keys(MUSCLES), 'hueso', 'resto'].sort());
 });

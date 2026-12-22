@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { usePersistentState } from '../../shared/hooks/usePersistentState';
 import { getToday, storage } from '../../shared/storage/storage';
 import { countRecentSets } from '../body/muscleLoad';
@@ -8,10 +9,12 @@ export function useWorkoutLog() {
   const today = getToday();
   const todayKey = (day) => `${today}_${day}`;
 
+  const recentSets = useMemo(() => countRecentSets(log, today), [log, today]);
+
   return {
     suggestedDay: suggestDay(log, today),
     lastSession: getLastSession(log, today),
-    recentSets: countRecentSets(log, today),
+    recentSets,
     getTodaySets: (day) => log[todayKey(day)]?.exercises || {},
     getLastSets: (exerciseId) => getLastSets(log, exerciseId, today),
     updateSets(day, exerciseId, sets) {

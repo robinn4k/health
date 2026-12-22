@@ -24,7 +24,8 @@ npm run build
 - `src/features/nutrition/` — pantalla de comida; `data/meals.js` y `data/recipes.js`
 - `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina) y `workoutLog.js` (funciones puras)
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
-- `src/features/body/` — pestaña Cuerpo; `data/muscles.js` (músculos de cada ejercicio) y `muscleLoad.js` (series por músculo, funciones puras). El modelo 3D llega en la fase 5
+- `src/features/body/` — pestaña Cuerpo; `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
+- `src/features/body/model/` — cuerpo en 3D. Es lo único que usa Three.js y se carga con `import()`: no lo importes desde otro sitio. Ver `docs/modelo-3d.md`
 - `src/shared/ui/` — botones, tarjetas, selector, hoja inferior, iconos SVG y pantalla de error
 - `src/shared/hooks/` — estado persistente, estado del día, notas y ajustes
 - `src/shared/storage/` — único sitio que toca localStorage, con las migraciones y la copia en JSON (`backup.js`)
@@ -52,12 +53,15 @@ npm run build
 - No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
 - Una serie con bajadas de peso (dropset) cuenta como una sola serie.
 - Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.
+- La pestaña Cuerpo mide series, no crecimiento, y la lista debe dar la misma información que el 3D.
+- Un músculo sin estiramiento es a propósito: no añadas ninguno de espalda baja o abdomen sin preguntar.
 - Las imágenes son de Gym visual: mantén el texto «© Gym visual» y el enlace a gymvisual.com. Un ejercicio sin imagen no lleva `media`.
 
 ## Estilo
 - Fuentes: Barlow Condensed (títulos y cifras) y Barlow (texto)
 - Colores solo con las variables de `globals.css`; cada color nuevo necesita su valor en los dos temas y contraste ≥ 4,5
 - Texto ≥ 13 px, zonas de toque ≥ 44 px, iconos SVG de `icons.jsx`, textos en español
+- El cuerpo en 3D solo dibuja si algo cambia (`frameloop="demand"`)
 - El tema sigue al del móvil salvo que se fije en Ajustes (`shared/theme.js`)
 
 ## Testing

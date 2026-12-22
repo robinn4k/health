@@ -20,6 +20,13 @@
   --carb: #1D4ED8;
   --prot: #B4235A;
   --fat: #8A5A00;
+  /* Cuerpo en 3D: de ninguna serie a muchas, y lo que no se mide */
+  --level-0: #A9B0AE;
+  --level-1: #E7A9B1;
+  --level-2: #D65A6D;
+  --level-3: #C4122F;
+  --body-rest: #DDE1DF;
+  --body-bone: #F1F2EF;
   --status-bar: var(--accent);
   color-scheme: light;
 }
@@ -40,6 +47,12 @@
   --carb: #8AB6FF;
   --prot: #FF9BB0;
   --fat: #F5C451;
+  --level-0: #7B8088;
+  --level-1: #9C6570;
+  --level-2: #BC4058;
+  --level-3: #E3173E;
+  --body-rest: #3C4047;
+  --body-bone: #595D65;
   --status-bar: var(--bg);
   color-scheme: dark;
 }
@@ -63,6 +76,10 @@
   --color-carb: var(--carb);
   --color-prot: var(--prot);
   --color-fat: var(--fat);
+  --color-level-0: var(--level-0);
+  --color-level-1: var(--level-1);
+  --color-level-2: var(--level-2);
+  --color-level-3: var(--level-3);
   --color-status-bar: var(--status-bar);
 
   --font-sans: 'Barlow', system-ui, sans-serif;
@@ -90,6 +107,7 @@
 
   --container-app: 640px;
   --spacing-nav: calc(60px + max(env(safe-area-inset-bottom), 8px));
+  --spacing-body: min(440px, 56dvh);
   --spacing-safe-top: env(safe-area-inset-top);
   --spacing-safe-bottom: max(env(safe-area-inset-bottom), 16px);
   --spacing-screen-area: calc(100dvh - env(safe-area-inset-top) - 60px - max(env(safe-area-inset-bottom), 8px));

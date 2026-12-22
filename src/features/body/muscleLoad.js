@@ -1,9 +1,11 @@
 // Funciones puras: cuántas series recibe cada músculo.
-import { parseLogKey } from '../workout/workoutLog.js';
+import { formatNumber, parseLogKey } from '../workout/workoutLog.js';
 import { EXERCISE_MUSCLES, MUSCLES } from './data/muscles.js';
 
 export const RECENT_DAYS = 7;
 const DAY = 24 * 60 * 60 * 1000;
+
+export const formatSets = (sets) => `${formatNumber(sets)} ${sets === 1 ? 'serie' : 'series'}`;
 
 // { [id de ejercicio]: series } → músculos de menos a más trabajado:
 // { id, name, sets, exercises: [{ id, sets, isPrimary }] }
