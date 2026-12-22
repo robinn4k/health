@@ -48,6 +48,7 @@ npm run build
 ## Nube
 - El acceso lo limitan las reglas de Firestore (`firestore.rules`), no el código. No escribas el correo autorizado en el repo: es público.
 - Sin `VITE_FIREBASE_CONFIG` la app debe seguir funcionando solo en local.
+- `.env.production` lleva la configuración pública de Firebase: `npm run build` pide iniciar sesión y `npm run dev` no. Para compilar sin nube: `VITE_FIREBASE_CONFIG= npm run build`.
 
 ## Entreno
 - No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
