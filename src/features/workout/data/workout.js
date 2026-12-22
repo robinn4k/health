@@ -35,7 +35,7 @@ export const workoutDays = [
   {
     id: 'pull',
     name: 'Pull',
-    subtitle: 'Espalda, bíceps y agarre',
+    subtitle: 'Espalda, hombro posterior y bíceps',
     exercises: [
       { id: 'jalon-ancho', name: 'Jalón al pecho, agarre ancho', target: 'Dorsal y bíceps', sets: 2, weights: ['68', '48', '28'], step: 2, media: true },
       { id: 'jalon-normal', name: 'Jalón al pecho, agarre normal', target: 'Dorsal y bíceps', sets: 2, weights: ['68', '48', '28'], step: 2, media: true },
@@ -46,6 +46,14 @@ export const workoutDays = [
       { id: 'curl-biceps-barra', name: 'Curl de bíceps con barra', target: 'Bíceps', hint: 'Primero barra y la bajada con mancuernas', sets: 2, weights: ['25', '7'], step: 1, media: true },
       { id: 'curl-martillo', name: 'Curl martillo', target: 'Bíceps y antebrazo', sets: 2, weights: ['14', '8'], step: 2, media: true },
       { id: 'curl-martillo-cruzado', name: 'Curl martillo cruzado', target: 'Bíceps y antebrazo', sets: 2, weights: ['14', '8'], step: 2, media: true },
+      {
+        id: 'pajaros-banco-inclinado', name: 'Pájaros en banco inclinado', target: 'Hombro posterior y espalda media', sets: 3, weights: [''], step: 1, media: true,
+        alternative: { id: 'aperturas-inversas-polea', name: 'Aperturas inversas en polea', target: 'Hombro posterior y espalda media', sets: 3, weights: [''], step: 1, media: true },
+      },
+      {
+        id: 'encogimientos-mancuernas', name: 'Encogimientos con mancuernas', target: 'Trapecio y antebrazo', sets: 2, weights: [''], step: 2, media: true,
+        alternative: { id: 'encogimientos-polea', name: 'Encogimientos en polea', target: 'Trapecio y antebrazo', sets: 2, weights: [''], step: 2, media: true },
+      },
       { id: 'colgado-pasivo', name: 'Colgado pasivo en barra', target: 'Agarre y antebrazo', sets: 2, weights: [], kind: 'timed', time: '30-45 s' },
     ],
   },
@@ -54,7 +62,27 @@ export const workoutDays = [
     name: 'Pierna',
     subtitle: 'Pierna y abdomen, cualquier día',
     exercises: [
-      { id: 'gemelos-de-pie', name: 'Gemelos de pie', target: 'Gemelo', hint: 'Con mancuernas', sets: 2, weights: [''], step: 2, media: true },
+      {
+        id: 'sentadilla-goblet', name: 'Sentadilla goblet', target: 'Cuádriceps y glúteo', hint: 'Con una mancuerna al pecho', sets: 3, weights: [''], step: 2, media: true,
+        alternative: { id: 'sentadilla-mancuernas', name: 'Sentadilla con mancuernas', target: 'Cuádriceps y glúteo', hint: 'Una mancuerna a cada lado', sets: 3, weights: [''], step: 2, media: true },
+      },
+      {
+        id: 'zancada-atras-mancuernas', name: 'Zancada atrás', target: 'Cuádriceps, glúteo y femoral', hint: 'Con mancuernas, cada pierna', sets: 2, weights: [''], step: 2, media: true,
+        alternative: { id: 'subida-banco-mancuernas', name: 'Subida al banco', target: 'Cuádriceps, glúteo y femoral', hint: 'Con mancuernas, cada pierna', sets: 2, weights: [''], step: 2, media: true },
+      },
+      {
+        id: 'puente-pies-banco', name: 'Puente con pies en banco', target: 'Glúteo y femoral', sets: 3, weights: ['0'], kind: 'added', step: 2.5, media: true,
+        alternative: { id: 'puente-una-pierna', name: 'Puente a una pierna', target: 'Glúteo y femoral', hint: 'En el suelo, con cada pierna', sets: 3, weights: ['0'], kind: 'added', step: 2.5, media: true },
+      },
+      { id: 'gemelos-de-pie', name: 'Gemelos de pie', target: 'Gemelo', hint: 'Con mancuernas', sets: 4, weights: [''], step: 2, media: true },
+      {
+        id: 'plancha-lateral', name: 'Plancha lateral', target: 'Oblicuos y abdomen', hint: 'Por cada lado', sets: 2, weights: [], kind: 'timed', time: 'Al límite', media: true,
+        alternative: { id: 'press-pallof-polea', name: 'Press Pallof en polea', target: 'Oblicuos y abdomen', hint: 'Por cada lado', sets: 2, weights: [''], step: 1, media: true },
+      },
+      {
+        id: 'dead-bug', name: 'Dead bug', target: 'Abdomen y oblicuos', hint: 'Espalda baja pegada al suelo', sets: 2, weights: ['0'], kind: 'added', step: 2.5, media: true,
+        alternative: { id: 'plancha-frontal', name: 'Plancha frontal', target: 'Abdomen y oblicuos', hint: 'Con o sin disco', sets: 2, weights: ['0'], kind: 'added', step: 2.5, media: true },
+      },
       { id: 'abdominales', name: 'Abdominales', target: 'Abdomen', sets: 2, weights: ['0'], kind: 'added', step: 2.5, media: true },
       { id: 'prensa-piernas', name: 'Prensa de piernas', target: 'Cuádriceps y glúteo', hint: 'Opcional, si está libre', sets: 2, weights: [''], step: 5, media: true },
     ],
