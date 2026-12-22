@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getLastWeight, parseLogKey, sortedLogKeys } from '../src/lib/workoutLog.js';
+import { getLastWeight, parseLogKey, sortedLogKeys } from '../src/features/workout/workoutLog.js';
 
 const entry = (kg, id = 'butterfly') => ({ day: 'push', exercises: { [id]: [{ kg, reps: '10', done: true }] } });
 

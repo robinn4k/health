@@ -3,7 +3,7 @@
 PWA de nutrición y entrenamiento personal. React + Vite + Tailwind CSS.
 
 ## Stack
-- **React 18** + Vite
+- **React 19** + Vite
 - **Tailwind CSS** (dark theme, gold accent)
 - **localStorage** para persistencia diaria
 - **PWA** instalable en iPhone 15
@@ -11,37 +11,29 @@ PWA de nutrición y entrenamiento personal. React + Vite + Tailwind CSS.
 ## Estructura
 ```
 src/
-  components/
-    App.jsx          — Layout principal con tabs
-    NavBar.jsx       — Bottom navigation (Nutrición / Entreno)
-    NutritionTab.jsx — Plan nutricional interactivo
-    WorkoutTab.jsx   — Rutina Push & Pull
-    DayToggle.jsx    — Toggle entreno/descanso
-    MealCard.jsx     — Card expandible de comida
-    SnackGrid.jsx    — Grid seleccionable de snacks
-    ExerciseCard.jsx — Card de ejercicio
-    MacroSummary.jsx — Resumen de macros
-  data/
-    meals.js         — Datos de comidas y opciones
-    workout.js       — Datos de ejercicios Push & Pull
-  styles/
-    globals.css      — Variables CSS, fuentes, animaciones
+  app/        — App, navegación inferior y lista de pestañas
+  features/
+    nutrition/ — comidas, snacks, macros y recetas
+    workout/   — rutina, series e historial
+    body/      — pestaña Cuerpo (en preparación)
+  shared/
+    ui/        — botón, tarjeta, cabecera, hoja inferior…
+    hooks/     — estado persistente, estado del día, notas
+    storage/   — acceso a localStorage y migraciones
+  styles/      — variables CSS, fuentes, animaciones
+tests/        — tests de migración e historial
 ```
 
-## Setup con Claude Code
+## Uso
 ```bash
-npm create vite@latest . -- --template react
 npm install
-npm install -D tailwindcss @tailwindcss/vite
-# Copiar los archivos src/ y public/
 npm run dev
+npm test
+npm run build
 ```
 
-## Deploy a GitHub Pages
-```bash
-npm run build
-# Push dist/ a gh-pages branch
-```
+## Deploy
+Cada push a `main` publica en GitHub Pages, bajo `/health/`, con GitHub Actions.
 
 ## Datos personales
 - 77 kg · 2600-2800 kcal · Prot 2.2g/kg

@@ -4,10 +4,22 @@
 // Formato nuevo:   log["Tue Dec 22 2026_push"].exercises["press-inclinado-mancuernas"]
 //                  notas["ex_press-inclinado-mancuernas"]
 
-export const WORKOUT_LOG_KEY = 'workout_log';
-export const NOTES_KEY = 'plan_fitness_notes';
-export const WORKOUT_LOG_BACKUP_KEY = 'workout_log_backup_v1';
-export const NOTES_BACKUP_KEY = 'plan_fitness_notes_backup_v1';
+// Versión del formato de los datos. Súbela al añadir una migración.
+//   1: ejercicios por número · 2: ejercicios por id
+export const DATA_VERSION = 2;
+
+export const KEYS = {
+  daily: 'plan_fitness_v1',
+  workoutLog: 'workout_log',
+  notes: 'plan_fitness_notes',
+  tab: 'plan_fitness_tab',
+  version: 'plan_fitness_data_version',
+};
+
+export const BACKUP_KEYS = {
+  workoutLog: 'workout_log_backup_v1',
+  notes: 'plan_fitness_notes_backup_v1',
+};
 
 // CONGELADO: es la numeración que había al migrar. No se toca aunque cambie la
 // rutina, porque traduce datos que ya están guardados en el móvil.
@@ -88,17 +100,26 @@ export function migrateNotes(notes) {
   });
 }
 
+// Se aplican todas, en orden y en cada carga, sin mirar la versión guardada: así
+// también se traducen los datos escritos por una versión antigua de la app que
+// siguiera en caché. Por eso cada una debe devolver el mismo objeto si no hay
+// nada que cambiar.
+const WORKOUT_LOG_MIGRATIONS = [migrateWorkoutLog];
+const NOTES_MIGRATIONS = [migrateNotes];
+
+const runAll = (migrations, data) => migrations.reduce((d, migrate) => migrate(d), data);
+
 // Carga una clave de storage y la migra. Antes de escribir nada guarda una copia
 // del texto original. Si la copia falla (almacenamiento lleno) no escribe, y la
 // app sigue con los datos ya traducidos: la traducción no descarta nada.
-function loadMigrated(storage, key, backupKey, migrate) {
+function loadMigrated(storage, key, backupKey, migrations) {
   let raw = null;
   try {
     raw = storage.getItem(key);
     if (!raw) return {};
     const data = JSON.parse(raw);
     if (!isObject(data)) throw new Error('formato no válido');
-    const migrated = migrate(data);
+    const migrated = runAll(migrations, data);
     if (migrated !== data) {
       try {
         // La primera copia es la buena: no se pisa nunca.
@@ -118,9 +139,9 @@ function loadMigrated(storage, key, backupKey, migrate) {
 }
 
 export function loadWorkoutLog(storage) {
-  return loadMigrated(storage, WORKOUT_LOG_KEY, WORKOUT_LOG_BACKUP_KEY, migrateWorkoutLog);
+  return loadMigrated(storage, KEYS.workoutLog, BACKUP_KEYS.workoutLog, WORKOUT_LOG_MIGRATIONS);
 }
 
 export function loadNotes(storage) {
-  return loadMigrated(storage, NOTES_KEY, NOTES_BACKUP_KEY, migrateNotes);
+  return loadMigrated(storage, KEYS.notes, BACKUP_KEYS.notes, NOTES_MIGRATIONS);
 }

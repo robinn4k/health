@@ -1,43 +1,22 @@
-import { meals, snackOptions, claves, MACROS_TRAIN, MACROS_REST } from '../data/meals';
+import Button from '../../shared/ui/Button';
+import ScreenHeader from '../../shared/ui/ScreenHeader';
+import { meals, claves, MACROS_TRAIN, MACROS_REST } from './data/meals';
+import DayToggle from './DayToggle';
+import MacroSummary from './MacroSummary';
 import MealCard from './MealCard';
 import SnackGrid from './SnackGrid';
-import MacroSummary from './MacroSummary';
-import DayToggle from './DayToggle';
 
-export default function NutritionTab({
-  isTraining, setIsTraining,
-  selectedSnacks, setSelectedSnacks,
-  openCards, setOpenCards,
-  notes, updateNote,
-  onReset,
-}) {
-  const macros = isTraining ? MACROS_TRAIN : MACROS_REST;
-
-  function toggleCard(id) {
-    setOpenCards(prev =>
-      prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
-    );
-  }
+export default function NutritionTab({ daily, notes }) {
+  const { isTraining, openCards } = daily;
 
   return (
     <div>
-      {/* Header */}
-      <div className="px-5 pt-5 pb-6 relative">
-        <div
-          className="absolute bottom-0 left-5 right-5 h-px"
-          style={{ background: 'linear-gradient(90deg, transparent, var(--border-gold), transparent)' }}
-        />
-        <h1
-          className="font-display text-[28px] font-extrabold leading-tight animate-slide-up"
-          style={{
-            background: 'linear-gradient(135deg, var(--text) 40%, var(--gold) 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            animationDelay: '0.1s',
-          }}
-        >
-          Entrenamiento personalizado
-        </h1>
+      <ScreenHeader
+        title="Entrenamiento personalizado"
+        titleClassName="text-[28px]"
+        gradient="linear-gradient(135deg, var(--text) 40%, var(--gold) 100%)"
+        lineColor="var(--border-gold)"
+      >
         <div className="flex gap-2 mt-3 flex-wrap animate-slide-up" style={{ animationDelay: '0.2s' }}>
           {['77 kg', 'Prot 2.2 g/kg', '4–5 días/sem'].map(t => (
             <span
@@ -55,45 +34,24 @@ export default function NutritionTab({
             💧 3 L/día
           </span>
         </div>
-      </div>
+      </ScreenHeader>
 
-      {/* Day Toggle */}
-      <DayToggle isTraining={isTraining} setIsTraining={setIsTraining} />
+      <DayToggle isTraining={isTraining} setIsTraining={daily.setIsTraining} />
+      <MacroSummary macros={isTraining ? MACROS_TRAIN : MACROS_REST} />
 
-      {/* Macro Summary */}
-      <MacroSummary macros={macros} />
-
-      {/* Meals */}
       <div className="px-3 flex flex-col gap-2.5">
         {meals.map((meal, i) => {
-          if (meal.isSnack) {
-            return (
-              <SnackGrid
-                key={meal.id}
-                meal={meal}
-                isTraining={isTraining}
-                selectedSnacks={selectedSnacks}
-                setSelectedSnacks={setSelectedSnacks}
-                isOpen={openCards.includes(meal.id)}
-                onToggle={() => toggleCard(meal.id)}
-                note={notes[`meal_${meal.id}`] || ''}
-                onNoteChange={(text) => updateNote(`meal_${meal.id}`, text)}
-                index={i}
-              />
-            );
-          }
-          return (
-            <MealCard
-              key={meal.id}
-              meal={meal}
-              isTraining={isTraining}
-              isOpen={openCards.includes(meal.id)}
-              onToggle={() => toggleCard(meal.id)}
-              note={notes[`meal_${meal.id}`] || ''}
-              onNoteChange={(text) => updateNote(`meal_${meal.id}`, text)}
-              index={i}
-            />
-          );
+          const shared = {
+            meal,
+            isTraining,
+            isOpen: openCards.includes(meal.id),
+            onToggle: () => daily.toggleCard(meal.id),
+            note: notes.get(`meal_${meal.id}`),
+            onNoteChange: (text) => notes.update(`meal_${meal.id}`, text),
+          };
+          return meal.isSnack
+            ? <SnackGrid key={meal.id} {...shared} selectedSnacks={daily.selectedSnacks} onToggleSnack={daily.toggleSnack} />
+            : <MealCard key={meal.id} {...shared} index={i} />;
         })}
       </div>
 
@@ -135,13 +93,9 @@ export default function NutritionTab({
         <p className="font-mono text-[9px] tracking-wider mt-1" style={{ color: 'var(--text3)' }}>
           Basado en analítica Marzo 2026 · Agave máx 1 cdta/día
         </p>
-        <button
-          onClick={onReset}
-          className="mt-2 font-mono text-[9px] tracking-wider px-4 py-1.5 rounded-full border transition-colors"
-          style={{ color: 'var(--text3)', borderColor: 'var(--border)' }}
-        >
+        <Button variant="pill" className="mt-2" onClick={daily.resetNutrition}>
           RESETEAR DÍA
-        </button>
+        </Button>
       </div>
     </div>
   );

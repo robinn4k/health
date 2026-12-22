@@ -1,8 +1,11 @@
-const CACHE_NAME = 'plan-fitness-v4';
+const CACHE_NAME = 'plan-fitness-v5';
+
+// La base sale de dónde está publicado el propio sw.js: vale para cualquier `base`.
+const BASE = new URL('./', self.location).pathname;
 
 const PRECACHE = [
-  '/health/',
-  '/health/index.html',
+  BASE,
+  `${BASE}index.html`,
 ];
 
 // Install: cache shell, skip waiting immediately

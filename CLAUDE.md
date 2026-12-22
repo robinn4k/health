@@ -4,42 +4,38 @@
 PWA de fitness personal (nutrición + entrenamiento). React + Vite + Tailwind CSS.
 Optimizada para iPhone 15 con estética dark luxury (negro + dorado).
 
-## Setup
+## Comandos
 ```bash
-npm create vite@latest . -- --template react
 npm install
-npm install -D tailwindcss @tailwindcss/vite
-```
-
-Después copiar los archivos de `src/` y `public/` al proyecto.
-
-## Configurar Tailwind
-En `vite.config.js`:
-```js
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  base: '/plan-fitness/', // Para GitHub Pages
-})
-```
-
-## Deploy a GitHub Pages
-```bash
+npm run dev
+npm test        # node --test, sin dependencias
 npm run build
-npx gh-pages -d dist
 ```
 
-O configurar GitHub Actions para deploy automático.
+## Ruta base y deploy
+- La app se publica en `/health/`: `base` en `vite.config.js`, que debe coincidir con el nombre del repo.
+- `public/sw.js` y `public/manifest.json` usan rutas relativas y `src/main.jsx` usa `import.meta.env.BASE_URL`. No escribas `/health/` en ningún otro sitio.
+- Cada push a `main` publica en GitHub Pages con `.github/workflows/deploy.yml`. No hagas push a `main` sin permiso.
+- Si cambias la estrategia de caché, sube `CACHE_NAME` en `public/sw.js`.
 
-## Estructura clave
-- `src/data/meals.js` — Datos nutricionales (comidas, macros, snacks, claves)
-- `src/data/workout.js` — Rutina Push & Pull con ejercicios
-- `src/components/` — Componentes React
-- `src/styles/globals.css` — Variables CSS, fuentes, animaciones
-- `public/manifest.json` — PWA manifest
+## Estructura
+- `src/app/` — App, navegación inferior y `tabs.js` (añadir una pestaña = añadirla ahí)
+- `src/features/nutrition/` — pantalla de nutrición; `data/meals.js` y `data/recipes.js`
+- `src/features/workout/` — pantalla de entreno; `data/workout.js` y `workoutLog.js` (funciones puras)
+- `src/features/body/` — pestaña Cuerpo (fases 4 y 5)
+- `src/shared/ui/` — Button, Card, ScreenHeader, SegmentedToggle, NoteField, BottomSheet y paletas
+- `src/shared/hooks/` — estado persistente, estado del día y notas
+- `src/shared/storage/` — único sitio que toca localStorage, con las migraciones
+- `src/styles/globals.css` — variables CSS, fuentes, animaciones
+- `tests/` — tests de migración e historial
+
+## Datos guardados (no romper)
+- `workout_log`: `{ "Tue Dec 22 2026_push": { day, exercises: { [id]: [{ kg, reps, done }] } } }`
+- `plan_fitness_notes`: claves `ex_<id>` y `meal_<id>`
+- `plan_fitness_v1`: estado del día, se reinicia al cambiar la fecha
+- `plan_fitness_tab`: última pestaña · `plan_fitness_data_version`: versión del formato
+- El `id` de un ejercicio no se cambia ni se reutiliza. `LEGACY_EXERCISE_IDS` está congelado.
+- Para cambiar un formato: migración nueva en `migrations.js` que se pueda repetir sin efecto, con copia previa y tests, y sube `DATA_VERSION`.
 
 ## Estilo
 - Fonts: Playfair Display (headers), Outfit (body), JetBrains Mono (datos)
