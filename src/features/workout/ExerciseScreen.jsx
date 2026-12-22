@@ -1,0 +1,90 @@
+import { useState } from 'react';
+import Button from '../../shared/ui/Button';
+import { CheckIcon } from '../../shared/ui/icons';
+import ExerciseImage from './ExerciseImage';
+import Plates, { PLATE_NAMES } from './Plates';
+import WeightStepper from './WeightStepper';
+import { formatWeights, getLastWeights } from './workoutLog';
+
+// Un ejercicio a pantalla completa. Las series ya vienen con los pesos de la
+// última vez: si se repiten, basta un toque en «Serie hecha».
+export default function ExerciseScreen({ exercise, sets, lastSets, next, note, onChangeSets, onSetDone, onNext, onShowDetail }) {
+  const [plate, setPlate] = useState(0);
+  const pending = sets.findIndex(s => !s.done);
+  const isDone = pending === -1;
+  const active = isDone ? sets.length - 1 : pending;
+  const { weights } = sets[active];
+  const selected = Math.min(plate, weights.length - 1);
+  const lastWeights = getLastWeights(lastSets);
+
+  const patchSet = (index, changes) => sets.map((s, i) => (i === index ? { ...s, ...changes } : s));
+
+  function handleDone() {
+    setPlate(0);
+    onSetDone(patchSet(active, { done: true }));
+  }
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <div className="flex justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-hero text-balance">{exercise.name}</h1>
+          {exercise.hint && <p className="mt-2 text-small text-muted">{exercise.hint}</p>}
+          <p className="mt-2 text-small text-muted">
+            {lastWeights
+              ? <>Última vez<br /><span className="font-semibold text-text">{formatWeights(exercise, lastWeights)}</span></>
+              : lastSets && exercise.kind === 'timed' ? 'Hecho la última vez' : 'Primera vez'}
+          </p>
+        </div>
+        <button type="button" aria-label="Imagen, nota y opciones" onClick={onShowDetail} className="w-[36%] shrink-0 self-start">
+          <ExerciseImage key={exercise.id} exercise={exercise} />
+        </button>
+      </div>
+      {note && <p className="mt-3 border-l-4 border-accent-text pl-3 text-small">{note}</p>}
+
+      <div className="my-auto py-4">
+        <Plates exercise={exercise} weights={weights} selected={selected} onSelect={setPlate} />
+      </div>
+
+      <div className="flex gap-2">
+        {sets.map((set, i) => (
+          <button
+            key={i}
+            type="button"
+            disabled={!set.done}
+            aria-label={set.done ? `Serie ${i + 1} hecha. Tocar para desmarcar` : `Serie ${i + 1}`}
+            onClick={() => onChangeSets(patchSet(i, { done: false, isOwn: true }))}
+            className={`flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-control border-2 px-2 text-small font-semibold ${
+              set.done ? 'border-done text-done' : i === active ? 'border-text' : 'border-line text-muted'
+            }`}
+          >
+            Serie {i + 1}{set.done && <CheckIcon size={18} />}
+          </button>
+        ))}
+      </div>
+
+      <div className="sticky bottom-nav z-10 -mx-5 bg-bg px-5 pt-3">
+        {exercise.kind !== 'timed' && !isDone && (
+          <div className="mb-3">
+            <WeightStepper
+              key={`${active}-${selected}`}
+              label={exercise.kind === 'added' ? 'Lastre' : PLATE_NAMES[selected]}
+              unit="kg"
+              weight={weights[selected]}
+              step={exercise.step}
+              onChange={(weight) => onChangeSets(patchSet(active, {
+                isOwn: true, weights: weights.map((w, i) => (i === selected ? weight : w)),
+              }))}
+            />
+          </div>
+        )}
+        {isDone
+          ? <Button variant="primary" size="lg" className="w-full" onClick={onNext}>{next ? 'Siguiente ejercicio' : 'Terminar'}</Button>
+          : <Button variant="primary" size="lg" className="w-full" onClick={handleDone}>Serie hecha</Button>}
+        <button type="button" onClick={onNext} className="min-h-11 w-full text-small text-muted" disabled={!next}>
+          {next ? `Después: ${next.name}` : 'Es el último ejercicio'}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -19,7 +19,11 @@ function read(key) {
 function write(key, value) {
   try {
     store.setItem(key, JSON.stringify(value));
-  } catch {}
+    return true;
+  } catch {
+    failed.emit();
+    return false;
+  }
 }
 
 // Avisos: `local` cuando la app guarda entrenos o notas; `replaced` cuando la
@@ -36,6 +40,17 @@ function createSignal() {
 }
 const local = createSignal();
 const replaced = createSignal();
+const failed = createSignal();
+
+export const THEMES = ['auto', 'light', 'dark'];
+export const REST_OPTIONS = [60, 90, 120, 180];
+
+function readSettings(saved) {
+  return {
+    theme: THEMES.includes(saved?.theme) ? saved.theme : 'auto',
+    rest: REST_OPTIONS.includes(saved?.rest) ? saved.rest : 90,
+  };
+}
 
 export function getToday() {
   return new Date().toDateString();
@@ -47,7 +62,7 @@ export const storage = {
     const daily = read(KEYS.daily);
     return daily?.date === getToday() ? daily : null;
   },
-  saveDaily: (daily) => write(KEYS.daily, { ...daily, date: getToday() }),
+  saveDaily: (daily) => write(KEYS.daily, daily),
 
   loadWorkoutLog: () => loadWorkoutLog(store),
   saveWorkoutLog: (log) => {
@@ -62,8 +77,21 @@ export const storage = {
     local.emit();
   },
 
-  loadTab: () => read(KEYS.tab),
-  saveTab: (tab) => write(KEYS.tab, tab),
+  // La última pestaña se recuerda durante el día; cada día se empieza en «Hoy».
+  loadTab() {
+    const saved = read(KEYS.tab);
+    return saved?.date === getToday() ? saved.id : null;
+  },
+  saveTab: (id) => write(KEYS.tab, { id, date: getToday() }),
+
+  loadSettings: () => readSettings(read(KEYS.settings)),
+  saveSettings: (settings) => write(KEYS.settings, settings),
+
+  loadRest() {
+    const rest = read(KEYS.rest);
+    return rest?.endsAt > Date.now() && rest.total > 0 ? rest : null;
+  },
+  saveRest: (rest) => write(KEYS.rest, rest),
 
   // Lo que se guarda en la nube. El estado del día se queda en el móvil.
   loadSyncable: () => ({ log: loadWorkoutLog(store), notes: loadNotes(store) }),
@@ -78,6 +106,29 @@ export const storage = {
   loadSync: () => read(KEYS.sync),
   saveSync: (sync) => write(KEYS.sync, sync),
 
+  loadAll() {
+    return { ...this.loadSyncable(), daily: this.loadDaily(), settings: this.loadSettings() };
+  },
+  // Sustituye todo por una copia ya validada. Antes guarda lo que había; si no
+  // cabe, no toca nada y devuelve false.
+  importAll({ log, notes, daily, settings }) {
+    const before = this.loadAll();
+    if (!write(BACKUP_KEYS.beforeImport, before)) return false;
+    const isSaved = write(KEYS.workoutLog, log)
+      && write(KEYS.notes, notes)
+      && (!daily || write(KEYS.daily, daily))
+      && (!settings || write(KEYS.settings, readSettings(settings)));
+    if (!isSaved) {
+      write(KEYS.workoutLog, before.log);
+      write(KEYS.notes, before.notes);
+      write(KEYS.settings, before.settings);
+      if (before.daily) write(KEYS.daily, before.daily);
+    }
+    replaced.emit();
+    return isSaved;
+  },
+
   onLocalChange: local.subscribe,
   onReplaced: replaced.subscribe,
+  onWriteError: failed.subscribe,
 };

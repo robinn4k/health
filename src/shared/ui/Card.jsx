@@ -1,43 +1,34 @@
-const EASE = 'ease-[cubic-bezier(0.4,0,0.15,1)]';
+import { ChevronIcon } from './icons';
 
-export function Card({ isOpen, className = '', style, children }) {
+export function Card({ title, className = '', children }) {
   return (
-    <div
-      className={`rounded-2xl border overflow-hidden transition-all duration-[350ms] ${EASE} ${className}`}
-      style={{
-        background: isOpen ? 'var(--card-up)' : 'var(--card)',
-        borderColor: isOpen ? 'var(--border-gold)' : 'var(--border)',
-        boxShadow: isOpen ? '0 4px 30px rgba(0,0,0,0.3)' : 'none',
-        ...style,
-      }}
-    >
+    <section className={`rounded-card bg-surface p-4 ${className}`}>
+      {title && <h2 className="font-display text-title mb-3">{title}</h2>}
       {children}
-    </div>
+    </section>
   );
 }
 
-export function Collapse({ isOpen, maxHeight, children }) {
+// Fila que se abre y se cierra.
+export function Disclosure({ title, detail, aside, isOpen, onToggle, children }) {
   return (
-    <div
-      className={`overflow-hidden transition-[max-height] duration-[450ms] ${EASE}`}
-      style={{ maxHeight: isOpen ? maxHeight : '0' }}
-    >
-      {children}
-    </div>
+    <section className="border-b border-line">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={onToggle}
+          className="w-full min-h-16 py-3 flex items-center gap-3 text-left"
+        >
+          <span className="flex-1 min-w-0">
+            <span className="block text-body font-semibold">{title}</span>
+            {detail && <span className="block text-small text-muted">{detail}</span>}
+          </span>
+          {aside}
+          <span className={`text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`}><ChevronIcon size={20} /></span>
+        </button>
+      </h3>
+      {isOpen && <div className="pb-5">{children}</div>}
+    </section>
   );
-}
-
-export function Chevron({ isOpen, color = 'var(--gold)' }) {
-  return (
-    <span
-      className="text-xs transition-transform duration-300"
-      style={{ color: isOpen ? color : 'var(--text3)', transform: isOpen ? 'rotate(180deg)' : 'none' }}
-    >
-      ▾
-    </span>
-  );
-}
-
-export function Dot({ color = 'var(--gold)' }) {
-  return <span className="w-2 h-2 rounded-full" style={{ background: color }} />;
 }

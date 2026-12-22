@@ -1,9 +1,12 @@
 import NutritionTab from '../features/nutrition/NutritionTab';
+import TodayTab from '../features/today/TodayTab';
 import WorkoutTab from '../features/workout/WorkoutTab';
+import { FoodIcon, TodayIcon, WorkoutIcon } from '../shared/ui/icons';
 
 // Para añadir una pestaña basta con añadirla aquí. Cada pantalla recibe
-// { daily, workout, notes }.
+// { daily, workout, notes, settings, goTo }.
 export const tabs = [
-  { id: 'nutrition', label: 'NUTRICIÓN', icon: '🍽️', Screen: NutritionTab },
-  { id: 'workout', label: 'ENTRENO', icon: '🏋️', Screen: WorkoutTab },
+  { id: 'today', label: 'Hoy', Icon: TodayIcon, Screen: TodayTab },
+  { id: 'workout', label: 'Entreno', Icon: WorkoutIcon, Screen: WorkoutTab },
+  { id: 'nutrition', label: 'Comida', Icon: FoodIcon, Screen: NutritionTab },
 ];

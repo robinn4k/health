@@ -1,34 +1,21 @@
 import { useState } from 'react';
 import Button from './Button';
-import { GOLD } from './palettes';
 
-export default function NoteField({ note, onChange, palette = GOLD }) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function NoteField({ note, onChange }) {
+  const [isOpen, setIsOpen] = useState(Boolean(note));
 
+  if (!isOpen) {
+    return <Button variant="outline" className="w-full" onClick={() => setIsOpen(true)}>Añadir nota</Button>;
+  }
   return (
-    <>
-      <Button
-        palette={note ? palette : undefined}
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full mt-3 py-2 font-medium flex items-center justify-center gap-2 min-h-[40px]"
-      >
-        ✏️ {note ? 'NOTA' : 'AÑADIR NOTA'}
-      </Button>
-      {isOpen && (
-        <textarea
-          value={note}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="Escribe una nota..."
-          rows={2}
-          className="w-full mt-2 px-3.5 py-3 rounded-xl border text-[13px] leading-relaxed resize-none outline-none transition-colors duration-200"
-          style={{
-            background: 'var(--card)',
-            borderColor: palette.border,
-            color: 'var(--text)',
-            fontFamily: 'Outfit, sans-serif',
-          }}
-        />
-      )}
-    </>
+    <label className="block">
+      <span className="block text-small text-muted mb-1">Nota</span>
+      <textarea
+        value={note}
+        onChange={(e) => onChange(e.target.value)}
+        rows={2}
+        className="w-full rounded-control border-2 border-line bg-bg p-3 text-body resize-none"
+      />
+    </label>
   );
 }

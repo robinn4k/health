@@ -2,7 +2,7 @@
 
 ## Proyecto
 PWA de fitness personal (nutrición + entrenamiento). React + Vite + Tailwind CSS.
-Optimizada para iPhone 15 con estética dark luxury (negro + dorado).
+Optimizada para iPhone 15, con tema claro (rojo sobre blanco) y oscuro (rojo sobre negro).
 
 ## Comandos
 ```bash
@@ -20,21 +20,26 @@ npm run build
 
 ## Estructura
 - `src/app/` — App, navegación inferior y `tabs.js` (añadir una pestaña = añadirla ahí)
-- `src/features/nutrition/` — pantalla de nutrición; `data/meals.js` y `data/recipes.js`
-- `src/features/workout/` — pantalla de entreno; `data/workout.js` y `workoutLog.js` (funciones puras)
+- `src/features/today/` — pantalla de inicio: entreno del día, progreso y macros
+- `src/features/nutrition/` — pantalla de comida; `data/meals.js` y `data/recipes.js`
+- `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina) y `workoutLog.js` (funciones puras)
+- `src/features/settings/` — tema, descanso, exportar/importar y cuenta
 - `src/features/body/` — pestaña Cuerpo (fases 4 y 5)
-- `src/shared/ui/` — Button, Card, ScreenHeader, SegmentedToggle, NoteField, BottomSheet y paletas
-- `src/shared/hooks/` — estado persistente, estado del día y notas
-- `src/shared/storage/` — único sitio que toca localStorage, con las migraciones
+- `src/shared/ui/` — botones, tarjetas, selector, hoja inferior, iconos SVG y pantalla de error
+- `src/shared/hooks/` — estado persistente, estado del día, notas y ajustes
+- `src/shared/storage/` — único sitio que toca localStorage, con las migraciones y la copia en JSON (`backup.js`)
 - `src/shared/cloud/` — inicio de sesión con Google y sincronización; `firebase.js` es el único que usa Firebase. Ver `docs/nube.md`
-- `src/styles/globals.css` — variables CSS, fuentes, animaciones
-- `tests/` — tests de migración, historial y sincronización
+- `src/styles/globals.css` — único sitio con colores, tamaños de letra y radios
+- `public/ejercicios/` — imágenes de los ejercicios (`<id>.gif` y `<id>.jpg`)
+- `tests/` — tests de migración, historial, series, copia y sincronización
 
 ## Datos guardados (no romper)
-- `workout_log`: `{ "Tue Dec 22 2026_push": { day, exercises: { [id]: [{ kg, reps, done }] } } }`
+- `workout_log`: `{ "Tue Dec 22 2026_push": { day, exercises: { [id]: [{ kg, reps, done, drops? }] } } }`. `drops` son las bajadas de peso de la serie; las antiguas no lo tienen
 - `plan_fitness_notes`: claves `ex_<id>` y `meal_<id>`
 - `plan_fitness_v1`: estado del día, se reinicia al cambiar la fecha
 - `plan_fitness_tab`: última pestaña · `plan_fitness_data_version`: versión del formato
+- `plan_fitness_settings`: `{ theme, rest }` · `plan_fitness_rest`: descanso en marcha
+- `plan_fitness_backup_before_import`: lo que había antes de la última importación
 - `plan_fitness_sync`: qué registros están ya en la nube
 - El `id` de un ejercicio no se cambia ni se reutiliza. `LEGACY_EXERCISE_IDS` está congelado.
 - Para cambiar un formato: migración nueva en `migrations.js` que se pueda repetir sin efecto, con copia previa y tests, y sube `DATA_VERSION`.
@@ -43,11 +48,16 @@ npm run build
 - El acceso lo limitan las reglas de Firestore (`firestore.rules`), no el código. No escribas el correo autorizado en el repo: es público.
 - Sin `VITE_FIREBASE_CONFIG` la app debe seguir funcionando solo en local.
 
+## Entreno
+- No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
+- Una serie con bajadas de peso (dropset) cuenta como una sola serie.
+- Las imágenes son de Gym visual: mantén el texto «© Gym visual» y el enlace a gymvisual.com. Un ejercicio sin imagen no lleva `media`.
+
 ## Estilo
-- Fonts: Playfair Display (headers), Outfit (body), JetBrains Mono (datos)
-- Colores: Negro #06060A, Dorado #D4AF37, macro colors (carb azul, prot rosa, fat amarillo)
-- Push = dorado, Pull = cyan
-- localStorage para persistencia diaria con auto-reset
+- Fuentes: Barlow Condensed (títulos y cifras) y Barlow (texto)
+- Colores solo con las variables de `globals.css`; cada color nuevo necesita su valor en los dos temas y contraste ≥ 4,5
+- Texto ≥ 13 px, zonas de toque ≥ 44 px, iconos SVG de `icons.jsx`, textos en español
+- El tema sigue al del móvil salvo que se fije en Ajustes (`shared/theme.js`)
 
 ## Testing
 La app debe verse perfecta en:

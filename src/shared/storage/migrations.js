@@ -15,12 +15,15 @@ export const KEYS = {
   tab: 'plan_fitness_tab',
   version: 'plan_fitness_data_version',
   sync: 'plan_fitness_sync',
+  settings: 'plan_fitness_settings',
+  rest: 'plan_fitness_rest',
 };
 
 export const BACKUP_KEYS = {
   workoutLog: 'workout_log_backup_v1',
   notes: 'plan_fitness_notes_backup_v1',
   beforeCloud: 'plan_fitness_backup_before_cloud',
+  beforeImport: 'plan_fitness_backup_before_import',
 };
 
 // CONGELADO: es la numeración que había al migrar. No se toca aunque cambie la

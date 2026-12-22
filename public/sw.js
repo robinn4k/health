@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plan-fitness-v5';
+const CACHE_NAME = 'plan-fitness-v6';
 
 // La base sale de dónde está publicado el propio sw.js: vale para cualquier `base`.
 const BASE = new URL('./', self.location).pathname;
@@ -28,7 +28,8 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Fetch: network-first for everything
+// Lo que no cambia nunca (archivos con huella en el nombre e imágenes de los
+// ejercicios) sale de la caché; el resto, primero de la red.
 self.addEventListener('fetch', (e) => {
   const { request } = e;
 
@@ -39,6 +40,20 @@ self.addEventListener('fetch', (e) => {
     || origin === 'https://fonts.googleapis.com'
     || origin === 'https://fonts.gstatic.com';
   if (request.method !== 'GET' || !isCacheable) return;
+
+  const { pathname } = new URL(request.url);
+  if (pathname.startsWith(`${BASE}assets/`) || pathname.startsWith(`${BASE}ejercicios/`)) {
+    e.respondWith(
+      caches.match(request).then(cached => cached || fetch(request).then(res => {
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
+        }
+        return res;
+      }))
+    );
+    return;
+  }
 
   e.respondWith(
     fetch(request)

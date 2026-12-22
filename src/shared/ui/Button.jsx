@@ -1,21 +1,35 @@
 const VARIANTS = {
-  block: 'rounded-xl border font-mono text-[11px] tracking-wider transition-all duration-200',
-  pill: 'font-mono text-[9px] tracking-wider px-4 py-1.5 rounded-full border transition-colors',
+  primary: 'bg-plate text-on-plate',
+  accent: 'bg-accent text-on-accent',
+  secondary: 'bg-surface text-text',
+  outline: 'border-2 border-current',
+  quiet: 'text-muted underline underline-offset-4',
 };
 
-// Sin `palette` es un botón neutro; con `palette`, toma el color de acento.
-export default function Button({ variant = 'block', palette, className = '', onClick, children }) {
+const SIZES = {
+  md: 'min-h-11 px-4 rounded-control text-body font-semibold',
+  lg: 'min-h-16 px-6 rounded-full font-display text-title',
+};
+
+export default function Button({ variant = 'secondary', size = 'md', className = '', ...props }) {
   return (
     <button
-      onClick={(e) => { e.stopPropagation(); onClick(); }}
-      className={`${VARIANTS[variant]} ${className}`}
-      style={{
-        color: palette ? palette.accent : 'var(--text3)',
-        borderColor: palette ? palette.border : 'var(--border)',
-        background: palette ? palette.glow : 'transparent',
-      }}
+      type="button"
+      className={`flex items-center justify-center gap-2 transition-transform active:scale-[0.98] disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      {...props}
+    />
+  );
+}
+
+export function IconButton({ label, icon: Icon, className = 'bg-surface text-text', ...props }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className={`size-11 shrink-0 rounded-full grid place-items-center ${className}`}
+      {...props}
     >
-      {children}
+      <Icon size={22} />
     </button>
   );
 }

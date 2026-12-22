@@ -1,14 +1,17 @@
 import { usePersistentState } from '../../shared/hooks/usePersistentState';
 import { getToday, storage } from '../../shared/storage/storage';
-import { getLastWeight } from './workoutLog';
+import { getLastSession, getLastSets, suggestDay } from './workoutLog';
 
 export function useWorkoutLog() {
   const [log, setLog] = usePersistentState(storage.loadWorkoutLog, storage.saveWorkoutLog);
-  const todayKey = (day) => `${getToday()}_${day}`;
+  const today = getToday();
+  const todayKey = (day) => `${today}_${day}`;
 
   return {
+    suggestedDay: suggestDay(log, today),
+    lastSession: getLastSession(log, today),
     getTodaySets: (day) => log[todayKey(day)]?.exercises || {},
-    getLastWeight: (exerciseId) => getLastWeight(log, exerciseId),
+    getLastSets: (exerciseId) => getLastSets(log, exerciseId, today),
     updateSets(day, exerciseId, sets) {
       const key = todayKey(day);
       setLog(prev => ({

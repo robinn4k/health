@@ -24,13 +24,6 @@ const oldLog = () => ({
   'Tue Dec 22 2026_pull': { day: 'pull', exercises: { 1: set('10'), 11: set('8') } },
 });
 
-test('la tabla congelada coincide con los ids de la rutina actual', () => {
-  const known = new Set(Object.values(LEGACY_EXERCISE_IDS).flatMap(Object.values));
-  for (const day of workoutDays) {
-    for (const exercise of day.exercises) assert.ok(known.has(exercise.id), exercise.id);
-  }
-});
-
 test('los ids son únicos entre push y pull', () => {
   const ids = Object.values(LEGACY_EXERCISE_IDS).flatMap(Object.values);
   assert.equal(ids.length, 23);

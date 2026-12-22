@@ -1,7 +1,6 @@
 import { createContext, use, useEffect, useRef, useState } from 'react';
 import { storage } from '../storage/storage';
 import Button from '../ui/Button';
-import { GOLD } from '../ui/palettes';
 import { createSyncEngine } from './syncEngine';
 
 const UPLOAD_DELAY = 1500;
@@ -111,7 +110,7 @@ export default function CloudGate({ children }) {
   if (access === 'offline') {
     return (
       <GateScreen text="La primera vez hace falta conexión para comprobar tu cuenta.">
-        <GateButton onClick={() => { setAccess('checking'); setAttempt(n => n + 1); }}>REINTENTAR</GateButton>
+        <Button variant="primary" size="lg" onClick={() => { setAccess('checking'); setAttempt(n => n + 1); }}>Reintentar</Button>
       </GateScreen>
     );
   }
@@ -119,7 +118,7 @@ export default function CloudGate({ children }) {
   if (user === null) {
     return (
       <GateScreen text={message ?? 'Inicia sesión para ver tus datos y guardarlos en la nube.'}>
-        <GateButton onClick={handleLogIn}>CONTINUAR CON GOOGLE</GateButton>
+        <Button variant="primary" size="lg" onClick={handleLogIn}>Continuar con Google</Button>
       </GateScreen>
     );
   }
@@ -129,36 +128,29 @@ export default function CloudGate({ children }) {
 
 function GateScreen({ text, children }) {
   return (
-    <main className="relative z-[1] min-h-dvh flex flex-col items-center justify-center gap-6 px-8 text-center">
-      <h1 className="font-display text-[32px] font-extrabold" style={{ color: 'var(--gold)' }}>Plan Fitness</h1>
-      <p role="status" className="text-[15px] max-w-[320px]" style={{ color: 'var(--text2)' }}>{text}</p>
+    <main className="min-h-dvh max-w-app mx-auto flex flex-col justify-center gap-5 px-5">
+      <h1 className="font-display text-figure text-accent-text">Plan Fitness</h1>
+      <p role="status" className="text-body text-muted">{text}</p>
       {children}
     </main>
   );
 }
 
-function GateButton({ onClick, children }) {
-  return (
-    <Button palette={GOLD} onClick={onClick} className="px-6 min-h-[48px] font-semibold">
-      <span className="text-[13px]">{children}</span>
-    </Button>
-  );
-}
-
 const SYNC_TEXT = {
   syncing: 'Guardando en la nube…',
-  synced: 'Guardado en la nube',
-  pending: 'Guardado en el móvil · se subirá cuando haya conexión',
+  synced: 'Guardado en la nube.',
+  pending: 'Guardado en el móvil. Se subirá cuando haya conexión.',
 };
 
 // No muestra nada si la nube no está configurada.
-export function AccountFooter() {
+export function AccountPanel() {
   const cloud = use(CloudContext);
   if (!cloud) return null;
   return (
-    <div className="text-center px-5 pb-6">
-      <p className="text-[13px] mb-2" style={{ color: 'var(--text2)' }}>{SYNC_TEXT[cloud.sync]}</p>
-      <Button onClick={cloud.logOut} className="px-5 min-h-[44px]">CERRAR SESIÓN</Button>
-    </div>
+    <section>
+      <h3 className="text-body font-semibold mb-2">Cuenta</h3>
+      <p className="text-small text-muted mb-3">{SYNC_TEXT[cloud.sync]}</p>
+      <Button className="w-full" onClick={cloud.logOut}>Cerrar sesión</Button>
+    </section>
   );
 }

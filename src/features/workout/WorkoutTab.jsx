@@ -1,83 +1,131 @@
-import Button from '../../shared/ui/Button';
-import ScreenHeader from '../../shared/ui/ScreenHeader';
-import SegmentedToggle from '../../shared/ui/SegmentedToggle';
-import { CYAN, GOLD } from '../../shared/ui/palettes';
+import { useEffect, useState } from 'react';
+import Button, { IconButton } from '../../shared/ui/Button';
+import { ChevronIcon, ListIcon } from '../../shared/ui/icons';
 import { workoutDays } from './data/workout';
-import ExerciseCard from './ExerciseCard';
+import ExerciseDetail from './ExerciseDetail';
+import { preloadImages } from './ExerciseImage';
+import ExerciseScreen from './ExerciseScreen';
+import RestScreen from './RestScreen';
+import { useRestTimer } from './useRestTimer';
+import WorkoutList from './WorkoutList';
+import { formatWeights, isFinished, planSets, toStoredSets } from './workoutLog';
 
-const PALETTES = { gold: GOLD, cyan: CYAN };
+const PRELOAD_DELAY = 1500;
 
-const DAY_OPTIONS = workoutDays.map(d => ({
-  value: d.id, label: `DÍA ${d.day} · ${d.name}`, palette: PALETTES[d.color],
-}));
+export default function WorkoutTab({ daily, workout, notes, settings, goTo }) {
+  const [sheet, setSheet] = useState(null); // null | 'list' | 'detail'
+  const timer = useRestTimer();
 
-export default function WorkoutTab({ daily, workout, notes }) {
-  const { activeDay } = daily;
-  const day = workoutDays.find(d => d.id === activeDay);
-  const palette = PALETTES[day.color];
-  const todaySets = workout.getTodaySets(activeDay);
+  const day = workoutDays.find(d => d.id === (daily.activeDay ?? workout.suggestedDay)) ?? workoutDays[0];
+  const storedSets = workout.getTodaySets(day.id);
+  const items = day.exercises.map(base => {
+    const isSwapped = Boolean(base.alternative) && daily.swaps.includes(base.id);
+    const exercise = isSwapped ? base.alternative : base;
+    const lastSets = workout.getLastSets(exercise.id);
+    return {
+      base, exercise, lastSets,
+      swapTo: isSwapped ? base : base.alternative,
+      sets: planSets(exercise, storedSets[exercise.id], lastSets),
+    };
+  });
 
-  const completedCount = day.exercises.filter(ex => {
-    const sets = todaySets[ex.id];
-    return sets && sets.length > 0 && sets.every(s => s.done);
-  }).length;
+  const isPending = (item) => !isFinished(storedSets[item.exercise.id]);
+  const chosen = items.findIndex(item => item.exercise.id === daily.exerciseIds[day.id]);
+  const index = chosen !== -1 ? chosen : items.findIndex(isPending);
+  const current = items[index];
+  // Lo siguiente es lo primero sin terminar, siguiendo el orden y volviendo al principio.
+  const next = current && [...items.slice(index + 1), ...items.slice(0, index)].find(isPending);
+
+  useEffect(() => {
+    const wait = setTimeout(() => preloadImages(day.exercises), PRELOAD_DELAY);
+    return () => clearTimeout(wait);
+  }, [day]);
+
+  const goToExercise = (id) => {
+    daily.setExercise(day.id, id);
+    window.scrollTo(0, 0);
+  };
+  const saveSets = (sets) => workout.updateSets(day.id, current.exercise.id, toStoredSets(sets));
+
+  function handleSetDone(sets) {
+    saveSets(sets);
+    const isExerciseDone = sets.every(s => s.done);
+    if (isExerciseDone) goToExercise(next?.exercise.id ?? null);
+    if (!isExerciseDone || next) timer.start(settings.rest);
+  }
+
+  if (timer.isResting && current) {
+    const set = current.sets.findIndex(s => !s.done);
+    const isNew = set === 0;
+    return (
+      <RestScreen
+        timer={timer}
+        title={isNew ? `Ahora toca: ${current.exercise.name}` : `Ahora toca la serie ${set + 1} de ${current.sets.length}`}
+        detail={formatWeights(current.exercise, current.sets[Math.max(set, 0)].weights)}
+      />
+    );
+  }
 
   return (
-    <div>
-      <ScreenHeader
-        eyebrow="Entrenamiento"
-        title="Mi Entreno"
-        titleClassName="text-[32px] mt-1"
-        gradient={`linear-gradient(135deg, var(--text) 60%, ${palette.titleAccent} 140%)`}
-        palette={palette}
-      />
-
-      <div className="px-5 pb-4">
-        <SegmentedToggle options={DAY_OPTIONS} value={activeDay} onChange={daily.setActiveDay} />
-      </div>
-
-      {/* Subtitle */}
-      <div
-        className="mx-5 mb-4 px-4 py-2.5 rounded-xl font-mono text-[11px] font-medium tracking-wide flex items-center gap-2 border"
-        style={{ background: palette.glow, color: palette.accent, borderColor: palette.border }}
-      >
-        <span>{day.subtitle}</span>
-        <span className="ml-auto font-bold">
-          {completedCount > 0 && (
-            <span style={{ color: 'var(--green)' }}>{completedCount}/</span>
-          )}
-          {day.exercises.length} ejercicios
+    <div className="flex min-h-screen-area flex-col px-5 pt-2">
+      <header className="flex items-center justify-between gap-3 pb-2">
+        <button type="button" onClick={() => setSheet('list')} className="flex min-h-11 items-center gap-1 font-display text-title">
+          {day.name} <ChevronIcon size={20} />
+        </button>
+        <span className="flex items-center gap-3 text-small font-semibold text-muted">
+          {current && `${index + 1} de ${items.length}`}
+          <IconButton label="Ver todos los ejercicios" icon={ListIcon} onClick={() => setSheet('list')} />
         </span>
-      </div>
+      </header>
 
-      {/* Exercises */}
-      <div className="px-3 flex flex-col gap-2">
-        {day.exercises.map((ex, i) => (
-          <ExerciseCard
-            key={ex.id}
-            exercise={ex}
-            palette={palette}
-            index={i}
-            sets={todaySets[ex.id]}
-            onUpdateSets={(sets) => workout.updateSets(activeDay, ex.id, sets)}
-            lastKg={workout.getLastWeight(ex.id)}
-            note={notes.get(`ex_${ex.id}`)}
-            onNoteChange={(text) => notes.update(`ex_${ex.id}`, text)}
-          />
-        ))}
-      </div>
+      {current ? (
+        <ExerciseScreen
+          key={current.exercise.id}
+          {...current}
+          next={next?.exercise}
+          note={notes.get(`ex_${current.exercise.id}`)}
+          onChangeSets={saveSets}
+          onSetDone={handleSetDone}
+          onNext={() => goToExercise(next?.exercise.id ?? null)}
+          onShowDetail={() => setSheet('detail')}
+        />
+      ) : (
+        <div className="my-auto grid gap-4 py-10">
+          <h1 className="font-display text-figure">{day.name}: hecho</h1>
+          <p className="text-body text-muted">
+            {items.length} ejercicios y {items.reduce((sum, { sets }) => sum + sets.length, 0)} series.
+          </p>
+          {day.id !== 'pierna' && (
+            <Button size="lg" onClick={() => daily.setActiveDay('pierna')}>Seguir con pierna y abdomen</Button>
+          )}
+          <Button variant="primary" size="lg" onClick={() => goTo('today')}>Volver a Hoy</Button>
+        </div>
+      )}
 
-      {/* Footer */}
-      <div className="text-center py-8 px-5">
-        <p className="font-mono text-[10px] tracking-wider" style={{ color: 'var(--text3)' }}>
-          ¡A entrenar! — <span style={{ color: palette.accent, fontWeight: 600 }}>{day.name}</span>
-        </p>
-        {Object.keys(todaySets).length > 0 && (
-          <Button variant="pill" className="mt-2" onClick={() => workout.resetToday(activeDay)}>
-            RESETEAR SESIÓN
-          </Button>
-        )}
-      </div>
+      {sheet === 'list' && (
+        <WorkoutList
+          dayId={day.id}
+          items={items}
+          currentId={current?.exercise.id}
+          storedSets={storedSets}
+          onChangeDay={daily.setActiveDay}
+          onSelect={(id) => { goToExercise(id); setSheet(null); }}
+          onReset={() => { workout.resetToday(day.id); daily.setExercise(day.id, null); timer.stop(); }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'detail' && current && (
+        <ExerciseDetail
+          exercise={current.exercise}
+          swapTo={current.swapTo}
+          sets={current.sets}
+          note={notes.get(`ex_${current.exercise.id}`)}
+          onChangeSets={saveSets}
+          onChangeNote={(text) => notes.update(`ex_${current.exercise.id}`, text)}
+          onSwap={() => { daily.toggleSwap(current.base.id); goToExercise(current.swapTo.id); setSheet(null); }}
+          onClose={() => setSheet(null)}
+        />
+      )}
     </div>
   );
 }

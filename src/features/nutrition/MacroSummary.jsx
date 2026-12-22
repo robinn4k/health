@@ -1,33 +1,23 @@
-export default function MacroSummary({ macros }) {
-  const items = [
-    { key: 'kcal', val: macros.kcal, label: 'kcal', color: 'var(--gold)' },
-    { key: 'carb', val: macros.carb, label: 'carbo.', color: 'var(--carb)' },
-    { key: 'prot', val: macros.prot, label: 'proteína', color: 'var(--prot)' },
-    { key: 'fat', val: macros.fat, label: 'grasas', color: 'var(--fat)' },
-  ];
+const ITEMS = [
+  { key: 'carb', label: 'Carbohidratos', color: 'text-carb' },
+  { key: 'prot', label: 'Proteína', color: 'text-prot' },
+  { key: 'fat', label: 'Grasas', color: 'text-fat' },
+];
 
+export default function MacroSummary({ macros }) {
   return (
-    <div className="grid grid-cols-4 gap-2 px-4 py-3">
-      {items.map(item => (
-        <div
-          key={item.key}
-          className="text-center py-3 px-1 rounded-xl border relative overflow-hidden"
-          style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
-        >
-          <div
-            className="font-mono text-lg sm:text-xl font-bold leading-none transition-all duration-300"
-            style={{ color: item.color }}
-          >
-            {item.val}
+    <div className="mt-4">
+      <p className="font-display text-figure">
+        {macros.kcal.toLocaleString('es-ES', { useGrouping: 'always' })} <span className="text-title">kcal</span>
+      </p>
+      <dl className="mt-3 grid grid-cols-3 gap-2">
+        {ITEMS.map(({ key, label, color }) => (
+          <div key={key} className="flex flex-col-reverse">
+            <dt className="text-label text-muted">{label}</dt>
+            <dd className={`font-display text-title ${color}`}>{macros[key]} g</dd>
           </div>
-          <span
-            className="text-[10px] uppercase tracking-[1px] mt-1.5 block font-medium"
-            style={{ color: 'var(--text3)' }}
-          >
-            {item.label}
-          </span>
-        </div>
-      ))}
+        ))}
+      </dl>
     </div>
   );
 }

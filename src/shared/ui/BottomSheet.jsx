@@ -1,25 +1,34 @@
-// Hoja que sube desde abajo y ocupa toda la pantalla.
-export default function BottomSheet({ eyebrow, title, onClose, children }) {
+import { useEffect, useRef } from 'react';
+import { IconButton } from './Button';
+import { CloseIcon } from './icons';
+
+// Hoja que sube desde abajo. Se cierra con ✕, tocando fuera o con Escape.
+export default function BottomSheet({ title, onClose, children }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+      dialog.close();
+    };
+  }, []);
+
   return (
-    <div className="recipe-overlay safe-top safe-bottom">
-      <div className="max-w-[640px] mx-auto">
-        <div className="px-5 pt-4 pb-3 flex items-center justify-between">
-          <div>
-            <p className="font-mono text-[11px] font-semibold tracking-[3px] uppercase" style={{ color: 'var(--gold)' }}>
-              {eyebrow}
-            </p>
-            <h2 className="font-display text-[24px] font-bold leading-tight mt-0.5">{title}</h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-11 h-11 rounded-xl flex items-center justify-center border text-base"
-            style={{ background: 'var(--card)', borderColor: 'var(--border)', color: 'var(--text2)' }}
-          >
-            ✕
-          </button>
-        </div>
-        {children}
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      className="mx-auto mb-0 mt-auto w-full max-w-app max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-card bg-bg text-text animate-rise"
+    >
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-bg px-5 pt-4 pb-3">
+        <h2 className="font-display text-title">{title}</h2>
+        <IconButton label="Cerrar" icon={CloseIcon} onClick={onClose} />
       </div>
-    </div>
+      <div className="px-5 pb-safe-bottom">{children}</div>
+    </dialog>
   );
 }
