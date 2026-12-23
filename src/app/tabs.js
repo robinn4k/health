@@ -4,7 +4,7 @@ import WorkoutTab from '../features/workout/WorkoutTab';
 import { BodyIcon, TodayIcon, WorkoutIcon } from '../shared/ui/icons';
 
 // Para añadir una pestaña basta con añadirla aquí. Cada pantalla recibe
-// { daily, workout, notes, settings, goTo }.
+// { daily, workout, notes, settings, initialView, goTo }.
 export const tabs = [
   { id: 'today', label: 'Hoy', Icon: TodayIcon, Screen: TodayTab },
   { id: 'workout', label: 'Entreno', Icon: WorkoutIcon, Screen: WorkoutTab },

@@ -1,12 +1,11 @@
-// Catálogo de ejercicios. Los que ya están en la rutina toman de ella el nombre y
+// Catálogo de ejercicios, aprobado por quien usa la app. Los que ya están en la rutina toman de ella el nombre y
 // los músculos; el resto los lleva aquí.
 //
 // level:  3 muy recomendado · 2 bueno · 1 opcional. Es un criterio, no una medida:
 //         cuánto trabaja el músculo, si es estable y si deja subir peso. `why` lo explica.
 // study:  estudio de STUDIES que compara ese ejercicio con otro, si lo hay.
 // back:   carga la espalda baja.
-// pending: falta decidir si entra en el catálogo.
-// source: número en exercises-dataset, para sacar la imagen y los pasos; sin él, no hay imagen.
+// source: número en exercises-dataset, de donde sale la imagen; sin él, no hay imagen.
 
 export const LEVEL_NAMES = { 3: 'Muy recomendado', 2: 'Bueno', 1: 'Opcional' };
 
@@ -140,7 +139,7 @@ export const CATALOG = [
   { id: 'sentadilla-barra', name: 'Sentadilla con barra', source: '0043', equipment: 'barra', primary: ['cuadriceps'], secondary: ['gluteo'], level: 2, why: 'El glúteo crece parecido a un empuje de cadera y la pierna más; carga la espalda.', study: 'gluteo', back: true },
   { id: 'sentadilla-frontal', name: 'Sentadilla frontal con barra', source: '0042', equipment: 'barra', primary: ['cuadriceps'], secondary: ['gluteo'], level: 1, why: 'Buena para el cuádriceps, difícil de sujetar.', back: true },
   { id: 'sentadilla-multipower', name: 'Sentadilla en multipower', source: '0770', equipment: 'maquina', primary: ['cuadriceps'], secondary: ['gluteo'], level: 2, why: 'Más estable que con barra libre y con topes.', back: true },
-  { id: 'sentadilla-bulgara', name: 'Sentadilla búlgara', pending: true, source: '0410', equipment: 'mancuernas', primary: ['cuadriceps', 'gluteo'], secondary: ['femoral'], level: 2, why: 'Mucho trabajo con poco peso; pide equilibrio.' },
+  { id: 'sentadilla-bulgara', name: 'Sentadilla búlgara', source: '0410', equipment: 'mancuernas', primary: ['cuadriceps', 'gluteo'], secondary: ['femoral'], level: 2, why: 'Mucho trabajo con poco peso; pide equilibrio.' },
   { id: 'zancada-atras-mancuernas', source: '0381', equipment: 'mancuernas', level: 2, why: 'Suele ser más cómoda para la rodilla que hacia delante.' },
   { id: 'subida-banco-mancuernas', source: '0431', equipment: 'mancuernas', level: 2, why: 'Sin máquinas; empuja solo con la pierna de arriba.' },
   { id: 'zancada-fija', name: 'Zancada en el sitio', source: '2368', equipment: 'corporal', primary: ['cuadriceps', 'gluteo'], secondary: ['femoral'], level: 1, why: 'Para aprender el gesto antes de coger peso.' },

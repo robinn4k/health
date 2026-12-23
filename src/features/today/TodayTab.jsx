@@ -73,7 +73,7 @@ export default function TodayTab({ daily, workout, settings, goTo }) {
             {tied > 0 && (
               <p className="text-small text-muted mt-2">Y {tied} más con {formatSets(muscles[WEAKEST_COUNT - 1].sets)}.</p>
             )}
-            <Button variant="outline" className="w-full mt-4" onClick={() => goTo('body')}>Ver todos</Button>
+            <Button variant="outline" className="w-full mt-4" onClick={() => goTo('body', 'sets')}>Ver todos</Button>
           </>
         ) : (
           <p className="text-small text-muted">No hay series marcadas en los últimos 7 días. Cuando marques alguna, aquí verás qué músculos van por detrás.</p>

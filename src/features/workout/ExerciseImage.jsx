@@ -30,6 +30,23 @@ export default function ExerciseImage({ exercise, className = '' }) {
   );
 }
 
+// Foto fija y pequeña, para las listas.
+export function ExerciseThumb({ exercise }) {
+  const [hasFailed, setHasFailed] = useState(false);
+  const className = 'size-16 shrink-0 rounded-control';
+
+  if (!exercise.media || hasFailed) {
+    return <span className={`grid place-items-center bg-surface text-muted ${className}`}><WorkoutIcon size={24} /></span>;
+  }
+  return (
+    <img
+      src={imageUrl(exercise.id, 'jpg')} alt="" width="64" height="64" loading="lazy"
+      onError={() => setHasFailed(true)}
+      className={`bg-white ${className}`}
+    />
+  );
+}
+
 export function ImageCredit() {
   return (
     <p className="text-center text-label text-muted">
