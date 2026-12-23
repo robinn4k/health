@@ -18,6 +18,7 @@ src/
     workout/   — rutina, series e historial
     routine/   — editor de la rutina
     settings/  — tema, descanso, copia de datos y cuenta
+    progress/  — gráficas y entrenos anteriores
     body/      — catálogo de ejercicios, series por músculo, cuerpo en 3D y estiramientos
   shared/
     ui/        — botones, tarjetas, hoja inferior, iconos…

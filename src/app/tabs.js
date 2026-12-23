@@ -1,4 +1,5 @@
 import BodyTab from '../features/body/BodyTab';
+import ProgressTab from '../features/progress/ProgressTab';
 import RoutineTab from '../features/routine/RoutineTab';
 import TodayTab from '../features/today/TodayTab';
 import WorkoutTab from '../features/workout/WorkoutTab';
@@ -12,5 +13,6 @@ export const tabs = [
   { id: 'today', label: 'Hoy', Icon: TodayIcon, Screen: TodayTab },
   { id: 'workout', label: 'Entreno', Icon: WorkoutIcon, Screen: WorkoutTab },
   { id: 'body', label: 'Cuerpo', Icon: BodyIcon, Screen: BodyTab },
+  { id: 'progress', parent: 'today', Screen: ProgressTab },
   { id: 'routine', parent: 'workout', isWide: true, Screen: RoutineTab },
 ];

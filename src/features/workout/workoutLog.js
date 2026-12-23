@@ -94,22 +94,43 @@ export const isFinished = (storedSets) => Boolean(storedSets?.length) && storedS
 const hasDoneSet = (session) => Object.values(session?.exercises ?? {})
   .some(sets => Array.isArray(sets) && sets.some(s => s?.done));
 
-// Última sesión con alguna serie hecha: { time, day }. Solo Push y Pull.
-export function getLastSession(log, today) {
+const DAY = 24 * 60 * 60 * 1000;
+const UPPER = ['push', 'pull'];
+
+// Última sesión anterior a hoy con alguna serie hecha: { time, day }.
+export function getLastSession(log, today, days = ['push', 'pull', 'pierna']) {
   for (const key of sortedLogKeys(log)) {
     if (today && key.startsWith(`${today}_`)) continue;
     const parsed = parseLogKey(key);
-    if ((parsed.day === 'push' || parsed.day === 'pull') && hasDoneSet(log[key])) return parsed;
+    if (days.includes(parsed.day) && hasDoneSet(log[key])) return parsed;
   }
   return null;
 }
 
-// Lo empezado hoy o, si no hay nada, el contrario del último hecho.
-export function suggestDay(log, today) {
+// Días desde la última vez que se hizo un día de la rutina; null si nunca.
+export function getDaysSince(log, day, today) {
+  const last = getLastSession(log, today, [day]);
+  return last && Math.round((parseLogKey(`${today}_x`).time - last.time) / DAY);
+}
+
+// ¿Toca Pierna? Con una vez por semana, a los 7 días; con dos, a los 4. Si nunca se
+// ha hecho, se cuenta desde el primer entreno.
+function isLegsDue(log, today, times) {
+  if (!times) return false;
+  const first = sortedLogKeys(log).findLast(key => hasDoneSet(log[key]));
+  if (!first) return false;
+  const days = getDaysSince(log, 'pierna', today) ?? (parseLogKey(`${today}_x`).time - parseLogKey(first).time) / DAY;
+  return days >= Math.ceil(7 / times);
+}
+
+// Lo empezado hoy; si no hay nada, Pierna si ya toca, y si no, el contrario del
+// último Push o Pull. legTimes: veces por semana de Pierna (0: no proponerla).
+export function suggestDay(log, today, legTimes = 0) {
   for (const day of ['push', 'pull', 'pierna']) {
     if (hasDoneSet(log[`${today}_${day}`])) return day;
   }
-  return getLastSession(log, today)?.day === 'push' ? 'pull' : 'push';
+  if (isLegsDue(log, today, legTimes)) return 'pierna';
+  return getLastSession(log, today, UPPER)?.day === 'push' ? 'pull' : 'push';
 }
 
 // "6,8" → "6.8". null si no es un peso válido.

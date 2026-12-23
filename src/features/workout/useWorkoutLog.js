@@ -2,17 +2,26 @@ import { useMemo } from 'react';
 import { usePersistentState } from '../../shared/hooks/usePersistentState';
 import { getToday, storage } from '../../shared/storage/storage';
 import { countRecentSets } from '../body/muscleLoad';
-import { getLastSession, getLastSets, getLastTime, suggestDay } from './workoutLog';
+import { getSessions } from '../progress/progress';
+import { getDaysSince, getLastSession, getLastSets, getLastTime, suggestDay } from './workoutLog';
 
-export function useWorkoutLog() {
+// days: los de la rutina. weekly: veces por semana que se hace cada uno.
+export function useWorkoutLog(days, weekly) {
   const [log, setLog] = usePersistentState(storage.loadWorkoutLog, storage.saveWorkoutLog);
   const today = getToday();
   const todayKey = (day) => `${today}_${day}`;
 
   const recentSets = useMemo(() => countRecentSets(log, today), [log, today]);
 
+  const sessions = useMemo(() => getSessions(log, today), [log, today]);
+  const hasLegs = days.find(d => d.id === 'pierna').exercises.length > 0;
+
   return {
-    suggestedDay: suggestDay(log, today),
+    sessions,
+    suggestedDay: suggestDay(log, today, hasLegs ? weekly.pierna : 0),
+    // Lo que tocaría sin contar Pierna, y cuántos días hace de ella (null: nunca).
+    suggestedUpper: suggestDay(log, today),
+    daysSinceLegs: getDaysSince(log, 'pierna', today),
     lastSession: getLastSession(log, today),
     recentSets,
     getTodaySets: (day) => log[todayKey(day)]?.exercises || {},
