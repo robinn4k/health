@@ -126,6 +126,12 @@ export const swapPlaces = (routine, dayId, id, neighborId) => editItems(routine,
   return a === -1 || b === -1 ? items : items.with(a, items[b]).with(b, items[a]);
 });
 
+// Lleva un ejercicio a otro puesto (desde 0) del mismo día.
+export const moveToPlace = (routine, dayId, id, place) => editItems(routine, dayId, items => {
+  const item = items.find(e => e.id === id);
+  return item ? items.filter(e => e !== item).toSpliced(place, 0, item) : items;
+});
+
 export const updateExercise = (routine, dayId, id, changes) => editItems(routine, dayId, items => (
   items.map(item => (item.id === id ? { ...item, ...changes } : item))
 ));

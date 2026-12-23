@@ -23,7 +23,7 @@ npm run build
 - `src/app/` — App, navegación inferior y `tabs.js` (añadir una pestaña = añadirla ahí)
 - `src/features/today/` — pantalla de inicio: entreno del día, progreso y músculos menos trabajados
 - `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina original) y `workoutLog.js` (funciones puras)
-- `src/features/routine/` — editor de la rutina; `routine.js` (funciones puras: leer la guardada y cambiarla) y `useRoutine.js`. Se abre desde Entreno y Cuerpo, y en el ordenador usa dos columnas
+- `src/features/routine/` — editor de la rutina; `routine.js` (funciones puras: leer la guardada y cambiarla) y `useRoutine.js`; `useDragSort.js` (ordenar arrastrando). Se abre desde Entreno y Cuerpo, y en el ordenador usa dos columnas
 - `src/features/progress/` — Progreso: gráfica por ejercicio y entrenos anteriores (`progress.js`, funciones puras). Se abre desde Hoy y desde las opciones de un ejercicio en Entreno
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
 - `src/features/body/` — pestaña Cuerpo, con dos vistas: «Ejercicios» (`ExerciseCatalog.jsx`, `exercises.js`) y «Mis series» (`MySets.jsx`); `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `catalog.js` (los ejercicios, con valoración y estudios), `moreExercises.js` (la ampliación: unos 800, con sus pasos en la misma fila), `steps.js` (cómo se hacen los demás), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)

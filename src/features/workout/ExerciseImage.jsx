@@ -1,12 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { WorkoutIcon } from '../../shared/ui/icons';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const imageUrl = (id, type) => `${import.meta.env.BASE_URL}ejercicios/${id}.${type}`;
 
+const RETRIES = [2000, 8000];
+
+// Si una imagen no llega, se vuelve a pedir: dos veces, y otra al recuperar la
+// conexión. `key` es para la etiqueta de la imagen: al cambiar, la pide de nuevo.
+function useRetry() {
+  const [{ tries, hasFailed }, setState] = useState({ tries: 0, hasFailed: false });
+
+  useEffect(() => {
+    if (!hasFailed) return;
+    const retry = () => setState({ tries: tries + 1, hasFailed: false });
+    const wait = tries < RETRIES.length && setTimeout(retry, RETRIES[tries]);
+    window.addEventListener('online', retry);
+    return () => {
+      clearTimeout(wait);
+      window.removeEventListener('online', retry);
+    };
+  }, [tries, hasFailed]);
+
+  return { key: tries, hasFailed, onError: () => setState({ tries, hasFailed: true }) };
+}
+
 // Animación del ejercicio o, si se ha pedido menos movimiento, la foto fija.
 export default function ExerciseImage({ exercise, className = '' }) {
-  const [hasFailed, setHasFailed] = useState(false);
+  const { key, hasFailed, onError } = useRetry();
 
   if (!exercise.media || hasFailed) {
     return (
@@ -17,11 +38,11 @@ export default function ExerciseImage({ exercise, className = '' }) {
   }
   return (
     <figure className={className}>
-      <picture>
+      <picture key={key}>
         <source media={REDUCED_MOTION} srcSet={imageUrl(exercise.id, 'jpg')} />
         <img
           src={imageUrl(exercise.id, 'gif')} alt="" width="180" height="180"
-          onError={() => setHasFailed(true)}
+          onError={onError}
           className="aspect-square w-full rounded-card bg-white"
         />
       </picture>
@@ -32,7 +53,7 @@ export default function ExerciseImage({ exercise, className = '' }) {
 
 // Foto fija y pequeña, para las listas.
 export function ExerciseThumb({ exercise }) {
-  const [hasFailed, setHasFailed] = useState(false);
+  const { key, hasFailed, onError } = useRetry();
   const className = 'size-16 shrink-0 rounded-control';
 
   if (!exercise.media || hasFailed) {
@@ -40,8 +61,9 @@ export function ExerciseThumb({ exercise }) {
   }
   return (
     <img
+      key={key}
       src={imageUrl(exercise.id, 'jpg')} alt="" width="64" height="64" loading="lazy"
-      onError={() => setHasFailed(true)}
+      onError={onError}
       className={`bg-white ${className}`}
     />
   );

@@ -11,7 +11,9 @@ const muscles = (e) => EXERCISE_MUSCLES[e.id] ?? e;
 
 test('cada ejercicio aparece una vez, con su propia imagen', () => {
   assert.equal(new Set(CATALOG.map((e) => e.id)).size, CATALOG.length);
-  const sources = CATALOG.filter((e) => e.source).map((e) => e.source);
+  // Estos dos comparten imagen con otro que hace el mismo gesto.
+  const shared = ['elevacion-escapular', 'colgado-pasivo'];
+  const sources = CATALOG.filter((e) => !shared.includes(e.id)).map((e) => e.source);
   assert.ok(sources.every((s) => /^\d{4}$/.test(s)));
   assert.equal(new Set(sources).size, sources.length);
 });

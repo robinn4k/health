@@ -21,7 +21,7 @@ export const workoutDays = [
         id: 'press-hombro-mancuernas', name: 'Press de hombro sentado', target: 'Hombro y tríceps', sets: 2, weights: ['20', '14'], step: 2, media: true,
         alternative: { id: 'press-arnold-mancuernas', name: 'Press Arnold con mancuernas', target: 'Hombro y tríceps', sets: 2, weights: ['20', '14'], step: 2, media: true },
       },
-      { id: 'elevacion-escapular', name: 'Elevación en plano escapular', target: 'Hombro', hint: 'Tronco algo inclinado', sets: 2, weights: ['10', '6'], step: 2 },
+      { id: 'elevacion-escapular', name: 'Elevación en plano escapular', target: 'Hombro', hint: 'Tronco algo inclinado', sets: 2, weights: ['10', '6'], step: 2, media: true },
       { id: 'elevacion-frontal', name: 'Elevación frontal con mancuernas', target: 'Hombro anterior', sets: 2, weights: ['10', '6'], step: 2, media: true },
       { id: 'elevacion-lateral', name: 'Elevación lateral', target: 'Hombro lateral', sets: 2, weights: ['6', '4'], step: 2, media: true },
       { id: 'butterfly', name: 'Aperturas en máquina', target: 'Pecho', hint: 'Pec Deck', sets: 2, weights: ['86', '66', '46'], step: 2, media: true },
@@ -54,7 +54,7 @@ export const workoutDays = [
         id: 'encogimientos-mancuernas', name: 'Encogimientos con mancuernas', target: 'Trapecio y antebrazo', sets: 2, weights: [''], step: 2, media: true,
         alternative: { id: 'encogimientos-polea', name: 'Encogimientos en polea', target: 'Trapecio y antebrazo', sets: 2, weights: [''], step: 2, media: true },
       },
-      { id: 'colgado-pasivo', name: 'Colgado pasivo en barra', target: 'Agarre y antebrazo', sets: 2, weights: [], kind: 'timed', time: '30-45 s' },
+      { id: 'colgado-pasivo', name: 'Colgado pasivo en barra', target: 'Agarre y antebrazo', sets: 2, weights: [], kind: 'timed', time: '30-45 s', media: true },
     ],
   },
   {
