@@ -1,5 +1,6 @@
 // Copia de los datos en un archivo JSON. Funciones puras: crear y validar.
 import { migrateNotes, migrateWorkoutLog } from './migrations.js';
+import { isRoutine } from './routineFormat.js';
 
 const APP = 'plan-fitness';
 const FORMAT = 1;
@@ -19,9 +20,9 @@ const isSession = (session) => isObject(session) && (
     && Object.values(session.exercises).every(sets => Array.isArray(sets) && sets.every(isSet)))
 );
 
-export function createBackup({ log, notes, daily, settings }, now) {
+export function createBackup({ log, notes, daily, settings, routine }, now) {
   return JSON.stringify({
-    app: APP, format: FORMAT, exportedAt: now.toISOString(), data: { log, notes, daily, settings },
+    app: APP, format: FORMAT, exportedAt: now.toISOString(), data: { log, notes, daily, settings, routine },
   }, null, 2);
 }
 
@@ -43,12 +44,15 @@ export function parseBackup(text) {
   if (file.format !== FORMAT) {
     return { error: 'La copia es de otra versión de la app y no se puede importar.' };
   }
-  const { log, notes, daily, settings } = file.data;
+  const { log, notes, daily, settings, routine } = file.data;
   if (!isObject(log) || !Object.values(log).every(isSession)) {
     return { error: 'La copia está dañada: hay entrenos con un formato incorrecto.' };
   }
   if (!isObject(notes) || !Object.values(notes).every(note => typeof note === 'string')) {
     return { error: 'La copia está dañada: hay notas con un formato incorrecto.' };
+  }
+  if (routine !== undefined && routine !== null && !isRoutine(routine)) {
+    return { error: 'La copia está dañada: la rutina tiene un formato incorrecto.' };
   }
   return {
     exportedAt: typeof file.exportedAt === 'string' ? file.exportedAt : null,
@@ -57,6 +61,7 @@ export function parseBackup(text) {
       notes: migrateNotes(notes),
       daily: isObject(daily) ? daily : null,
       settings: isObject(settings) ? settings : null,
+      ...(routine !== undefined && { routine }),
     },
   };
 }

@@ -16,6 +16,7 @@ src/
   features/
     today/     — inicio: entreno del día, progreso y músculos menos trabajados
     workout/   — rutina, series e historial
+    routine/   — editor de la rutina
     settings/  — tema, descanso, copia de datos y cuenta
     body/      — catálogo de ejercicios, series por músculo, cuerpo en 3D y estiramientos
   shared/
@@ -23,7 +24,7 @@ src/
     hooks/     — estado persistente, estado del día, notas, ajustes
     storage/   — acceso a localStorage y migraciones
   styles/      — colores, tamaños y radios de toda la app
-tests/        — tests de migración, historial, series, músculos, copia y sincronización
+tests/        — tests de migración, historial, series, músculos, rutina, copia y sincronización
 ```
 
 ## Uso
@@ -38,7 +39,7 @@ npm run build
 Inicio de sesión con Google y copia de los datos en Firebase, opcional: [docs/nube.md](docs/nube.md).
 
 ## Copia de los datos
-En Hoy → Ajustes se exporta un JSON con entrenos, notas y ajustes. Al importar se valida el archivo y se pide confirmación antes de sustituir nada.
+En Hoy → Ajustes se exporta un JSON con entrenos, notas, rutina y ajustes. Al importar se valida el archivo y se pide confirmación antes de sustituir nada.
 
 ## Deploy
 Cada push a `main` publica en GitHub Pages, bajo `/health/`, con GitHub Actions.

@@ -42,6 +42,15 @@ export function getLastSets(log, exerciseId, today) {
   return null;
 }
 
+// Fecha del último entreno con datos de un ejercicio, hoy incluido; 0 si no hay.
+export function getLastTime(log, exerciseId, exceptDay) {
+  const key = sortedLogKeys(log).find(k => {
+    const sets = log[k]?.exercises?.[exerciseId];
+    return !k.startsWith(`${exceptDay}_`) && Array.isArray(sets) && sets.some(hasData);
+  });
+  return key ? parseLogKey(key).time : 0;
+}
+
 // Pesos de la última vez, para enseñarlos. null si no se apuntó ninguno.
 export function getLastWeights(lastSets) {
   const set = lastSets?.find(s => Number(s.kg) > 0) ?? lastSets?.find(s => s.kg !== '' && s.kg != null);

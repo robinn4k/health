@@ -6,6 +6,8 @@ import Plates, { PLATE_NAMES } from './Plates';
 import WeightStepper from './WeightStepper';
 import { formatWeights, getLastWeights } from './workoutLog';
 
+const LONG_NAME = 28; // letras; con más, la pantalla no cabe sin bajar
+
 // Un ejercicio a pantalla completa. Las series ya vienen con los pesos de la
 // última vez: si se repiten, basta un toque en «Serie hecha».
 export default function ExerciseScreen({ exercise, sets, lastSets, next, note, onChangeSets, onSetDone, onNext, onShowDetail }) {
@@ -28,7 +30,7 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
     <div className="flex flex-1 flex-col">
       <div className="flex justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-hero text-balance">{exercise.name}</h1>
+          <h1 className={`font-display text-balance ${exercise.name.length > LONG_NAME ? 'text-long' : 'text-hero'}`}>{exercise.name}</h1>
           {exercise.hint && <p className="mt-2 text-small text-muted">{exercise.hint}</p>}
           <p className="mt-2 text-small text-muted">
             {lastWeights

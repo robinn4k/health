@@ -6,9 +6,8 @@ export function createSyncEngine({ storage, remote, uid, now = Date.now }) {
   let running = Promise.resolve();
 
   function readLocal() {
-    const { log, notes } = storage.loadSyncable();
     const saved = storage.loadSync();
-    const records = toRecords(log, notes);
+    const records = toRecords(storage.loadSyncable());
     const isKnown = saved?.uid === uid;
     return { records, meta: trackChanges(records, isKnown ? saved.meta : null, now()), isKnown };
   }

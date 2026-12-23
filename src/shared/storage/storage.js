@@ -1,5 +1,6 @@
 // Único módulo que lee y escribe en localStorage.
 import { BACKUP_KEYS, DATA_VERSION, KEYS, loadNotes, loadWorkoutLog } from './migrations';
+import { isRoutine } from './routineFormat';
 
 // Se accede en cada llamada porque Safari puede lanzar un error solo con leer
 // `localStorage` si está bloqueado, y la app debe abrir igualmente.
@@ -26,7 +27,7 @@ function write(key, value) {
   }
 }
 
-// Avisos: `local` cuando la app guarda entrenos o notas; `replaced` cuando la
+// Avisos: `local` cuando la app guarda entrenos, notas o la rutina; `replaced` cuando la
 // nube los sustituye y la pantalla debe volver a leerlos.
 function createSignal() {
   const listeners = new Set();
@@ -83,6 +84,16 @@ export const storage = {
     local.emit();
   },
 
+  // null: la rutina original, sin cambios.
+  loadRoutine() {
+    const routine = read(KEYS.routine);
+    return isRoutine(routine) ? routine : null;
+  },
+  saveRoutine: (routine) => {
+    write(KEYS.routine, routine);
+    local.emit();
+  },
+
   // La última pestaña se recuerda durante el día; cada día se empieza en «Hoy».
   loadTab() {
     const saved = read(KEYS.tab);
@@ -100,10 +111,13 @@ export const storage = {
   saveRest: (rest) => write(KEYS.rest, rest),
 
   // Lo que se guarda en la nube. El estado del día se queda en el móvil.
-  loadSyncable: () => ({ log: loadWorkoutLog(store), notes: loadNotes(store) }),
-  replaceSyncable({ log, notes }) {
+  loadSyncable() {
+    return { log: loadWorkoutLog(store), notes: loadNotes(store), routine: this.loadRoutine() };
+  },
+  replaceSyncable({ log, notes, routine }) {
     write(KEYS.workoutLog, log);
     write(KEYS.notes, notes);
+    write(KEYS.routine, routine);
     replaced.emit();
   },
   backupBeforeCloud() {
@@ -116,18 +130,21 @@ export const storage = {
     return { ...this.loadSyncable(), daily: this.loadDaily(), settings: this.loadSettings() };
   },
   // Sustituye todo por una copia ya validada. Antes guarda lo que había; si no
-  // cabe, no toca nada y devuelve false.
-  importAll({ log, notes, daily, settings }) {
+  // cabe, no toca nada y devuelve false. Una copia antigua no trae rutina
+  // (undefined): se queda la que hay.
+  importAll({ log, notes, daily, settings, routine }) {
     const before = this.loadAll();
     if (!write(BACKUP_KEYS.beforeImport, before)) return false;
     const isSaved = write(KEYS.workoutLog, log)
       && write(KEYS.notes, notes)
       && (!daily || write(KEYS.daily, daily))
-      && (!settings || write(KEYS.settings, readSettings(settings)));
+      && (!settings || write(KEYS.settings, readSettings(settings)))
+      && (routine === undefined || write(KEYS.routine, routine));
     if (!isSaved) {
       write(KEYS.workoutLog, before.log);
       write(KEYS.notes, before.notes);
       write(KEYS.settings, before.settings);
+      write(KEYS.routine, before.routine);
       if (before.daily) write(KEYS.daily, before.daily);
     }
     replaced.emit();

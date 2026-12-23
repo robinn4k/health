@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import BottomSheet from '../../shared/ui/BottomSheet';
+import Button from '../../shared/ui/Button';
+import { findInRoutine, isInDay } from '../routine/routine';
 import ExerciseImage, { ImageCredit } from '../workout/ExerciseImage';
 import { EQUIPMENT, STUDIES } from './data/catalog';
 import { MUSCLES } from './data/muscles';
@@ -11,10 +13,11 @@ const PRIMARY = { level: 3, label: 'Principal' };
 const HELP = { level: 1, label: 'Ayuda' };
 const listNames = (ids) => new Intl.ListFormat('es').format(ids.map((id, i) => (i === 0 ? MUSCLES[id] : MUSCLES[id].toLowerCase())));
 
-// Ficha de un ejercicio del catálogo.
-export default function ExerciseSheet({ exercise, onClose }) {
-  const { name, equipment, level, why, steps, primary, secondary, routine, back } = exercise;
+// Ficha de un ejercicio del catálogo. Con `onAdd` (día, id) se puede añadir a la rutina.
+export default function ExerciseSheet({ exercise, days, onAdd, onClose }) {
+  const { name, equipment, level, why, steps, primary, secondary, back } = exercise;
   const levels = useMemo(() => getExerciseLevels(exercise), [exercise]);
+  const place = findInRoutine(days, exercise.id);
   const study = STUDIES[exercise.study];
 
   return (
@@ -27,12 +30,20 @@ export default function ExerciseSheet({ exercise, onClose }) {
         {EQUIPMENT[equipment]}
       </p>
       <p className="mt-2 text-body">{why}</p>
-      {routine && (
+      {place && (
         <p className="mt-2 text-small text-muted">
-          {routine.isAlternative ? 'Es una alternativa' : 'Está'} en tu rutina, en {routine.days.join(' y ')}.
+          {place.isAlternative ? 'Es una alternativa' : 'Está'} en tu rutina, en {new Intl.ListFormat('es').format(place.days)}.
         </p>
       )}
       {back && <p className="mt-3 rounded-card bg-surface p-4 text-small font-semibold">Carga la espalda baja. Si tienes una lesión, pregunta antes a tu fisio.</p>}
+
+      {onAdd && (
+        <div role="group" aria-label="Añadir a la rutina" className="mt-4 grid gap-2">
+          {days.filter(day => !isInDay(day, exercise.id)).map(day => (
+            <Button key={day.id} variant="outline" onClick={() => onAdd(day.id, exercise.id)}>Añadir a {day.name}</Button>
+          ))}
+        </div>
+      )}
 
       <Section title="Cómo se hace">
         <ol className="grid gap-3">

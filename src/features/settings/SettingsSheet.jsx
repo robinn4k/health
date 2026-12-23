@@ -101,7 +101,7 @@ function BackupGroup() {
       )}
       <input ref={input} type="file" accept="application/json,.json" className="hidden" onChange={handleFile} />
       <p role="status" className={`text-small mt-2 ${message?.isError ? 'text-accent-text' : 'text-muted'}`}>
-        {message?.text ?? 'Un archivo con tus entrenos, notas y ajustes.'}
+        {message?.text ?? 'Un archivo con tus entrenos, notas, rutina y ajustes.'}
       </p>
     </Group>
   );

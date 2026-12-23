@@ -21,11 +21,11 @@ function fakeCloud() {
 }
 
 let clock = 1000;
-function device(remote, log = {}, notes = {}) {
-  const d = { log, notes, sync: null, backup: null };
+function device(remote, log = {}, notes = {}, routine = null) {
+  const d = { log, notes, routine, sync: null, backup: null };
   const storage = {
-    loadSyncable: () => ({ log: d.log, notes: d.notes }),
-    replaceSyncable: ({ log, notes }) => { d.log = log; d.notes = notes; },
+    loadSyncable: () => ({ log: d.log, notes: d.notes, routine: d.routine }),
+    replaceSyncable: ({ log, notes, routine }) => { d.log = log; d.notes = notes; d.routine = routine; },
     backupBeforeCloud: () => { d.backup ??= structuredClone({ log: d.log, notes: d.notes }); },
     loadSync: () => structuredClone(d.sync),
     saveSync: (s) => { d.sync = structuredClone(s); },
@@ -115,4 +115,52 @@ test('primera vez en un móvil con datos propios: gana la nube y queda copia', a
   assert.deepEqual(b.log, { d1: session('50'), d2: session('60') });
   assert.deepEqual(b.backup.log, { d1: session('99'), d2: session('60') });
   assert.ok(cloud.docs['log:d2']);
+});
+
+const routine = (name) => ({ days: [{ id: 'push', name, exercises: [{ id: 'butterfly', sets: 2, weights: ['86'] }] }] });
+
+test('la rutina se sincroniza, gana el último cambio y volver a la original llega a todos', async () => {
+  const cloud = fakeCloud();
+  const a = device(cloud);
+  const b = device(cloud);
+  await a.engine.syncAll();
+  await b.engine.syncAll();
+  a.routine = routine('Uno');
+  await a.engine.pushChanges();
+  await b.engine.syncAll();
+  assert.deepEqual(b.routine, routine('Uno'));
+  b.routine = routine('Dos');
+  await b.engine.pushChanges();
+  await a.engine.syncAll();
+  assert.deepEqual(a.routine, routine('Dos'));
+  a.routine = null;
+  await a.engine.syncAll();
+  await b.engine.syncAll();
+  assert.equal(b.routine, null);
+});
+
+test('un móvil sin rutina propia recibe la de la nube y no la borra', async () => {
+  const cloud = fakeCloud();
+  await device(cloud, {}, {}, routine('Uno')).engine.syncAll();
+  const b = device(cloud, { d1: session('50') });
+  await b.engine.syncAll();
+  await b.engine.syncAll();
+  assert.deepEqual(b.routine, routine('Uno'));
+  assert.ok(cloud.docs.routine.v);
+});
+
+test('la rutina no es JSON en la nube: las versiones antiguas se la saltan en vez de borrarla', async () => {
+  const cloud = fakeCloud();
+  await device(cloud, {}, {}, routine('Uno')).engine.syncAll();
+  assert.throws(() => JSON.parse(cloud.docs.routine.v));
+});
+
+test('no toca registros que no conoce, de una versión más nueva', async () => {
+  const cloud = fakeCloud();
+  cloud.docs.futuro = { v: '{"a":1}', t: 5 };
+  const a = device(cloud, { d1: session('50') });
+  await a.engine.syncAll();
+  a.log = {};
+  await a.engine.syncAll();
+  assert.deepEqual(cloud.docs.futuro, { v: '{"a":1}', t: 5 });
 });

@@ -4,7 +4,6 @@ import { Card } from '../../shared/ui/Card';
 import { SettingsIcon } from '../../shared/ui/icons';
 import SettingsSheet from '../settings/SettingsSheet';
 import { formatSets, getMuscleLoad } from '../body/muscleLoad';
-import { workoutDays } from '../workout/data/workout';
 import { isFinished } from '../workout/workoutLog';
 
 const WEAKEST_COUNT = 4;
@@ -12,11 +11,12 @@ const WEAKEST_COUNT = 4;
 const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
 const formatDate = (date, options) => capitalize(date.toLocaleDateString('es-ES', options));
 
-export default function TodayTab({ daily, workout, settings, goTo }) {
+export default function TodayTab({ daily, workout, routine, settings, goTo }) {
   const [showSettings, setShowSettings] = useState(false);
   const { lastSession } = workout;
+  const { days } = routine;
 
-  const day = workoutDays.find(d => d.id === (daily.activeDay ?? workout.suggestedDay)) ?? workoutDays[0];
+  const day = days.find(d => d.id === (daily.activeDay ?? workout.suggestedDay)) ?? days[0];
   const sets = workout.getTodaySets(day.id);
   const total = day.exercises.length;
   // Un ejercicio cambiado por su alternativa cuenta igual.
@@ -26,7 +26,7 @@ export default function TodayTab({ daily, workout, settings, goTo }) {
   // Los que empatan con el último de la lista y no caben en ella.
   const tied = muscles.slice(WEAKEST_COUNT).filter(m => m.sets === muscles[WEAKEST_COUNT - 1].sets).length;
   const hasRecent = muscles.at(-1).sets > 0;
-  const isComplete = done === total;
+  const isComplete = total > 0 && done === total;
 
   return (
     <div className="px-5 pt-4 pb-6 grid gap-4">
@@ -37,7 +37,7 @@ export default function TodayTab({ daily, workout, settings, goTo }) {
 
       <section className="rounded-card bg-accent text-on-accent p-5">
         <p className="text-small font-semibold">{hasStarted ? 'Entreno de hoy' : 'Hoy toca'}</p>
-        <h2 className="font-display text-figure mt-1">{day.name}</h2>
+        <h2 className="font-display text-figure mt-1 wrap-anywhere">{day.name}</h2>
         <p className="text-body mt-2">{day.subtitle}</p>
         <div
           role="progressbar" aria-label="Ejercicios hechos" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}
@@ -55,7 +55,7 @@ export default function TodayTab({ daily, workout, settings, goTo }) {
 
       <p className="text-small text-muted">
         {lastSession
-          ? `Último entreno: ${workoutDays.find(d => d.id === lastSession.day).name}, ${new Date(lastSession.time).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}.`
+          ? `Último entreno: ${days.find(d => d.id === lastSession.day).name}, ${new Date(lastSession.time).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}.`
           : 'Aún no hay entrenos anteriores. Al marcar tu primera serie, aquí verás el último.'}
       </p>
 

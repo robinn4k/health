@@ -7,6 +7,7 @@ const data = {
   notes: { ex_butterfly: 'asiento 3' },
   daily: { isTraining: true, date: 'Tue Dec 22 2026' },
   settings: { theme: 'dark', rest: 90 },
+  routine: { days: [{ id: 'push', name: 'Push', exercises: [{ id: 'butterfly', sets: 2, weights: ['86', '66'], since: 5, alternative: { id: 'cruces-polea', sets: 2, weights: [''] } }] }] },
 };
 const file = (changes) => JSON.stringify({ app: 'plan-fitness', format: 1, data: { ...data, ...changes } });
 
@@ -23,6 +24,11 @@ test('una copia con ejercicios por número se traduce al importarla', () => {
   assert.deepEqual(notes, { ex_butterfly: 'x' });
 });
 
+test('la rutina: una copia antigua no la trae; null es la original', () => {
+  assert.equal('routine' in parseBackup(file({ routine: undefined })).data, false);
+  assert.equal(parseBackup(file({ routine: null })).data.routine, null);
+});
+
 test('rechaza lo que no es una copia válida', () => {
   const session = (sets) => ({ log: { 'Tue Dec 22 2026_push': { day: 'push', exercises: { butterfly: sets } } } });
   const bad = [
@@ -32,6 +38,8 @@ test('rechaza lo que no es una copia válida', () => {
     file({ log: undefined }), file({ log: [] }), file({ log: { a: 'x' } }), file({ notes: { a: 1 } }),
     file(session('x')), file(session([null])), file(session([{ kg: {} }])), file(session([{ kg: '1', done: 'si' }])),
     file(session([{ kg: '1', drops: '14' }])), file(session([{ kg: '1', drops: [14] }])),
+    file({ routine: 'x' }), file({ routine: { days: [{ id: 'push', name: 'P', exercises: [{ id: 'butterfly', sets: 0, weights: [] }] }] } }),
+    file({ routine: { days: [{ id: 'push', name: 'P', exercises: [{ id: 'butterfly', sets: 2, weights: [86] }] }] } }),
   ];
   for (const text of bad) assert.equal(typeof parseBackup(text).error, 'string', text);
 });

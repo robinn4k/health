@@ -1,6 +1,7 @@
 // Funciones puras: cuántas series recibe cada músculo.
 import { formatNumber, parseLogKey } from '../workout/workoutLog.js';
-import { EXERCISE_MUSCLES, MUSCLES } from './data/muscles.js';
+import { MUSCLES } from './data/muscles.js';
+import { getExercise } from './exercises.js';
 
 export const RECENT_DAYS = 7;
 const DAY = 24 * 60 * 60 * 1000;
@@ -20,8 +21,9 @@ export function getMuscleLoad(setsByExercise) {
   };
 
   for (const [id, sets] of Object.entries(setsByExercise)) {
-    if (!sets || !Object.hasOwn(EXERCISE_MUSCLES, id)) continue;
-    const { primary, secondary } = EXERCISE_MUSCLES[id];
+    const exercise = getExercise(id);
+    if (!sets || !exercise) continue;
+    const { primary, secondary } = exercise;
     primary.forEach(muscle => add(muscle, id, sets, true));
     secondary.forEach(muscle => add(muscle, id, sets / 2, false));
   }

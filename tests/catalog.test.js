@@ -41,10 +41,13 @@ test('cada músculo está en un grupo y tiene ejercicios donde es el principal',
 });
 
 test('cada ejercicio tiene sus tres pasos y, si lleva imagen, los dos archivos', () => {
-  assert.deepEqual(Object.keys(STEPS).sort(), CATALOG.map((e) => e.id).sort());
+  assert.deepEqual(Object.keys(STEPS).sort(), CATALOG.filter((e) => !e.steps).map((e) => e.id).sort());
+  assert.equal(new Set(EXERCISES.map((e) => e.name.toLowerCase())).size, EXERCISES.length);
   for (const e of EXERCISES) {
     assert.equal(e.steps.length, 3, e.id);
+    assert.ok(e.steps.every((s) => /^[A-ZÁÉÍÓÚ].*\.$/.test(s)), e.id);
     assert.ok(!/repetici/i.test(e.steps.join()), e.id);
+    assert.ok(!/peso muerto/i.test(e.name), e.id);
     for (const type of ['gif', 'jpg']) {
       assert.equal(existsSync(new URL(`../public/ejercicios/${e.id}.${type}`, import.meta.url)), e.media, `${e.id}.${type}`);
     }
@@ -82,7 +85,9 @@ test('un grupo no repite ejercicios ni mezcla otros músculos', () => {
 
 test('busca sin tildes ni mayúsculas y junta los filtros', () => {
   assert.ok(idsOf(findExercises({ query: 'JALON' })).length >= 5);
-  assert.deepEqual(idsOf(findExercises({ query: 'búlgara' })), ['sentadilla-bulgara']);
+  const bulgarian = idsOf(findExercises({ query: 'BULGARA' }));
+  assert.equal(bulgarian[0], 'sentadilla-bulgara');
+  assert.deepEqual(bulgarian, idsOf(findExercises({ query: 'búlgara' })));
   const found = findExercises({ area: 'pecho', equipment: 'polea' })[0].exercises;
   assert.ok(found.length > 0 && found.every((e) => e.equipment === 'polea' && e.primary.includes('pecho')));
   assert.deepEqual(findExercises({ query: 'zzz' }), []);

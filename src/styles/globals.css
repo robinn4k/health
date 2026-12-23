@@ -85,6 +85,8 @@
   --text-body--line-height: 1.4;
   --text-title: 26px;
   --text-title--line-height: 1.1;
+  --text-long: 32px; /* nombres largos en Entreno */
+  --text-long--line-height: 1;
   --text-hero: 40px;
   --text-hero--line-height: 0.98;
   --text-figure: 64px;
@@ -97,6 +99,7 @@
   --radius-card: 20px;
 
   --container-app: 640px;
+  --container-wide: 1320px;
   --spacing-nav: calc(60px + max(env(safe-area-inset-bottom), 8px));
   --spacing-body: min(440px, 56dvh);
   --spacing-safe-top: env(safe-area-inset-top);

@@ -3,17 +3,14 @@ import BottomSheet from '../../shared/ui/BottomSheet';
 import Button from '../../shared/ui/Button';
 import { CheckIcon } from '../../shared/ui/icons';
 import SegmentedToggle from '../../shared/ui/SegmentedToggle';
-import { workoutDays } from './data/workout';
 import { formatWeights, isFinished } from './workoutLog';
 
-const DAY_OPTIONS = workoutDays.map(d => ({ value: d.id, label: d.name }));
-
-export default function WorkoutList({ dayId, items, currentId, storedSets, onChangeDay, onSelect, onReset, onClose }) {
+export default function WorkoutList({ days, dayId, items, currentId, storedSets, onChangeDay, onSelect, onReset, onEdit, onClose }) {
   const [isConfirming, setIsConfirming] = useState(false);
 
   return (
     <BottomSheet title="Entreno" onClose={onClose}>
-      <SegmentedToggle label="Día" options={DAY_OPTIONS} value={dayId} onChange={onChangeDay} />
+      <SegmentedToggle label="Día" options={days.map(d => ({ value: d.id, label: d.name }))} value={dayId} onChange={onChangeDay} />
       <ol className="mt-3">
         {items.map(({ exercise, sets }, i) => {
           const done = sets.filter(s => s.done).length;
@@ -43,6 +40,7 @@ export default function WorkoutList({ dayId, items, currentId, storedSets, onCha
           );
         })}
       </ol>
+      <Button variant="outline" className="mt-5 w-full" onClick={onEdit}>Editar rutina</Button>
 
       {Object.keys(storedSets).length > 0 && (isConfirming ? (
         <div className="mt-5 rounded-card border-2 border-accent-text p-4">
