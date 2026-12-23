@@ -1,4 +1,4 @@
-// Cómo se hace cada ejercicio, en tres pasos. Textos propios, escritos mirando la
+// Cómo se hace cada ejercicio, en tres pasos (los de moreExercises.js llevan los suyos). Textos propios, escritos mirando la
 // animación: los del dataset tenían fallos y pedían contar repeticiones.
 export const STEPS = {
   'press-plano-mancuernas': [

@@ -18,6 +18,24 @@ const routineText = (place) => {
   return place.isAlternative ? ' · Alternativa' : ' · En tu rutina';
 };
 
+// Un músculo con sus ejercicios, por tramos: son cientos y todos a la vez van lentos.
+function Section({ title, exercises, pageSize, renderExercise }) {
+  const [limit, setLimit] = useState(pageSize);
+  const hidden = exercises.length - limit;
+
+  return (
+    <section className="mt-4">
+      <h2 className="font-display text-title">{title}</h2>
+      <ul className="mt-2 border-t border-line">{exercises.slice(0, limit).map(renderExercise)}</ul>
+      {hidden > 0 && (
+        <Button className="mt-3 w-full" onClick={() => setLimit(limit + 40)}>
+          Ver más: quedan {hidden}<span className="sr-only"> en {title}</span>
+        </Button>
+      )}
+    </section>
+  );
+}
+
 // «Ejercicios»: toca un músculo y salen los suyos, de más a menos recomendado.
 // days: los de la rutina. onAdd(día, id) añade a la rutina. Con `addTo` (un día),
 // cada fila lleva un botón para añadirlo ahí. isWide: en
@@ -108,36 +126,35 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
         )}
 
         {sections.map(({ title, exercises }) => (
-          <section key={title} className="mt-4">
-            <h2 className="font-display text-title">{title}</h2>
-            <ul className="mt-2 border-t border-line">
-              {exercises.map(exercise => (
-                <li key={exercise.id} className="flex items-center gap-2 border-b border-line">
-                  <button type="button" onClick={() => setOpen(exercise)} className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left">
-                    <ExerciseThumb exercise={exercise} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-body font-semibold">{exercise.name}</span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-muted">
-                        <LevelBadge level={exercise.level} />
-                        {EQUIPMENT[exercise.equipment]}{routineText(findInRoutine(days, exercise.id))}
-                      </span>
+          <Section
+            key={`${title}-${area}-${equipment}-${query}`}
+            title={title} exercises={exercises} pageSize={sections.length > 2 ? 8 : 40}
+            renderExercise={exercise => (
+              <li key={exercise.id} className="flex items-center gap-2 border-b border-line">
+                <button type="button" onClick={() => setOpen(exercise)} className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left">
+                  <ExerciseThumb exercise={exercise} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-semibold">{exercise.name}</span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-muted">
+                      <LevelBadge level={exercise.level} />
+                      {EQUIPMENT[exercise.equipment]}{routineText(findInRoutine(days, exercise.id))}
                     </span>
-                    {!addTo && <span className="-rotate-90 text-muted"><ChevronIcon size={20} /></span>}
-                  </button>
-                  {addTo && (isInDay(addTo, exercise.id) ? (
-                    <span className="grid size-11 shrink-0 place-items-center text-done">
-                      <CheckIcon /><span className="sr-only">Ya está en {addTo.name}</span>
-                    </span>
-                  ) : (
-                    <IconButton
-                      label={`Añadir ${exercise.name} a ${addTo.name}`} icon={PlusIcon}
-                      className="bg-plate text-on-plate" onClick={() => onAdd(addTo.id, exercise.id)}
-                    />
-                  ))}
-                </li>
-              ))}
-            </ul>
-          </section>
+                  </span>
+                  {!addTo && <span className="-rotate-90 text-muted"><ChevronIcon size={20} /></span>}
+                </button>
+                {addTo && (isInDay(addTo, exercise.id) ? (
+                  <span className="grid size-11 shrink-0 place-items-center text-done">
+                    <CheckIcon /><span className="sr-only">Ya está en {addTo.name}</span>
+                  </span>
+                ) : (
+                  <IconButton
+                    label={`Añadir ${exercise.name} a ${addTo.name}`} icon={PlusIcon}
+                    className="bg-plate text-on-plate" onClick={() => onAdd(addTo.id, exercise.id)}
+                  />
+                ))}
+              </li>
+            )}
+          />
         ))}
         {total > 0 && <div className="mt-4"><ImageCredit /></div>}
       </section>

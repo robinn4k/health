@@ -14,7 +14,7 @@ export const EXERCISES = CATALOG.map(exercise => ({
   ...EXERCISE_MUSCLES[exercise.id],
   name: exercise.name ?? routineNames[exercise.id],
   media: Boolean(exercise.source),
-  steps: STEPS[exercise.id],
+  steps: exercise.steps ?? STEPS[exercise.id],
 }));
 
 const byId = new Map(EXERCISES.map(exercise => [exercise.id, exercise]));

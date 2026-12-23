@@ -1,3 +1,5 @@
+import { MORE_EXERCISES } from './moreExercises.js';
+
 // Catálogo de ejercicios, aprobado por quien usa la app. Los que ya están en la rutina toman de ella el nombre y
 // los músculos; el resto los lleva aquí.
 //
@@ -182,4 +184,6 @@ export const CATALOG = [
   { id: 'rodillas-colgado-lateral', name: 'Rodillas al lado colgado', source: '1761', equipment: 'corporal', primary: ['oblicuos'], secondary: ['abdomen', 'antebrazo'], level: 2, why: 'Oblicuos y abdomen a la vez.' },
   { id: 'crunch-oblicuo', name: 'Crunch oblicuo en el suelo', source: '0635', equipment: 'corporal', primary: ['oblicuos'], secondary: ['abdomen'], level: 1, why: 'Sin material; cuesta añadir peso.' },
   { id: 'inclinacion-lateral', name: 'Inclinación lateral con mancuerna', source: '0407', equipment: 'mancuernas', primary: ['oblicuos'], secondary: [], level: 1, why: 'Dobla la espalda de lado con peso.', back: true },
+
+  ...MORE_EXERCISES,
 ];

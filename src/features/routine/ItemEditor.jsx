@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Button, { IconButton } from '../../shared/ui/Button';
 import { MinusIcon, PlusIcon } from '../../shared/ui/icons';
 import Select from '../../shared/ui/Select';
+import { LEVEL_NAMES } from '../body/data/catalog';
 import { getExercise } from '../body/exercises';
 import ExerciseSheet from '../body/ExerciseSheet';
 import { PLATE_NAMES } from '../workout/Plates';
@@ -18,6 +19,7 @@ export default function ItemEditor({ day, exercise, weights, routine, workout, o
   const index = day.exercises.findIndex(e => e.id === id);
   const previous = day.exercises[index - 1];
   const next = day.exercises[index + 1];
+  const alternatives = getAlternatives(day, exercise);
 
   const setSets = (value) => routine.change(r => updateExercise(r, day.id, id, { sets: value }), `sets-${day.id}-${id}`);
   const setWeights = (value) => routine.change(
@@ -60,7 +62,11 @@ export default function ItemEditor({ day, exercise, weights, routine, workout, o
         onChange={(value) => routine.change(r => setAlternative(r, day.id, id, value || null))}
       >
         <option value="">Ninguna</option>
-        {getAlternatives(day, exercise).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+        {[3, 2, 1].map(level => (
+          <optgroup key={level} label={LEVEL_NAMES[level]}>
+            {alternatives.filter(e => e.level === level).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+          </optgroup>
+        ))}
       </Select>
 
       <div className="grid grid-cols-2 gap-2">
