@@ -5,6 +5,7 @@
 //         cuánto trabaja el músculo, si es estable y si deja subir peso. `why` lo explica.
 // study:  estudio de STUDIES que compara ese ejercicio con otro, si lo hay.
 // back:   carga la espalda baja.
+// hint:   aclaración que sale en Entreno.
 // source: número en exercises-dataset, de donde sale la imagen; sin él, no hay imagen.
 
 export const LEVEL_NAMES = { 3: 'Muy recomendado', 2: 'Bueno', 1: 'Opcional' };
@@ -77,7 +78,7 @@ export const CATALOG = [
   { id: 'dominadas', source: '0652', equipment: 'corporal', level: 3, why: 'Mucha carga para el dorsal; puedes añadir lastre.' },
   { id: 'dominadas-supinas', name: 'Dominadas con palmas hacia ti', source: '1326', equipment: 'corporal', primary: ['dorsal'], secondary: ['biceps', 'espalda-media', 'antebrazo'], level: 3, why: 'Dorsal y bíceps en un solo ejercicio.' },
   { id: 'dominadas-neutras', name: 'Dominadas con agarre neutro', source: '0651', equipment: 'corporal', primary: ['dorsal'], secondary: ['biceps', 'espalda-media', 'antebrazo'], level: 3, why: 'Como las normales, con un agarre más cómodo.' },
-  { id: 'dominadas-asistidas', name: 'Dominadas asistidas en máquina', source: '0017', equipment: 'maquina', primary: ['dorsal'], secondary: ['biceps', 'espalda-media'], level: 2, why: 'Para sumar series cuando ya no salen las libres.' },
+  { id: 'dominadas-asistidas', name: 'Dominadas asistidas en máquina', hint: 'El peso es la ayuda de la máquina', source: '0017', equipment: 'maquina', primary: ['dorsal'], secondary: ['biceps', 'espalda-media'], level: 2, why: 'Para sumar series cuando ya no salen las libres.' },
   { id: 'pullover-polea', name: 'Pullover en polea', source: '0238', equipment: 'polea', primary: ['dorsal'], secondary: [], level: 2, why: 'Dorsal sin que el bíceps se canse antes.' },
   { id: 'pullover-maquina', name: 'Pullover en máquina', source: '2285', equipment: 'maquina', primary: ['dorsal'], secondary: [], level: 3, why: 'Dorsal aislado, estable y sin bíceps. Pocos gimnasios la tienen.' },
 

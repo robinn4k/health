@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import Button, { IconButton } from '../../shared/ui/Button';
 import { ChevronIcon, ListIcon } from '../../shared/ui/icons';
-import { workoutDays } from './data/workout';
 import ExerciseDetail from './ExerciseDetail';
 import { preloadImages } from './ExerciseImage';
 import ExerciseScreen from './ExerciseScreen';
@@ -12,11 +11,11 @@ import { formatWeights, isFinished, planSets, toStoredSets } from './workoutLog'
 
 const PRELOAD_DELAY = 1500;
 
-export default function WorkoutTab({ daily, workout, notes, settings, goTo }) {
+export default function WorkoutTab({ daily, workout, routine, notes, settings, goTo }) {
   const [sheet, setSheet] = useState(null); // null | 'list' | 'detail'
   const timer = useRestTimer();
 
-  const day = workoutDays.find(d => d.id === (daily.activeDay ?? workout.suggestedDay)) ?? workoutDays[0];
+  const day = routine.days.find(d => d.id === (daily.activeDay ?? workout.suggestedDay)) ?? routine.days[0];
   const storedSets = workout.getTodaySets(day.id);
   const items = day.exercises.map(base => {
     const isSwapped = Boolean(base.alternative) && daily.swaps.includes(base.id);
@@ -25,7 +24,7 @@ export default function WorkoutTab({ daily, workout, notes, settings, goTo }) {
     return {
       base, exercise, lastSets,
       swapTo: isSwapped ? base : base.alternative,
-      sets: planSets(exercise, storedSets[exercise.id], lastSets),
+      sets: planSets(exercise, storedSets[exercise.id], workout.getProposedSets(exercise)),
     };
   });
 
@@ -89,6 +88,11 @@ export default function WorkoutTab({ daily, workout, notes, settings, goTo }) {
           onNext={() => goToExercise(next?.exercise.id ?? null)}
           onShowDetail={() => setSheet('detail')}
         />
+      ) : items.length === 0 ? (
+        <div className="my-auto grid gap-4 py-10">
+          <h1 className="font-display text-hero">{day.name} no tiene ejercicios</h1>
+          <Button variant="primary" size="lg" onClick={() => goTo('routine')}>Editar rutina</Button>
+        </div>
       ) : (
         <div className="my-auto grid gap-4 py-10">
           <h1 className="font-display text-figure">{day.name}: hecho</h1>
@@ -96,7 +100,7 @@ export default function WorkoutTab({ daily, workout, notes, settings, goTo }) {
             {items.length} ejercicios y {items.reduce((sum, { sets }) => sum + sets.length, 0)} series.
           </p>
           {day.id !== 'pierna' && (
-            <Button size="lg" onClick={() => daily.setActiveDay('pierna')}>Seguir con pierna y abdomen</Button>
+            <Button size="lg" onClick={() => daily.setActiveDay('pierna')}>Seguir con {routine.days.find(d => d.id === 'pierna').name}</Button>
           )}
           <Button variant="primary" size="lg" onClick={() => goTo('today')}>Volver a Hoy</Button>
         </div>
@@ -104,6 +108,7 @@ export default function WorkoutTab({ daily, workout, notes, settings, goTo }) {
 
       {sheet === 'list' && (
         <WorkoutList
+          days={routine.days}
           dayId={day.id}
           items={items}
           currentId={current?.exercise.id}
@@ -111,6 +116,7 @@ export default function WorkoutTab({ daily, workout, notes, settings, goTo }) {
           onChangeDay={daily.setActiveDay}
           onSelect={(id) => { goToExercise(id); setSheet(null); }}
           onReset={() => { workout.resetToday(day.id); daily.setExercise(day.id, null); timer.stop(); }}
+          onEdit={() => goTo('routine')}
           onClose={() => setSheet(null)}
         />
       )}

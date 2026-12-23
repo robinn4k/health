@@ -17,6 +17,7 @@ export const KEYS = {
   sync: 'plan_fitness_sync',
   settings: 'plan_fitness_settings',
   rest: 'plan_fitness_rest',
+  routine: 'plan_fitness_routine',
 };
 
 export const BACKUP_KEYS = {

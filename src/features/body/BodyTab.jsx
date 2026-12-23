@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import SegmentedToggle from '../../shared/ui/SegmentedToggle';
+import { addExercise } from '../routine/routine';
+import { preloadImages } from '../workout/ExerciseImage';
 import ExerciseCatalog from './ExerciseCatalog';
+import { getExercise } from './exercises';
 import MySets from './MySets';
 
 const VIEWS = [
@@ -8,15 +11,22 @@ const VIEWS = [
   { value: 'sets', label: 'Mis series' },
 ];
 
-export default function BodyTab({ workout, settings, initialView = 'exercises', goTo }) {
+export default function BodyTab({ workout, routine, settings, initialView = 'exercises', goTo }) {
   const [view, setView] = useState(initialView);
+
+  function handleAdd(dayId, id) {
+    routine.change(r => addExercise(r, dayId, id));
+    preloadImages([getExercise(id)]);
+  }
 
   return (
     <div className="px-5 pt-4 pb-6">
       <h1 className="font-display text-hero mb-4">Cuerpo</h1>
       <SegmentedToggle label="Qué ver" options={VIEWS} value={view} onChange={setView} />
       <div className="mt-4">
-        {view === 'exercises' ? <ExerciseCatalog /> : <MySets workout={workout} settings={settings} goTo={goTo} />}
+        {view === 'exercises'
+          ? <ExerciseCatalog days={routine.days} onAdd={handleAdd} />
+          : <MySets workout={workout} days={routine.days} settings={settings} goTo={goTo} />}
       </div>
 
       <p className="text-label text-muted mt-4">

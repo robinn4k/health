@@ -4,22 +4,21 @@ import { CATALOG, GROUPS } from './data/catalog.js';
 import { EXERCISE_MUSCLES, MUSCLES } from './data/muscles.js';
 import { STEPS } from './data/steps.js';
 
-const inRoutine = {};
-for (const day of workoutDays) {
-  for (const exercise of day.exercises) {
-    inRoutine[exercise.id] = { name: exercise.name, days: [day.name] };
-    if (exercise.alternative) inRoutine[exercise.alternative.id] = { name: exercise.alternative.name, days: [day.name], isAlternative: true };
-  }
-}
+// Los de la rutina original toman de ella el nombre.
+const routineNames = Object.fromEntries(
+  workoutDays.flatMap(day => day.exercises).flatMap(e => (e.alternative ? [e, e.alternative] : [e])).map(e => [e.id, e.name])
+);
 
 export const EXERCISES = CATALOG.map(exercise => ({
   ...exercise,
   ...EXERCISE_MUSCLES[exercise.id],
-  name: exercise.name ?? inRoutine[exercise.id].name,
+  name: exercise.name ?? routineNames[exercise.id],
   media: Boolean(exercise.source),
   steps: STEPS[exercise.id],
-  routine: inRoutine[exercise.id],
 }));
+
+const byId = new Map(EXERCISES.map(exercise => [exercise.id, exercise]));
+export const getExercise = (id) => byId.get(id);
 
 const GROUP_PREFIX = 'grupo:';
 export const groupArea = (id) => `${GROUP_PREFIX}${id}`;

@@ -22,7 +22,8 @@ npm run build
 ## Estructura
 - `src/app/` — App, navegación inferior y `tabs.js` (añadir una pestaña = añadirla ahí)
 - `src/features/today/` — pantalla de inicio: entreno del día, progreso y músculos menos trabajados
-- `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina) y `workoutLog.js` (funciones puras)
+- `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina original) y `workoutLog.js` (funciones puras)
+- `src/features/routine/` — editor de la rutina; `routine.js` (funciones puras: leer la guardada y cambiarla) y `useRoutine.js`. Se abre desde Entreno y Cuerpo, y en el ordenador usa dos columnas
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
 - `src/features/body/` — pestaña Cuerpo, con dos vistas: «Ejercicios» (`ExerciseCatalog.jsx`, `exercises.js`) y «Mis series» (`MySets.jsx`); `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `catalog.js` (los ejercicios, con valoración y estudios), `steps.js` (cómo se hacen), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
 - `src/features/body/model/` — cuerpo en 3D. Es lo único que usa Three.js y se carga con `import()`: no lo importes desde otro sitio. Ver `docs/modelo-3d.md`
@@ -32,13 +33,14 @@ npm run build
 - `src/shared/cloud/` — inicio de sesión con Google y sincronización; `firebase.js` es el único que usa Firebase. Ver `docs/nube.md`
 - `src/styles/globals.css` — único sitio con colores, tamaños de letra y radios
 - `public/ejercicios/` — imágenes de los ejercicios (`<id>.gif` y `<id>.jpg`)
-- `tests/` — tests de migración, historial, series, músculos, copia y sincronización
+- `tests/` — tests de migración, historial, series, músculos, rutina, copia y sincronización
 
 ## Datos guardados (no romper)
 - `workout_log`: `{ "Tue Dec 22 2026_push": { day, exercises: { [id]: [{ kg, reps, done, drops? }] } } }`. `drops` son las bajadas de peso de la serie; las antiguas no lo tienen
 - `plan_fitness_notes`: claves `ex_<id>`. Las `meal_<id>` son de la antigua pantalla de comida: ya no se muestran, pero se conservan
 - `plan_fitness_v1`: estado del día, se reinicia al cambiar la fecha
 - `plan_fitness_tab`: última pestaña · `plan_fitness_data_version`: versión del formato
+- `plan_fitness_routine`: la rutina, solo si se ha cambiado (`shared/storage/routineFormat.js`); sin ella vale la de `workout.js`
 - `plan_fitness_settings`: `{ theme, rest, weekly }` · `plan_fitness_rest`: descanso en marcha
 - `plan_fitness_backup_before_import`: lo que había antes de la última importación
 - `plan_fitness_sync`: qué registros están ya en la nube
@@ -49,6 +51,12 @@ npm run build
 - El acceso lo limitan las reglas de Firestore (`firestore.rules`), no el código. No escribas el correo autorizado en el repo: es público.
 - Sin `VITE_FIREBASE_CONFIG` la app debe seguir funcionando solo en local.
 - `.env.production` lleva la configuración pública de Firebase: `npm run build` pide iniciar sesión y `npm run dev` no. Para compilar sin nube: `VITE_FIREBASE_CONFIG= npm run build`.
+
+## Rutina
+- Las pantallas usan `routine.days`, nunca `workoutDays` directamente: la rutina se puede editar.
+- Los días son siempre `push`, `pull` y `pierna`; solo cambia el nombre.
+- Quitar un ejercicio de la rutina no borra sus pesos ni sus notas.
+- En la nube, la rutina lleva el prefijo `v1:` para que las versiones antiguas no la borren. No lo quites.
 
 ## Entreno
 - No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.

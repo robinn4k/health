@@ -3,7 +3,6 @@ import Button from '../../shared/ui/Button';
 import { ChevronIcon } from '../../shared/ui/icons';
 import SegmentedToggle from '../../shared/ui/SegmentedToggle';
 import { WEEKLY_OPTIONS } from '../../shared/storage/storage';
-import { workoutDays } from '../workout/data/workout';
 import { preloadImages } from '../workout/ExerciseImage';
 import { getLevel, LEVELS } from './data/scale';
 import { STRETCHES } from './data/stretches';
@@ -20,7 +19,7 @@ const TIMES = WEEKLY_OPTIONS.map(value => ({ value, label: String(value) }));
 const PRELOAD_DELAY = 3000;
 
 // «Mis series»: cuánto has trabajado cada músculo y cómo estirarlo.
-export default function MySets({ workout, settings, goTo }) {
+export default function MySets({ workout, days, settings, goTo }) {
   const [view, setView] = useState('recent');
   const [selectedId, setSelectedId] = useState(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -29,8 +28,8 @@ export default function MySets({ workout, settings, goTo }) {
   const { recentSets } = workout;
   const { weekly } = settings;
   const muscles = useMemo(
-    () => getMuscleLoad(isRecent ? recentSets : countRoutineSets(workoutDays, weekly)),
-    [isRecent, recentSets, weekly]
+    () => getMuscleLoad(isRecent ? recentSets : countRoutineSets(days, weekly)),
+    [isRecent, recentSets, days, weekly]
   );
   const levels = useMemo(() => Object.fromEntries(muscles.map(({ id, sets }) => [id, getLevel(sets)])), [muscles]);
   const max = muscles.at(-1).sets;
@@ -77,9 +76,9 @@ export default function MySets({ workout, settings, goTo }) {
         <section className="mt-5">
           <h2 className="text-body font-semibold mb-2">Veces por semana</h2>
           <div className="grid gap-2">
-            {workoutDays.map(day => (
+            {days.map(day => (
               <div key={day.id} className="flex items-center gap-3">
-                <span className="w-16 text-body">{day.name}</span>
+                <span className="w-24 text-body wrap-anywhere">{day.name}</span>
                 <div className="flex-1">
                   <SegmentedToggle
                     label={`Veces por semana: ${day.name}`}
@@ -91,6 +90,7 @@ export default function MySets({ workout, settings, goTo }) {
               </div>
             ))}
           </div>
+          <Button variant="outline" className="mt-4 w-full" onClick={() => goTo('routine')}>Editar rutina</Button>
         </section>
       )}
 
@@ -101,7 +101,7 @@ export default function MySets({ workout, settings, goTo }) {
         </div>
       ) : (
         <p className="text-small text-muted mt-5">
-          De menos a más trabajado{isRecent ? ', solo con las series que has marcado' : ' en una semana, contando también la prensa opcional'}.
+          De menos a más trabajado{isRecent ? ', solo con las series que has marcado' : ' en una semana'}.
         </p>
       )}
 

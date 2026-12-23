@@ -1,12 +1,8 @@
 import BottomSheet from '../../shared/ui/BottomSheet';
-import { workoutDays } from '../workout/data/workout';
 import ExerciseImage, { ImageCredit } from '../workout/ExerciseImage';
 import { STRETCHES } from './data/stretches';
+import { getExercise } from './exercises';
 import { formatSets } from './muscleLoad';
-
-const EXERCISE_NAMES = Object.fromEntries(
-  workoutDays.flatMap(day => day.exercises).flatMap(ex => [ex, ex.alternative]).filter(Boolean).map(ex => [ex.id, ex.name])
-);
 
 export default function MuscleSheet({ muscle, period, onClose }) {
   const stretch = STRETCHES[muscle.id];
@@ -20,7 +16,7 @@ export default function MuscleSheet({ muscle, period, onClose }) {
           {muscle.exercises.map(({ id, sets, isPrimary }) => (
             <li key={id} className="flex justify-between gap-3">
               <span>
-                <span className="block text-body">{EXERCISE_NAMES[id]}</span>
+                <span className="block text-body">{getExercise(id).name}</span>
                 <span className="block text-small text-muted">{isPrimary ? 'Principal' : 'Secundario'}</span>
               </span>
               <span className="shrink-0 text-small font-semibold">{formatSets(sets)}</span>
