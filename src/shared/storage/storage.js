@@ -52,6 +52,7 @@ function readSettings(saved) {
   return {
     theme: THEMES.includes(saved?.theme) ? saved.theme : 'auto',
     rest: REST_OPTIONS.includes(saved?.rest) ? saved.rest : 90,
+    sound: saved?.sound !== false, // aviso al acabar el descanso
     // Veces por semana que se hace cada día de la rutina.
     weekly: Object.fromEntries(Object.entries(DEFAULT_WEEKLY).map(([day, times]) => (
       [day, WEEKLY_OPTIONS.includes(saved?.weekly?.[day]) ? saved.weekly[day] : times]

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import Button, { IconButton } from '../../shared/ui/Button';
 import { ChevronIcon, ListIcon } from '../../shared/ui/icons';
+import ExerciseProgress from '../progress/ExerciseProgress';
+import { getProgress } from '../progress/progress';
 import ExerciseDetail from './ExerciseDetail';
 import { preloadImages } from './ExerciseImage';
 import ExerciseScreen from './ExerciseScreen';
@@ -12,8 +14,8 @@ import { formatWeights, isFinished, planSets, toStoredSets } from './workoutLog'
 const PRELOAD_DELAY = 1500;
 
 export default function WorkoutTab({ daily, workout, routine, notes, settings, goTo }) {
-  const [sheet, setSheet] = useState(null); // null | 'list' | 'detail'
-  const timer = useRestTimer();
+  const [sheet, setSheet] = useState(null); // null | 'list' | 'detail' | 'progress'
+  const timer = useRestTimer(settings.sound);
 
   const day = routine.days.find(d => d.id === (daily.activeDay ?? workout.suggestedDay)) ?? routine.days[0];
   const storedSets = workout.getTodaySets(day.id);
@@ -35,6 +37,8 @@ export default function WorkoutTab({ daily, workout, routine, notes, settings, g
   // Lo siguiente es lo primero sin terminar, siguiendo el orden y volviendo al principio.
   const next = current && [...items.slice(index + 1), ...items.slice(0, index)].find(isPending);
 
+  const progress = current && getProgress(current.exercise.id, workout.sessions);
+
   useEffect(() => {
     const wait = setTimeout(() => preloadImages(day.exercises), PRELOAD_DELAY);
     return () => clearTimeout(wait);
@@ -53,7 +57,7 @@ export default function WorkoutTab({ daily, workout, routine, notes, settings, g
     if (!isExerciseDone || next) timer.start(settings.rest);
   }
 
-  if (timer.isResting && current) {
+  if ((timer.isResting || timer.isOver) && current) {
     const set = current.sets.findIndex(s => !s.done);
     const isNew = set === 0;
     return (
@@ -128,10 +132,12 @@ export default function WorkoutTab({ daily, workout, routine, notes, settings, g
           note={notes.get(`ex_${current.exercise.id}`)}
           onChangeSets={saveSets}
           onChangeNote={(text) => notes.update(`ex_${current.exercise.id}`, text)}
+          onShowProgress={progress && (() => setSheet('progress'))}
           onSwap={() => { daily.toggleSwap(current.base.id); goToExercise(current.swapTo.id); setSheet(null); }}
           onClose={() => setSheet(null)}
         />
       )}
+      {sheet === 'progress' && progress && <ExerciseProgress progress={progress} onClose={() => setSheet(null)} />}
     </div>
   );
 }

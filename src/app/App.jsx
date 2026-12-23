@@ -16,10 +16,10 @@ export default function App() {
   const [view, setView] = useState(); // vista con la que se abre la pestaña, si se pide una
   const [hasWriteError, setHasWriteError] = useState(false);
   const daily = useDailyState();
-  const workout = useWorkoutLog();
   const routine = useRoutine();
   const notes = useNotes();
   const settings = useSettings();
+  const workout = useWorkoutLog(routine.days, settings.weekly);
 
   useEffect(() => storage.onWriteError(() => setHasWriteError(true)), []);
 

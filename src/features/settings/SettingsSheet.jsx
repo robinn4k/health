@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { playRestSound, prepareSound } from '../workout/restSound';
 import { AccountPanel } from '../../shared/cloud/CloudGate';
 import { countData, parseBackup } from '../../shared/storage/backup';
 import { shareBackup } from '../../shared/storage/shareBackup';
@@ -14,6 +15,8 @@ const THEME_OPTIONS = [
 ];
 const REST_TOGGLE = REST_OPTIONS.map(value => ({ value, label: `${value} s` }));
 
+const SOUND_OPTIONS = [{ value: true, label: 'Con sonido' }, { value: false, label: 'Sin sonido' }];
+
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const describe = (data) => {
   const { sessions, notes } = countData(data);
@@ -21,6 +24,14 @@ const describe = (data) => {
 };
 
 export default function SettingsSheet({ settings, onClose }) {
+  // Al activarlo suena una vez, para saber cómo es.
+  function handleSound(sound) {
+    settings.update({ sound });
+    if (!sound) return;
+    prepareSound();
+    playRestSound();
+  }
+
   return (
     <BottomSheet title="Ajustes" onClose={onClose}>
       <div className="grid gap-6">
@@ -29,6 +40,10 @@ export default function SettingsSheet({ settings, onClose }) {
         </Group>
         <Group title="Descanso entre series">
           <SegmentedToggle label="Descanso" options={REST_TOGGLE} value={settings.rest} onChange={(rest) => settings.update({ rest })} />
+          <div className="mt-2">
+            <SegmentedToggle label="Aviso al acabar el descanso" options={SOUND_OPTIONS} value={settings.sound} onChange={handleSound} />
+          </div>
+          <p className="mt-2 text-small text-muted">El aviso suena con la app abierta. En modo silencio puede que solo veas el cambio de color.</p>
         </Group>
         <BackupGroup />
         <AccountPanel />

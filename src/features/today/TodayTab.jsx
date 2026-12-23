@@ -26,6 +26,7 @@ export default function TodayTab({ daily, workout, routine, settings, goTo }) {
   // Los que empatan con el último de la lista y no caben en ella.
   const tied = muscles.slice(WEAKEST_COUNT).filter(m => m.sets === muscles[WEAKEST_COUNT - 1].sets).length;
   const hasRecent = muscles.at(-1).sets > 0;
+  const isLegsProposal = !daily.activeDay && !hasStarted && day.id === 'pierna';
   const isComplete = total > 0 && done === total;
 
   return (
@@ -39,6 +40,11 @@ export default function TodayTab({ daily, workout, routine, settings, goTo }) {
         <p className="text-small font-semibold">{hasStarted ? 'Entreno de hoy' : 'Hoy toca'}</p>
         <h2 className="font-display text-figure mt-1 wrap-anywhere">{day.name}</h2>
         <p className="text-body mt-2">{day.subtitle}</p>
+        {isLegsProposal && (
+          <p className="text-small mt-2">
+            {workout.daysSinceLegs === null ? 'Aún no la has hecho nunca.' : `La última vez fue hace ${workout.daysSinceLegs} días.`}
+          </p>
+        )}
         <div
           role="progressbar" aria-label="Ejercicios hechos" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}
           className="mt-5 flex gap-1"
@@ -51,13 +57,21 @@ export default function TodayTab({ daily, workout, routine, settings, goTo }) {
         <Button size="lg" className="w-full mt-4 bg-white text-accent!" onClick={() => goTo('workout')}>
           {isComplete ? 'Ver el entreno' : hasStarted ? 'Seguir' : 'Empezar'}
         </Button>
+        {isLegsProposal && (
+          <Button variant="outline" className="mt-2 w-full" onClick={() => daily.setActiveDay(workout.suggestedUpper)}>
+            Hoy prefiero {days.find(d => d.id === workout.suggestedUpper).name}
+          </Button>
+        )}
       </section>
 
-      <p className="text-small text-muted">
-        {lastSession
-          ? `Último entreno: ${days.find(d => d.id === lastSession.day).name}, ${new Date(lastSession.time).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}.`
-          : 'Aún no hay entrenos anteriores. Al marcar tu primera serie, aquí verás el último.'}
-      </p>
+      <div>
+        <p className="text-small text-muted">
+          {lastSession
+            ? `Último entreno: ${days.find(d => d.id === lastSession.day).name}, ${new Date(lastSession.time).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}.`
+            : 'Aún no hay entrenos anteriores. Al marcar tu primera serie, aquí verás el último.'}
+        </p>
+        {workout.sessions.length > 0 && <Button variant="outline" className="mt-3 w-full" onClick={() => goTo('progress')}>Ver mi progreso</Button>}
+      </div>
 
       <Card title="Músculos menos trabajados">
         {hasRecent ? (

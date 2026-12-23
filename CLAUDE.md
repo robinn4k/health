@@ -24,6 +24,7 @@ npm run build
 - `src/features/today/` — pantalla de inicio: entreno del día, progreso y músculos menos trabajados
 - `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina original) y `workoutLog.js` (funciones puras)
 - `src/features/routine/` — editor de la rutina; `routine.js` (funciones puras: leer la guardada y cambiarla) y `useRoutine.js`. Se abre desde Entreno y Cuerpo, y en el ordenador usa dos columnas
+- `src/features/progress/` — Progreso: gráfica por ejercicio y entrenos anteriores (`progress.js`, funciones puras). Se abre desde Hoy y desde las opciones de un ejercicio en Entreno
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
 - `src/features/body/` — pestaña Cuerpo, con dos vistas: «Ejercicios» (`ExerciseCatalog.jsx`, `exercises.js`) y «Mis series» (`MySets.jsx`); `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `catalog.js` (los ejercicios, con valoración y estudios), `moreExercises.js` (la ampliación: unos 800, con sus pasos en la misma fila), `steps.js` (cómo se hacen los demás), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
 - `src/features/body/model/` — cuerpo en 3D. Es lo único que usa Three.js y se carga con `import()`: no lo importes desde otro sitio. Ver `docs/modelo-3d.md`
@@ -41,7 +42,7 @@ npm run build
 - `plan_fitness_v1`: estado del día, se reinicia al cambiar la fecha
 - `plan_fitness_tab`: última pestaña · `plan_fitness_data_version`: versión del formato
 - `plan_fitness_routine`: la rutina, solo si se ha cambiado (`shared/storage/routineFormat.js`); sin ella vale la de `workout.js`
-- `plan_fitness_settings`: `{ theme, rest, weekly }` · `plan_fitness_rest`: descanso en marcha
+- `plan_fitness_settings`: `{ theme, rest, sound, weekly }` · `plan_fitness_rest`: descanso en marcha
 - `plan_fitness_backup_before_import`: lo que había antes de la última importación
 - `plan_fitness_sync`: qué registros están ya en la nube
 - El `id` de un ejercicio no se cambia ni se reutiliza. `LEGACY_EXERCISE_IDS` está congelado.
@@ -59,6 +60,8 @@ npm run build
 - En la nube, la rutina lleva el prefijo `v1:` para que las versiones antiguas no la borren. No lo quites.
 
 ## Entreno
+- Hoy propone Pierna según las veces por semana de «Mis series» (`suggestDay`); la persona siempre puede elegir otro día.
+- En los ejercicios asistidos el peso es ayuda: menos es mejor (`progress.js`).
 - No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
 - Una serie con bajadas de peso (dropset) cuenta como una sola serie.
 - Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.

@@ -24,7 +24,7 @@ const originals = new Map(
 );
 
 // Lo fijo de un ejercicio en Entreno. Los de la rutina original traen lo suyo.
-function getBase(id) {
+export function getBase(id) {
   if (originals.has(id)) return originals.get(id);
   const { name, hint, equipment, primary, secondary, media } = getExercise(id);
   const isBodyweight = equipment === 'corporal';

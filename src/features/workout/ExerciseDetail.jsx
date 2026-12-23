@@ -4,7 +4,7 @@ import NoteField from '../../shared/ui/NoteField';
 import ExerciseImage, { ImageCredit } from './ExerciseImage';
 import { MAX_WEIGHTS } from './workoutLog';
 
-export default function ExerciseDetail({ exercise, swapTo, sets, note, onChangeSets, onChangeNote, onSwap, onClose }) {
+export default function ExerciseDetail({ exercise, swapTo, sets, note, onChangeSets, onChangeNote, onShowProgress, onSwap, onClose }) {
   const active = sets.findIndex(s => !s.done);
   const weights = sets[active]?.weights;
   const last = sets[sets.length - 1];
@@ -33,6 +33,7 @@ export default function ExerciseDetail({ exercise, swapTo, sets, note, onChangeS
             Añadir una
           </Button>
         </Pair>
+        {onShowProgress && <Button className="w-full" onClick={onShowProgress}>Ver progreso</Button>}
         {swapTo && <Button className="w-full" onClick={onSwap}>Cambiar por {swapTo.name}</Button>}
         <NoteField key={exercise.id} note={note} onChange={onChangeNote} />
       </div>
