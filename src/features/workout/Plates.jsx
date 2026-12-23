@@ -3,13 +3,16 @@ import { formatWeight } from './workoutLog';
 // Diámetro de cada disco (% del ancho) según cuántos pesos tenga la serie.
 const SIZES = [[62], [60, 39], [42, 32, 25], [31, 25, 22, 19]];
 
+// Ancho del grupo para que el disco grande no pase de --plate-size.
+const maxWidth = (size) => `calc(var(--plate-size) * ${100 / size})`;
+
 const fontSize = (text) => (text.length <= 2 ? '56cqw' : text.length === 3 ? '46cqw' : '27cqw');
 
 // Los pesos de una serie como discos, del primero a la última bajada.
 export default function Plates({ exercise, weights, selected, onSelect }) {
   if (exercise.kind === 'timed') {
     return (
-      <div className="grid aspect-square w-[62%] mx-auto place-content-center place-items-center rounded-full bg-accent text-on-accent">
+      <div style={{ maxWidth: 'var(--plate-size)' }} className="grid aspect-square w-[62%] mx-auto place-content-center place-items-center rounded-full bg-accent text-on-accent">
         <span className="font-display text-figure">{exercise.time}</span>
       </div>
     );
@@ -17,7 +20,7 @@ export default function Plates({ exercise, weights, selected, onSelect }) {
 
   const sizes = SIZES[weights.length - 1];
   return (
-    <div className="flex items-center justify-center gap-[0.5%]">
+    <div style={{ maxWidth: maxWidth(sizes[0]) }} className="mx-auto flex items-center justify-center gap-[0.5%]">
       {weights.map((weight, i) => {
         const text = formatWeight(exercise, weight);
         return (

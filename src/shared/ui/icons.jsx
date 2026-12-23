@@ -14,6 +14,7 @@ export const WorkoutIcon = (p) => <Icon {...p}><path d="M7 7v10M17 7v10M4 9.5v5M
 export const BodyIcon = (p) => <Icon {...p}><circle cx="12" cy="5" r="2.5" /><path d="M5 10.5h14M12 10.5V15M12 15l-3.500 6M12 15l3.500 6" /></Icon>;
 export const SettingsIcon = (p) => <Icon {...p}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></Icon>;
 export const ListIcon = (p) => <Icon {...p}><path d="M5 7h14M5 12h14M5 17h14" /></Icon>;
+export const DragIcon = (p) => <Icon {...p}><path d="M5 9h14M5 15h14" /></Icon>;
 export const CheckIcon = (p) => <Icon {...p}><path d="M5 12.500l4.500 4.500L19 7.500" /></Icon>;
 export const CloseIcon = (p) => <Icon {...p}><path d="M6 6l12 12M18 6L6 18" /></Icon>;
 export const SearchIcon = (p) => <Icon {...p}><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></Icon>;

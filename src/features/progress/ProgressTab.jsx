@@ -48,7 +48,7 @@ export default function ProgressTab({ workout, routine, goTo }) {
           <Button variant="outline" className="mt-3 w-full" onClick={() => goTo('workout')}>Ir a Entreno</Button>
         </div>
       ) : (
-        <ul className="mt-4 border-t border-line">
+        <ul className="mt-4 border-t border-line wide:grid wide:grid-cols-2 wide:gap-x-8">
           {rows.slice(0, limit).map(row => (isExercises ? (
             <Row key={row.id} onClick={() => setOpen(row)} title={row.name} image={<ExerciseThumb exercise={getExercise(row.id)} />}>
               {row.points.length > 0 ? formatWeights(getBase(row.id), row.points.at(-1).weights) : `Última vez: ${formatDate(row.history.at(-1).time)}`}

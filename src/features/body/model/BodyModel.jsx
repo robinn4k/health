@@ -6,6 +6,9 @@ import { MUSCLES } from '../data/muscles';
 
 const TOKENS = ['--level-0', '--level-1', '--level-2', '--level-3', '--body-rest', '--body-bone', '--text'];
 
+// Con sitio, el cuerpo a un lado y su lista al otro.
+export const COLUMNS = 'wide:grid wide:grid-cols-2 wide:items-start wide:gap-8';
+
 function hasWebGL() {
   try {
     const gl = document.createElement('canvas').getContext('webgl2');

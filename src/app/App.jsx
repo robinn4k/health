@@ -32,9 +32,9 @@ export default function App() {
   }
 
   return (
-    <>
+    <div className="pl-rail pr-safe-right">
       <div className="fixed inset-x-0 top-0 z-40 h-safe-top bg-status-bar" />
-      <main className={`mx-auto ${isWide ? 'max-w-wide' : 'max-w-app'} pt-safe-top pb-nav`}>
+      <main className={`mx-auto ${isWide ? 'max-w-wide' : 'max-w-app wide:max-w-page'} pt-safe-top pb-nav`}>
         {hasWriteError && (
           <p role="alert" className="bg-accent text-on-accent px-5 py-3 text-small font-semibold">
             No se ha podido guardar el último cambio. Exporta una copia desde Hoy → Ajustes y libera espacio en el móvil.
@@ -43,6 +43,6 @@ export default function App() {
         <Screen daily={daily} workout={workout} routine={routine} notes={notes} settings={settings} initialView={view} goTo={goTo} />
       </main>
       <BottomNav tabs={navTabs} activeId={parent ?? activeId} onChange={(id) => goTo(id)} />
-    </>
+    </div>
   );
 }

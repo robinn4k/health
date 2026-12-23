@@ -64,7 +64,7 @@ export const CATALOG = [
   { id: 'elevacion-lateral', source: '0334', equipment: 'mancuernas', level: 3, why: 'La forma más sencilla de aislar el hombro lateral.', study: 'laterales' },
   { id: 'elevacion-lateral-polea', name: 'Elevación lateral en polea a una mano', source: '0192', equipment: 'polea', primary: ['hombro-lateral'], secondary: ['trapecio'], level: 3, why: 'Tensión también abajo; crece igual que con mancuernas.', study: 'laterales' },
   { id: 'elevacion-lateral-maquina', name: 'Elevación lateral en máquina', source: '0584', equipment: 'maquina', primary: ['hombro-lateral'], secondary: ['trapecio'], level: 3, why: 'No se puede hacer trampa con el cuerpo.' },
-  { id: 'elevacion-escapular', equipment: 'mancuernas', level: 2, why: 'Suele ser cómoda para el hombro.' },
+  { id: 'elevacion-escapular', source: '0311', equipment: 'mancuernas', level: 2, why: 'Suele ser cómoda para el hombro.' },
   { id: 'pajaros-maquina', name: 'Aperturas inversas en máquina', source: '0602', equipment: 'maquina', primary: ['hombro-posterior'], secondary: ['espalda-media'], level: 3, why: 'Aísla el hombro posterior sin tener que sujetar el tronco.' },
   { id: 'aperturas-inversas-polea', source: '0225', equipment: 'polea', level: 3, why: 'Tensión durante todo el recorrido.' },
   { id: 'pajaros-banco-inclinado', source: '0326', equipment: 'mancuernas', level: 2, why: 'El banco sujeta el tronco y descansa la espalda.' },
@@ -130,7 +130,7 @@ export const CATALOG = [
   { id: 'curl-muneca-barra', name: 'Curl de muñeca con barra', source: '0126', equipment: 'barra', primary: ['antebrazo'], secondary: [], level: 2, why: 'Directo a la parte interior del antebrazo.' },
   { id: 'extension-muneca-barra', name: 'Extensión de muñeca con barra', source: '0082', equipment: 'barra', primary: ['antebrazo'], secondary: [], level: 2, why: 'Directo a la parte exterior del antebrazo.' },
   { id: 'curl-inverso-barra', name: 'Curl con palmas hacia abajo', source: '0080', equipment: 'barra', primary: ['antebrazo'], secondary: ['biceps'], level: 2, why: 'Antebrazo y bíceps a la vez.' },
-  { id: 'colgado-pasivo', equipment: 'corporal', level: 2, why: 'Agarre sin peso extra.' },
+  { id: 'colgado-pasivo', source: '0472', equipment: 'corporal', level: 2, why: 'Agarre sin peso extra.' },
   { id: 'farmer-walk', name: 'Paseo con mancuernas', source: '2133', equipment: 'mancuernas', primary: ['antebrazo'], secondary: ['trapecio'], level: 2, why: 'Agarre y trapecio caminando.' },
 
   // Cuádriceps

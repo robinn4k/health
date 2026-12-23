@@ -9,7 +9,7 @@ import { MUSCLES } from './data/muscles';
 import ExerciseSheet from './ExerciseSheet';
 import { findExercises, getAreaMuscles, getAreaName, groupArea } from './exercises';
 import LevelBadge from './LevelBadge';
-import BodyModel from './model/BodyModel';
+import BodyModel, { COLUMNS } from './model/BodyModel';
 
 const count = (n) => `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}`;
 
@@ -38,8 +38,8 @@ function Section({ title, exercises, pageSize, renderExercise }) {
 
 // «Ejercicios»: toca un músculo y salen los suyos, de más a menos recomendado.
 // days: los de la rutina. onAdd(día, id) añade a la rutina. Con `addTo` (un día),
-// cada fila lleva un botón para añadirlo ahí. isWide: en
-// pantallas grandes, el cuerpo va al lado de la lista.
+// cada fila lleva un botón para añadirlo ahí. isWide: comparte
+// la pantalla con la rutina y solo cabe en dos columnas si es muy ancha.
 export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) {
   const [area, setArea] = useState('');
   const [equipment, setEquipment] = useState('');
@@ -59,8 +59,8 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
   }
 
   return (
-    <div className={isWide ? 'xl:grid xl:grid-cols-[2fr_3fr] xl:items-start xl:gap-8' : ''}>
-      <div className={isWide ? 'xl:sticky xl:top-4' : ''}>
+    <div className={isWide ? 'xl:grid xl:grid-cols-[2fr_3fr] xl:items-start xl:gap-8' : COLUMNS}>
+      <div className={isWide ? 'xl:sticky xl:top-4' : 'wide:sticky wide:top-4'}>
         <BodyModel
           label="Cuerpo en 3D para elegir un músculo. También puedes elegirlo en la lista «Músculo»."
           levels={levels}
@@ -74,7 +74,7 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
                   <span className="block text-body font-semibold">{getAreaName(area)}</span>
                   <span className="block text-small text-muted">{count(total)}</span>
                 </span>
-                <Button variant="primary" className={isWide ? 'xl:hidden' : ''} onClick={() => results.current.scrollIntoView({ block: 'start' })}>Ver ejercicios</Button>
+                <Button variant="primary" className={isWide ? 'xl:hidden' : 'wide:hidden'} onClick={() => results.current.scrollIntoView({ block: 'start' })}>Ver ejercicios</Button>
               </>
             ) : (
               <p className="text-small text-muted">Toca un músculo para ver cómo entrenarlo.</p>
@@ -83,7 +83,7 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
         </BodyModel>
       </div>
 
-      <section ref={results} aria-label="Ejercicios" className={`mt-6 scroll-mt-safe-top ${isWide ? 'xl:mt-0' : ''}`}>
+      <section ref={results} aria-label="Ejercicios" className={`mt-6 scroll-mt-safe-top ${isWide ? 'xl:mt-0' : 'wide:mt-0'}`}>
         <div className="grid grid-cols-2 gap-2 pt-2">
           <Select label="Músculo" value={area} onChange={setArea}>
             <option value="">Todos</option>

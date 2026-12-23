@@ -27,28 +27,30 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
   }
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="flex justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className={`font-display text-balance ${exercise.name.length > LONG_NAME ? 'text-long' : 'text-hero'}`}>{exercise.name}</h1>
-          {exercise.hint && <p className="mt-2 text-small text-muted">{exercise.hint}</p>}
-          <p className="mt-2 text-small text-muted">
-            {lastWeights
-              ? <>Última vez<br /><span className="font-semibold text-text">{formatWeights(exercise, lastWeights)}</span></>
-              : lastSets && exercise.kind === 'timed' ? 'Hecho la última vez' : 'Primera vez'}
-          </p>
+    <div className="flex flex-1 flex-col wide:my-auto wide:grid wide:flex-none wide:grid-cols-2 wide:gap-x-10">
+      <div>
+        <div className="flex justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h1 className={`font-display text-balance ${exercise.name.length > LONG_NAME ? 'text-long' : 'text-hero'} short:text-title`}>{exercise.name}</h1>
+            {exercise.hint && <p className="mt-2 text-small text-muted">{exercise.hint}</p>}
+            <p className="mt-2 text-small text-muted">
+              {lastWeights
+                ? <>Última vez<br /><span className="font-semibold text-text">{formatWeights(exercise, lastWeights)}</span></>
+                : lastSets && exercise.kind === 'timed' ? 'Hecho la última vez' : 'Primera vez'}
+            </p>
+          </div>
+          <button type="button" aria-label="Imagen, nota y opciones" onClick={onShowDetail} className="w-[36%] shrink-0 self-start">
+            <ExerciseImage key={exercise.id} exercise={exercise} />
+          </button>
         </div>
-        <button type="button" aria-label="Imagen, nota y opciones" onClick={onShowDetail} className="w-[36%] shrink-0 self-start">
-          <ExerciseImage key={exercise.id} exercise={exercise} />
-        </button>
+        {note && <p className="mt-3 border-l-4 border-accent-text pl-3 text-small">{note}</p>}
       </div>
-      {note && <p className="mt-3 border-l-4 border-accent-text pl-3 text-small">{note}</p>}
 
-      <div className="my-auto py-4">
+      <div className="my-auto py-4 short:py-0">
         <Plates exercise={exercise} weights={weights} selected={selected} onSelect={setPlate} />
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 wide:mb-11 wide:self-end">
         {sets.map((set, i) => (
           <button
             key={i}
@@ -65,7 +67,7 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
         ))}
       </div>
 
-      <div className="sticky bottom-nav z-10 -mx-5 bg-bg px-5 pt-3">
+      <div className="sticky bottom-nav z-10 -mx-5 bg-bg px-5 pt-3 wide:static wide:mx-0 wide:px-0">
         {exercise.kind !== 'timed' && !isDone && (
           <div className="mb-3">
             <WeightStepper

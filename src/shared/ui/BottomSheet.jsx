@@ -22,7 +22,7 @@ export default function BottomSheet({ title, onClose, children }) {
       aria-label={title}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="mx-auto mb-0 mt-auto w-full max-w-app max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-card bg-bg text-text animate-rise"
+      className="mx-auto mb-0 mt-auto w-full max-w-app max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-card bg-bg text-text animate-rise lg:my-auto lg:rounded-card"
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-bg px-5 pt-4 pb-3">
         <h2 className="font-display text-title">{title}</h2>

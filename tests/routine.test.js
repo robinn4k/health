@@ -4,7 +4,7 @@ import { EXERCISES } from '../src/features/body/exercises.js';
 import { countRoutineSets, getMuscleLoad } from '../src/features/body/muscleLoad.js';
 import {
   ORIGINAL, addExercise, findInRoutine, getAlternatives, isInDay, moveToDay, removeExercise, renameDay,
-  resolveRoutine, setAlternative, swapPlaces, updateExercise,
+  resolveRoutine, setAlternative, moveToPlace, swapPlaces, updateExercise,
 } from '../src/features/routine/routine.js';
 import { workoutDays } from '../src/features/workout/data/workout.js';
 import { formatWeights, getLastTime, planSets } from '../src/features/workout/workoutLog.js';
@@ -92,4 +92,13 @@ test('fecha del último entreno de un ejercicio, con y sin hoy', () => {
   assert.equal(getLastTime(log, 'butterfly'), Date.UTC(2026, 11, 23));
   assert.equal(getLastTime(log, 'butterfly', 'Wed Dec 23 2026'), Date.UTC(2026, 11, 22));
   assert.equal(getLastTime(log, 'dominadas'), 0);
+});
+
+test('mueve un ejercicio a cualquier puesto sin perder ninguno', () => {
+  const ids = (r) => r.days[0].exercises.map((e) => e.id);
+  const [a, b, c, ...rest] = ids(ORIGINAL);
+  assert.deepEqual(ids(moveToPlace(ORIGINAL, 'push', a, 2)), [b, c, a, ...rest]);
+  assert.deepEqual(ids(moveToPlace(ORIGINAL, 'push', c, 0)), [c, a, b, ...rest]);
+  assert.deepEqual(ids(moveToPlace(ORIGINAL, 'push', a, rest.length + 2)), [b, c, ...rest, a]);
+  assert.deepEqual(ids(moveToPlace(ORIGINAL, 'push', 'no-existe', 0)), ids(ORIGINAL));
 });
