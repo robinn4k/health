@@ -24,7 +24,7 @@ npm run build
 - `src/features/today/` — pantalla de inicio: entreno del día, progreso y músculos menos trabajados
 - `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina) y `workoutLog.js` (funciones puras)
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
-- `src/features/body/` — pestaña Cuerpo; `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
+- `src/features/body/` — pestaña Cuerpo; `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `catalog.js` (catálogo de ejercicios, con valoración y estudios; aún no se usa en pantalla), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
 - `src/features/body/model/` — cuerpo en 3D. Es lo único que usa Three.js y se carga con `import()`: no lo importes desde otro sitio. Ver `docs/modelo-3d.md`
 - `src/shared/ui/` — botones, tarjetas, selector, hoja inferior, iconos SVG y pantalla de error
 - `src/shared/hooks/` — estado persistente, estado del día, notas y ajustes
