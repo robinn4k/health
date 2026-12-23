@@ -10,6 +10,7 @@ import { storage } from '../shared/storage/storage';
 
 export default function App() {
   const [tabId, setTabId] = usePersistentState(storage.loadTab, storage.saveTab);
+  const [view, setView] = useState(); // vista con la que se abre la pestaña, si se pide una
   const [hasWriteError, setHasWriteError] = useState(false);
   const daily = useDailyState();
   const workout = useWorkoutLog();
@@ -20,8 +21,9 @@ export default function App() {
 
   const { id: activeId, Screen } = tabs.find(t => t.id === tabId) ?? tabs[0];
 
-  function goTo(id) {
+  function goTo(id, nextView) {
     setTabId(id);
+    setView(nextView);
     window.scrollTo(0, 0);
   }
 
@@ -34,9 +36,9 @@ export default function App() {
             No se ha podido guardar el último cambio. Exporta una copia desde Hoy → Ajustes y libera espacio en el móvil.
           </p>
         )}
-        <Screen daily={daily} workout={workout} notes={notes} settings={settings} goTo={goTo} />
+        <Screen daily={daily} workout={workout} notes={notes} settings={settings} initialView={view} goTo={goTo} />
       </main>
-      <BottomNav tabs={tabs} activeId={activeId} onChange={goTo} />
+      <BottomNav tabs={tabs} activeId={activeId} onChange={(id) => goTo(id)} />
     </>
   );
 }

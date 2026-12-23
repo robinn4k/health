@@ -17,9 +17,6 @@
   --plate: #15181C;
   --on-plate: #FFFFFF;
   --done: #0C6B45;
-  --carb: #1D4ED8;
-  --prot: #B4235A;
-  --fat: #8A5A00;
   /* Cuerpo en 3D: de ninguna serie a muchas, y lo que no se mide */
   --level-0: #A9B0AE;
   --level-1: #E7A9B1;
@@ -44,9 +41,6 @@
   --plate: #F5F4F0;
   --on-plate: #0B0C0E;
   --done: #6FD79A;
-  --carb: #8AB6FF;
-  --prot: #FF9BB0;
-  --fat: #F5C451;
   --level-0: #7B8088;
   --level-1: #9C6570;
   --level-2: #BC4058;
@@ -73,9 +67,6 @@
   --color-plate: var(--plate);
   --color-on-plate: var(--on-plate);
   --color-done: var(--done);
-  --color-carb: var(--carb);
-  --color-prot: var(--prot);
-  --color-fat: var(--fat);
   --color-level-0: var(--level-0);
   --color-level-1: var(--level-1);
   --color-level-2: var(--level-2);

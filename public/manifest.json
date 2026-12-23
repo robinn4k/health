@@ -1,7 +1,7 @@
 {
   "name": "Plan Fitness — Robin",
   "short_name": "Plan Fitness",
-  "description": "Plan de nutrición y entrenamiento personal",
+  "description": "Plan de entrenamiento personal",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

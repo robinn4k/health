@@ -3,10 +3,7 @@ import Button, { IconButton } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { SettingsIcon } from '../../shared/ui/icons';
 import SettingsSheet from '../settings/SettingsSheet';
-import { MACROS_REST, MACROS_TRAIN } from '../nutrition/data/meals';
 import { formatSets, getMuscleLoad } from '../body/muscleLoad';
-import DayToggle from '../nutrition/DayToggle';
-import MacroSummary from '../nutrition/MacroSummary';
 import { workoutDays } from '../workout/data/workout';
 import { isFinished } from '../workout/workoutLog';
 
@@ -62,12 +59,6 @@ export default function TodayTab({ daily, workout, settings, goTo }) {
           : 'Aún no hay entrenos anteriores. Al marcar tu primera serie, aquí verás el último.'}
       </p>
 
-      <Card title="Comida">
-        <DayToggle isTraining={daily.isTraining} setIsTraining={daily.setIsTraining} />
-        <MacroSummary macros={daily.isTraining ? MACROS_TRAIN : MACROS_REST} />
-        <Button variant="outline" className="w-full mt-4" onClick={() => goTo('nutrition')}>Ver las comidas</Button>
-      </Card>
-
       <Card title="Músculos menos trabajados">
         {hasRecent ? (
           <>
@@ -82,7 +73,7 @@ export default function TodayTab({ daily, workout, settings, goTo }) {
             {tied > 0 && (
               <p className="text-small text-muted mt-2">Y {tied} más con {formatSets(muscles[WEAKEST_COUNT - 1].sets)}.</p>
             )}
-            <Button variant="outline" className="w-full mt-4" onClick={() => goTo('body')}>Ver todos</Button>
+            <Button variant="outline" className="w-full mt-4" onClick={() => goTo('body', 'sets')}>Ver todos</Button>
           </>
         ) : (
           <p className="text-small text-muted">No hay series marcadas en los últimos 7 días. Cuando marques alguna, aquí verás qué músculos van por detrás.</p>

@@ -28,13 +28,13 @@ export function loadParts() {
 }
 
 // Solo dibuja cuando algo cambia (frameloop="demand").
-export default function BodyScene({ parts, colors, selectedId, turn, onSelect }) {
+export default function BodyScene({ parts, colors, selectedId, startAngle, turn, onSelect }) {
   return (
     <Canvas
       flat
       frameloop="demand"
       dpr={[1, 2]}
-      camera={{ fov: FOV, position: [0, CENTER, DISTANCE.start], near: 0.1, far: 20 }}
+      camera={{ fov: FOV, position: [Math.sin(startAngle) * DISTANCE.start, CENTER, Math.cos(startAngle) * DISTANCE.start], near: 0.1, far: 20 }}
     >
       <hemisphereLight args={['#ffffff', '#8a8a8a', 1.9]} />
       <Controls turn={turn} />
@@ -48,7 +48,7 @@ export default function BodyScene({ parts, colors, selectedId, turn, onSelect })
             scale={part.scale}
             onClick={(e) => {
               e.stopPropagation(); // solo la pieza de delante
-              if (e.delta <= MAX_TAP) onSelect(isMuscle ? part.name : null);
+              if (e.delta <= MAX_TAP) onSelect?.(isMuscle ? part.name : null);
             }}
           >
             <meshLambertMaterial color={isMuscle ? colors.muscles[part.name] : colors[part.name]} />
