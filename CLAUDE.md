@@ -65,6 +65,7 @@ npm run build
 - No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
 - Una serie con bajadas de peso (dropset) cuenta como una sola serie.
 - Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.
+- `elevacion-escapular` y `colgado-pasivo` usan la imagen de otro ejercicio con el mismo gesto; la de colgado es un fotograma sin color.
 - El catálogo también está aprobado (lo añadido en `moreExercises.js`, pedido en bloque): no añadas ejercicios ni cambies su valoración sin preguntar. Nada de peso muerto ni sus variantes. Los pasos no hablan de repeticiones.
 - La vista «Mis series» mide series, no crecimiento, y la lista debe dar la misma información que el 3D.
 - Un músculo sin estiramiento es a propósito: no añadas ninguno de espalda baja o abdomen sin preguntar.
@@ -82,3 +83,4 @@ La app debe verse perfecta en:
 - iPhone 15 (Safari, Chrome)
 - Resolución 430px max-width
 - Con safe-area-inset para notch
+- Girado, en tableta y en ordenador: variante `wide` de `globals.css` (menú a la izquierda y dos columnas); `short` es solo el móvil girado

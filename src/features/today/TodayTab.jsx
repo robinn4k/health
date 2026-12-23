@@ -30,8 +30,8 @@ export default function TodayTab({ daily, workout, routine, settings, goTo }) {
   const isComplete = total > 0 && done === total;
 
   return (
-    <div className="px-5 pt-4 pb-6 grid gap-4">
-      <header className="flex items-start justify-between gap-3">
+    <div className="px-5 pt-4 pb-6 grid gap-4 wide:grid-cols-2 wide:items-start wide:gap-6">
+      <header className="flex wide:col-span-2 items-start justify-between gap-3">
         <h1 className="font-display text-hero">{formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
         <IconButton label="Ajustes" icon={SettingsIcon} onClick={() => setShowSettings(true)} />
       </header>
@@ -64,35 +64,37 @@ export default function TodayTab({ daily, workout, routine, settings, goTo }) {
         )}
       </section>
 
-      <div>
-        <p className="text-small text-muted">
-          {lastSession
-            ? `Último entreno: ${days.find(d => d.id === lastSession.day).name}, ${new Date(lastSession.time).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}.`
-            : 'Aún no hay entrenos anteriores. Al marcar tu primera serie, aquí verás el último.'}
-        </p>
-        {workout.sessions.length > 0 && <Button variant="outline" className="mt-3 w-full" onClick={() => goTo('progress')}>Ver mi progreso</Button>}
-      </div>
+      <div className="grid gap-4">
+        <div>
+          <p className="text-small text-muted">
+            {lastSession
+              ? `Último entreno: ${days.find(d => d.id === lastSession.day).name}, ${new Date(lastSession.time).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}.`
+              : 'Aún no hay entrenos anteriores. Al marcar tu primera serie, aquí verás el último.'}
+          </p>
+          {workout.sessions.length > 0 && <Button variant="outline" className="mt-3 w-full" onClick={() => goTo('progress')}>Ver mi progreso</Button>}
+        </div>
 
-      <Card title="Músculos menos trabajados">
-        {hasRecent ? (
-          <>
-            <p className="text-small text-muted">En los últimos 7 días</p>
-            <ul className="mt-2">
-              {muscles.slice(0, WEAKEST_COUNT).map(({ id, name, sets }) => (
-                <li key={id} className="flex justify-between gap-3 border-b border-line py-2 text-body">
-                  {name} <span className="font-semibold">{formatSets(sets)}</span>
-                </li>
-              ))}
-            </ul>
-            {tied > 0 && (
-              <p className="text-small text-muted mt-2">Y {tied} más con {formatSets(muscles[WEAKEST_COUNT - 1].sets)}.</p>
-            )}
-            <Button variant="outline" className="w-full mt-4" onClick={() => goTo('body', 'sets')}>Ver todos</Button>
-          </>
-        ) : (
-          <p className="text-small text-muted">No hay series marcadas en los últimos 7 días. Cuando marques alguna, aquí verás qué músculos van por detrás.</p>
-        )}
-      </Card>
+        <Card title="Músculos menos trabajados">
+          {hasRecent ? (
+            <>
+              <p className="text-small text-muted">En los últimos 7 días</p>
+              <ul className="mt-2">
+                {muscles.slice(0, WEAKEST_COUNT).map(({ id, name, sets }) => (
+                  <li key={id} className="flex justify-between gap-3 border-b border-line py-2 text-body">
+                    {name} <span className="font-semibold">{formatSets(sets)}</span>
+                  </li>
+                ))}
+              </ul>
+              {tied > 0 && (
+                <p className="text-small text-muted mt-2">Y {tied} más con {formatSets(muscles[WEAKEST_COUNT - 1].sets)}.</p>
+              )}
+              <Button variant="outline" className="w-full mt-4" onClick={() => goTo('body', 'sets')}>Ver todos</Button>
+            </>
+          ) : (
+            <p className="text-small text-muted">No hay series marcadas en los últimos 7 días. Cuando marques alguna, aquí verás qué músculos van por detrás.</p>
+          )}
+        </Card>
+      </div>
 
       {showSettings && <SettingsSheet settings={settings} onClose={() => setShowSettings(false)} />}
     </div>
