@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { storage } from '../../shared/storage/storage';
-import { ORIGINAL, resolveRoutine } from './routine';
+import { ORIGINAL, resolveRoutine, STARTER } from './routine';
 
 const MAX_UNDO = 50;
 const load = () => ({ saved: storage.loadRoutine(), undo: [], lastKey: null });
@@ -14,6 +14,8 @@ export function useRoutine() {
 
   useEffect(() => storage.onReplaced(() => setState(load())), []);
 
+  const original = saved?.isStarter ? STARTER : null; // la de partida de esta persona
+
   function save(next, nextUndo, lastKey) {
     storage.saveRoutine(next);
     setState({ saved: next, undo: nextUndo, lastKey });
@@ -22,7 +24,7 @@ export function useRoutine() {
 
   return {
     days,
-    isCustom: saved !== null,
+    isCustom: saved !== null && JSON.stringify(saved) !== JSON.stringify(original),
     canUndo: undo.length > 0,
     // edit: (rutina) => rutina. Varios cambios seguidos con la misma `key`
     // (pulsar + varias veces) se deshacen de una vez.
@@ -33,6 +35,6 @@ export function useRoutine() {
       save(next, key !== null && key === state.lastKey ? undo : push(), key);
     },
     undo: () => save(undo.at(-1), undo.slice(0, -1), null),
-    reset: () => save(null, push(), null),
+    reset: () => save(original, push(), null),
   };
 }

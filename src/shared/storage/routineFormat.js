@@ -1,7 +1,8 @@
 // Formato en que se guarda la rutina cuando se ha cambiado:
-//   { days: [{ id, name, exercises: [Item] }] }
+//   { days: [{ id, name, exercises: [Item] }], isStarter? }
 //   Item = { id, sets, weights, since?, alternative?: { id, sets, weights, since? } }
 // El nombre, la imagen y lo demás salen del catálogo por el id.
+// `isStarter`: la de alguien que empezó sin los pesos de la rutina original.
 // `since`: fecha del último entreno que había al cambiar los pesos (ver routine.js).
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);

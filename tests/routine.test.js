@@ -4,7 +4,7 @@ import { EXERCISES } from '../src/features/body/exercises.js';
 import { countRoutineSets, getMuscleLoad } from '../src/features/body/muscleLoad.js';
 import {
   ORIGINAL, addExercise, findInRoutine, getAlternatives, isInDay, moveToDay, removeExercise, renameDay,
-  resolveRoutine, setAlternative, moveToPlace, swapPlaces, updateExercise,
+  resolveRoutine, setAlternative, moveToPlace, STARTER, swapPlaces, updateExercise,
 } from '../src/features/routine/routine.js';
 import { workoutDays } from '../src/features/workout/data/workout.js';
 import { formatWeights, getLastTime, planSets } from '../src/features/workout/workoutLog.js';
@@ -101,4 +101,13 @@ test('mueve un ejercicio a cualquier puesto sin perder ninguno', () => {
   assert.deepEqual(ids(moveToPlace(ORIGINAL, 'push', c, 0)), [c, a, b, ...rest]);
   assert.deepEqual(ids(moveToPlace(ORIGINAL, 'push', a, rest.length + 2)), [b, c, ...rest, a]);
   assert.deepEqual(ids(moveToPlace(ORIGINAL, 'push', 'no-existe', 0)), ids(ORIGINAL));
+});
+
+test('la rutina de inicio no trae pesos de nadie, tampoco al añadir', () => {
+  const hasWeight = (r) => /"weights":\[[^\]]*[1-9]/.test(JSON.stringify(r));
+  assert.ok(isRoutine(STARTER) && hasWeight(ORIGINAL) && !hasWeight(STARTER));
+  const id = STARTER.days[0].exercises[0].id;
+  assert.ok(!hasWeight(addExercise(STARTER, 'pierna', id)));
+  assert.ok(!hasWeight(setAlternative(STARTER, 'pull', STARTER.days[1].exercises[0].id, id)));
+  assert.deepEqual(STARTER.days.map(d => d.exercises.map(e => e.id)), ORIGINAL.days.map(d => d.exercises.map(e => e.id)));
 });

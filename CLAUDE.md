@@ -44,16 +44,18 @@ npm run build
 - `plan_fitness_routine`: la rutina, solo si se ha cambiado (`shared/storage/routineFormat.js`); sin ella vale la de `workout.js`
 - `plan_fitness_settings`: `{ theme, rest, sound, weekly }` · `plan_fitness_rest`: descanso en marcha
 - `plan_fitness_backup_before_import`: lo que había antes de la última importación
-- `plan_fitness_sync`: qué registros están ya en la nube
+- `plan_fitness_sync`: qué registros están ya en la nube y de qué cuenta
+- `plan_fitness_account_<uid>`: lo de otra cuenta que ha usado el dispositivo; nunca se mezclan
 - El `id` de un ejercicio no se cambia ni se reutiliza. `LEGACY_EXERCISE_IDS` está congelado.
 - Para cambiar un formato: migración nueva en `migrations.js` que se pueda repetir sin efecto, con copia previa y tests, y sube `DATA_VERSION`.
 
 ## Nube
-- El acceso lo limitan las reglas de Firestore (`firestore.rules`), no el código. No escribas el correo autorizado en el repo: es público.
+- El acceso lo limitan las reglas de Firestore (`firestore.rules`), no el código. No escribas ningún correo autorizado en el repo: es público.
 - Sin `VITE_FIREBASE_CONFIG` la app debe seguir funcionando solo en local.
 - `.env.production` lleva la configuración pública de Firebase: `npm run build` pide iniciar sesión y `npm run dev` no. Para compilar sin nube: `VITE_FIREBASE_CONFIG= npm run build`.
 
 ## Rutina
+- Quien entra por primera vez recibe `STARTER`: la rutina original sin pesos. Los de `workout.js` son de una sola persona.
 - Las pantallas usan `routine.days`, nunca `workoutDays` directamente: la rutina se puede editar.
 - Los días son siempre `push`, `pull` y `pierna`; solo cambia el nombre.
 - Quitar un ejercicio de la rutina no borra sus pesos ni sus notas.
