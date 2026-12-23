@@ -3,10 +3,7 @@ import Button, { IconButton } from '../../shared/ui/Button';
 import { Card } from '../../shared/ui/Card';
 import { SettingsIcon } from '../../shared/ui/icons';
 import SettingsSheet from '../settings/SettingsSheet';
-import { MACROS_REST, MACROS_TRAIN } from '../nutrition/data/meals';
 import { formatSets, getMuscleLoad } from '../body/muscleLoad';
-import DayToggle from '../nutrition/DayToggle';
-import MacroSummary from '../nutrition/MacroSummary';
 import { workoutDays } from '../workout/data/workout';
 import { isFinished } from '../workout/workoutLog';
 
@@ -61,12 +58,6 @@ export default function TodayTab({ daily, workout, settings, goTo }) {
           ? `Último entreno: ${workoutDays.find(d => d.id === lastSession.day).name}, ${new Date(lastSession.time).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}.`
           : 'Aún no hay entrenos anteriores. Al marcar tu primera serie, aquí verás el último.'}
       </p>
-
-      <Card title="Comida">
-        <DayToggle isTraining={daily.isTraining} setIsTraining={daily.setIsTraining} />
-        <MacroSummary macros={daily.isTraining ? MACROS_TRAIN : MACROS_REST} />
-        <Button variant="outline" className="w-full mt-4" onClick={() => goTo('nutrition')}>Ver las comidas</Button>
-      </Card>
 
       <Card title="Músculos menos trabajados">
         {hasRecent ? (

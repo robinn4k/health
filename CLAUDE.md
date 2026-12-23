@@ -1,7 +1,7 @@
 # CLAUDE.md — Instrucciones para Claude Code
 
 ## Proyecto
-PWA de fitness personal (nutrición + entrenamiento). React + Vite + Tailwind CSS.
+PWA de entrenamiento personal. React + Vite + Tailwind CSS.
 Optimizada para iPhone 15, con tema claro (rojo sobre blanco) y oscuro (rojo sobre negro).
 
 ## Comandos
@@ -21,8 +21,7 @@ npm run build
 
 ## Estructura
 - `src/app/` — App, navegación inferior y `tabs.js` (añadir una pestaña = añadirla ahí)
-- `src/features/today/` — pantalla de inicio: entreno del día, progreso y macros
-- `src/features/nutrition/` — pantalla de comida; `data/meals.js` y `data/recipes.js`
+- `src/features/today/` — pantalla de inicio: entreno del día, progreso y músculos menos trabajados
 - `src/features/workout/` — pantalla de entreno; `data/workout.js` (rutina) y `workoutLog.js` (funciones puras)
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
 - `src/features/body/` — pestaña Cuerpo; `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
@@ -37,7 +36,7 @@ npm run build
 
 ## Datos guardados (no romper)
 - `workout_log`: `{ "Tue Dec 22 2026_push": { day, exercises: { [id]: [{ kg, reps, done, drops? }] } } }`. `drops` son las bajadas de peso de la serie; las antiguas no lo tienen
-- `plan_fitness_notes`: claves `ex_<id>` y `meal_<id>`
+- `plan_fitness_notes`: claves `ex_<id>`. Las `meal_<id>` son de la antigua pantalla de comida: ya no se muestran, pero se conservan
 - `plan_fitness_v1`: estado del día, se reinicia al cambiar la fecha
 - `plan_fitness_tab`: última pestaña · `plan_fitness_data_version`: versión del formato
 - `plan_fitness_settings`: `{ theme, rest, weekly }` · `plan_fitness_rest`: descanso en marcha

@@ -1,6 +1,6 @@
 # Plan Fitness — Robin M. Ober
 
-PWA de nutrición y entrenamiento personal. React + Vite + Tailwind CSS.
+PWA de entrenamiento personal. React + Vite + Tailwind CSS.
 
 ## Stack
 - **React 19** + Vite
@@ -14,8 +14,7 @@ PWA de nutrición y entrenamiento personal. React + Vite + Tailwind CSS.
 src/
   app/        — App, navegación inferior y lista de pestañas
   features/
-    today/     — inicio: entreno del día, progreso y macros
-    nutrition/ — comidas, snacks, macros y recetas
+    today/     — inicio: entreno del día, progreso y músculos menos trabajados
     workout/   — rutina, series e historial
     settings/  — tema, descanso, copia de datos y cuenta
     body/      — series por músculo, cuerpo en 3D y estiramientos
