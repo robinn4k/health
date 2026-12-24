@@ -29,8 +29,17 @@ function device(remote, log = {}, notes = {}, routine = null) {
     backupBeforeCloud: () => { d.backup ??= structuredClone({ log: d.log, notes: d.notes }); },
     loadSync: () => structuredClone(d.sync),
     saveSync: (s) => { d.sync = structuredClone(s); },
+    switchAccount: (uid) => {
+      d.stash[d.sync.uid] = structuredClone({ log: d.log, notes: d.notes, routine: d.routine, sync: d.sync });
+      Object.assign(d, d.stash[uid] ?? { log: {}, notes: {}, routine: null, sync: { uid, meta: {} } });
+    },
   };
-  d.engine = createSyncEngine({ storage, remote, uid: 'yo', now: () => ++clock });
+  d.stash = {};
+  d.logIn = (uid, cloud, newcomerRoutine) => {
+    d.engine?.stop();
+    d.engine = createSyncEngine({ storage, remote: cloud, uid, newcomerRoutine, now: () => ++clock });
+  };
+  d.logIn('yo', remote);
   return d;
 }
 
@@ -163,4 +172,65 @@ test('no toca registros que no conoce, de una versión más nueva', async () => 
   a.log = {};
   await a.engine.syncAll();
   assert.deepEqual(cloud.docs.futuro, { v: '{"a":1}', t: 5 });
+});
+
+test('otra cuenta en el mismo móvil: no se mezcla nada y al volver no falta nada', async () => {
+  const [mine, theirs] = [fakeCloud(), fakeCloud()];
+  const a = device(mine, { d1: session('50') }, { ex_butterfly: 'asiento 3' }, routine('Uno'));
+  await a.engine.syncAll();
+  // Algo que no llegó a subir antes de cerrar sesión.
+  mine.offline = true;
+  a.log = { ...a.log, d2: session('60') };
+  await assert.rejects(a.engine.pushChanges());
+
+  a.logIn('amiga', theirs);
+  await a.engine.syncAll();
+  assert.deepEqual([a.log, a.notes, a.routine, theirs.docs], [{}, {}, null, {}]);
+  a.log = { d1: session('10') };
+  await a.engine.pushChanges();
+  assert.deepEqual(Object.keys(theirs.docs), ['log:d1']);
+
+  mine.offline = false;
+  a.logIn('yo', mine);
+  await a.engine.syncAll();
+  assert.deepEqual([a.log, a.routine], [{ d1: session('50'), d2: session('60') }, routine('Uno')]);
+  assert.ok(mine.docs['log:d2']);
+});
+
+test('una cuenta sin acceso no toca los datos del móvil', async () => {
+  const a = device(fakeCloud(), { d1: session('50') });
+  await a.engine.syncAll();
+  const before = structuredClone(a.sync);
+  a.logIn('ajena', { download: async () => { throw new Error('permission-denied'); } });
+  await assert.rejects(a.engine.syncAll());
+  await assert.rejects(a.engine.pushChanges());
+  assert.deepEqual([a.log, a.sync], [{ d1: session('50') }, before]);
+});
+
+test('una descarga que acaba tras cambiar de cuenta no hace nada', async () => {
+  const cloud = fakeCloud();
+  const a = device(cloud, { d1: session('50') });
+  await a.engine.syncAll();
+  const late = a.engine.syncAll();
+  a.logIn('amiga', fakeCloud());
+  const next = a.engine.syncAll();
+  await assert.rejects(late);
+  await next;
+  assert.deepEqual([a.sync.uid, a.log], ['amiga', {}]);
+});
+
+test('solo quien empieza de cero recibe la rutina de inicio', async () => {
+  const cloud = fakeCloud();
+  const a = device(cloud);
+  a.logIn('nueva', cloud, routine('Inicio'));
+  await a.engine.syncAll();
+  assert.deepEqual(a.routine, routine('Inicio'));
+  assert.ok(cloud.docs.routine);
+
+  const used = fakeCloud();
+  await device(used, { d1: session('50') }).engine.syncAll();
+  const b = device(used);
+  b.logIn('yo', used, routine('Inicio'));
+  await b.engine.syncAll();
+  assert.equal(b.routine, null);
 });

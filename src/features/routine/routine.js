@@ -46,6 +46,24 @@ export const ORIGINAL = {
   days: workoutDays.map(({ id, name, exercises }) => ({ id, name, exercises: exercises.map(toItem) })),
 };
 
+// La misma rutina para quien empieza, sin los pesos de quien hizo la app.
+// `isStarter` se guarda con ella: lo que se añada después tampoco los trae.
+const withoutWeights = ({ alternative, ...item }) => ({
+  ...item,
+  weights: { timed: [], added: ['0'] }[getBase(item.id).kind] ?? [''],
+  ...(alternative && { alternative: withoutWeights(alternative) }),
+});
+
+export const STARTER = {
+  isStarter: true,
+  days: ORIGINAL.days.map(day => ({ ...day, exercises: day.exercises.map(withoutWeights) })),
+};
+
+function newItem(routine, id) {
+  const item = toItem({ ...getBase(id), alternative: undefined });
+  return routine.isStarter ? withoutWeights(item) : item;
+}
+
 function resolveItem({ id, sets, weights, since }) {
   const { alternative: _, ...base } = getBase(id);
   // Un peso vacío es «aún no se sabe»; sin ninguno, la pantalla no tendría disco.
@@ -114,7 +132,7 @@ const editItems = (routine, dayId, edit) => editDay(routine, dayId, day => ({ ..
 export const renameDay = (routine, dayId, name) => editDay(routine, dayId, day => ({ ...day, name }));
 
 export const addExercise = (routine, dayId, id) => editItems(routine, dayId, items => (
-  isInDay({ exercises: items }, id) ? items : [...items, toItem({ ...getBase(id), alternative: undefined })]
+  isInDay({ exercises: items }, id) ? items : [...items, newItem(routine, id)]
 ));
 
 export const removeExercise = (routine, dayId, id) => editItems(routine, dayId, items => items.filter(item => item.id !== id));
@@ -140,7 +158,7 @@ export const updateExercise = (routine, dayId, id, changes) => editItems(routine
 export const setAlternative = (routine, dayId, id, alternativeId) => editItems(routine, dayId, items => items.map(item => {
   if (item.id !== id) return item;
   const { alternative: _, ...rest } = item;
-  return alternativeId ? { ...rest, alternative: { ...toItem({ ...getBase(alternativeId), alternative: undefined }), sets: item.sets } } : rest;
+  return alternativeId ? { ...rest, alternative: { ...newItem(routine, alternativeId), sets: item.sets } } : rest;
 }));
 
 export function moveToDay(routine, fromId, toId, id) {

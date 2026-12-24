@@ -27,6 +27,9 @@ export const BACKUP_KEYS = {
   beforeImport: 'plan_fitness_backup_before_import',
 };
 
+// Datos de otra cuenta que ha usado este dispositivo, hasta que vuelva a entrar.
+export const accountKey = (uid) => `plan_fitness_account_${uid}`;
+
 // CONGELADO: es la numeración que había al migrar. No se toca aunque cambie la
 // rutina, porque traduce datos que ya están guardados en el móvil.
 export const LEGACY_EXERCISE_IDS = {

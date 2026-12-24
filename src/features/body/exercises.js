@@ -1,5 +1,6 @@
 // Funciones puras del catálogo: junta los datos de cada ejercicio y los filtra.
 import { workoutDays } from '../workout/data/workout.js';
+import { ALIASES } from './data/aliases.js';
 import { CATALOG, GROUPS } from './data/catalog.js';
 import { EXERCISE_MUSCLES, MUSCLES } from './data/muscles.js';
 import { STEPS } from './data/steps.js';
@@ -36,6 +37,11 @@ export function getAreaName(area) {
 const normalize = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const byLevel = (a, b) => b.level - a.level;
 
+// Lo que mira el buscador: nombre, otros nombres y músculos principales.
+const searchText = new Map(EXERCISES.map(({ id, name, primary }) => (
+  [id, normalize([name, ...(ALIASES[id] ?? []), ...primary.map(m => MUSCLES[m])].join(' '))]
+)));
+
 // Ejercicios por secciones, y en cada una de más a menos recomendado:
 // [{ title, exercises }]. Con un solo músculo, al final van los que lo trabajan
 // como secundario; con varios, cada ejercicio sale una vez, en su primer músculo.
@@ -43,8 +49,7 @@ export function findExercises({ area = '', equipment = '', query = '' }) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const matches = EXERCISES.filter(exercise => {
     if (equipment && exercise.equipment !== equipment) return false;
-    const text = normalize([exercise.name, ...exercise.primary.map(id => MUSCLES[id])].join(' '));
-    return words.every(word => text.includes(word));
+    return words.every(word => searchText.get(exercise.id).includes(word));
   }).sort(byLevel);
 
   const muscles = getAreaMuscles(area);

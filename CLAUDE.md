@@ -26,7 +26,7 @@ npm run build
 - `src/features/routine/` — editor de la rutina; `routine.js` (funciones puras: leer la guardada y cambiarla) y `useRoutine.js`; `useDragSort.js` (ordenar arrastrando). Se abre desde Entreno y Cuerpo, y en el ordenador usa dos columnas
 - `src/features/progress/` — Progreso: gráfica por ejercicio y entrenos anteriores (`progress.js`, funciones puras). Se abre desde Hoy y desde las opciones de un ejercicio en Entreno
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
-- `src/features/body/` — pestaña Cuerpo, con dos vistas: «Ejercicios» (`ExerciseCatalog.jsx`, `exercises.js`) y «Mis series» (`MySets.jsx`); `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `catalog.js` (los ejercicios, con valoración y estudios), `moreExercises.js` (la ampliación: unos 800, con sus pasos en la misma fila), `steps.js` (cómo se hacen los demás), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
+- `src/features/body/` — pestaña Cuerpo, con dos vistas: «Ejercicios» (`ExerciseCatalog.jsx`, `exercises.js`) y «Mis series» (`MySets.jsx`); `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `catalog.js` (los ejercicios, con valoración y estudios), `moreExercises.js` (la ampliación: unos 800, con sus pasos en la misma fila), `steps.js` (cómo se hacen los demás), `aliases.js` (otros nombres, solo para buscar), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
 - `src/features/body/model/` — cuerpo en 3D. Es lo único que usa Three.js y se carga con `import()`: no lo importes desde otro sitio. Ver `docs/modelo-3d.md`
 - `src/shared/ui/` — botones, tarjetas, selector, hoja inferior, iconos SVG y pantalla de error
 - `src/shared/hooks/` — estado persistente, estado del día, notas y ajustes
@@ -44,16 +44,18 @@ npm run build
 - `plan_fitness_routine`: la rutina, solo si se ha cambiado (`shared/storage/routineFormat.js`); sin ella vale la de `workout.js`
 - `plan_fitness_settings`: `{ theme, rest, sound, weekly }` · `plan_fitness_rest`: descanso en marcha
 - `plan_fitness_backup_before_import`: lo que había antes de la última importación
-- `plan_fitness_sync`: qué registros están ya en la nube
+- `plan_fitness_sync`: qué registros están ya en la nube y de qué cuenta
+- `plan_fitness_account_<uid>`: lo de otra cuenta que ha usado el dispositivo; nunca se mezclan
 - El `id` de un ejercicio no se cambia ni se reutiliza. `LEGACY_EXERCISE_IDS` está congelado.
 - Para cambiar un formato: migración nueva en `migrations.js` que se pueda repetir sin efecto, con copia previa y tests, y sube `DATA_VERSION`.
 
 ## Nube
-- El acceso lo limitan las reglas de Firestore (`firestore.rules`), no el código. No escribas el correo autorizado en el repo: es público.
+- El acceso lo limitan las reglas de Firestore (`firestore.rules`), no el código. No escribas ningún correo autorizado en el repo: es público.
 - Sin `VITE_FIREBASE_CONFIG` la app debe seguir funcionando solo en local.
 - `.env.production` lleva la configuración pública de Firebase: `npm run build` pide iniciar sesión y `npm run dev` no. Para compilar sin nube: `VITE_FIREBASE_CONFIG= npm run build`.
 
 ## Rutina
+- Quien entra por primera vez recibe `STARTER`: la rutina original sin pesos. Los de `workout.js` son de una sola persona.
 - Las pantallas usan `routine.days`, nunca `workoutDays` directamente: la rutina se puede editar.
 - Los días son siempre `push`, `pull` y `pierna`; solo cambia el nombre.
 - Quitar un ejercicio de la rutina no borra sus pesos ni sus notas.
@@ -67,6 +69,7 @@ npm run build
 - Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.
 - `elevacion-escapular` y `colgado-pasivo` usan la imagen de otro ejercicio con el mismo gesto; la de colgado es un fotograma sin color.
 - El catálogo también está aprobado (lo añadido en `moreExercises.js`, pedido en bloque): no añadas ejercicios ni cambies su valoración sin preguntar. Nada de peso muerto ni sus variantes. Los pasos no hablan de repeticiones.
+- `aliases.js` son datos de MoveKit (CC BY 4.0): mantén su reconocimiento. Sus vídeos e imágenes son de pago y las vistas previas no se pueden publicar.
 - La vista «Mis series» mide series, no crecimiento, y la lista debe dar la misma información que el 3D.
 - Un músculo sin estiramiento es a propósito: no añadas ninguno de espalda baja o abdomen sin preguntar.
 - Las imágenes son de Gym visual: mantén el texto «© Gym visual» y el enlace a gymvisual.com. Un ejercicio sin imagen no lleva `media`.

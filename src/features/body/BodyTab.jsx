@@ -32,6 +32,7 @@ export default function BodyTab({ workout, routine, settings, initialView = 'exe
       <p className="text-label text-muted mt-4">
         Modelo 3D adaptado de <Link href="https://github.com/Charleeh/ecorche">Écorché</Link>, <Link href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</Link>.
         Basado en BodyParts3D, © The Database Center for Life Science, CC BY 4.0, y Z-Anatomy, de Gauthier Kervyn, CC BY-SA 4.0.
+        Otros nombres de los ejercicios: <Link href="https://movekit.com">MoveKit</Link>, <Link href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</Link>.
       </p>
     </div>
   );

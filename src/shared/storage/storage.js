@@ -1,5 +1,5 @@
 // Único módulo que lee y escribe en localStorage.
-import { BACKUP_KEYS, DATA_VERSION, KEYS, loadNotes, loadWorkoutLog } from './migrations';
+import { accountKey, BACKUP_KEYS, DATA_VERSION, KEYS, loadNotes, loadWorkoutLog } from './migrations';
 import { isRoutine } from './routineFormat';
 
 // Se accede en cada llamada porque Safari puede lanzar un error solo con leer
@@ -123,6 +123,19 @@ export const storage = {
   },
   backupBeforeCloud() {
     if (read(BACKUP_KEYS.beforeCloud) === null) write(BACKUP_KEYS.beforeCloud, this.loadSyncable());
+  },
+  // Entra otra cuenta en este dispositivo: aparta los datos de la anterior y pone
+  // los suyos, si los había. Si no caben, no cambia nada y lanza un error.
+  switchAccount(uid) {
+    const { uid: previous } = read(KEYS.sync);
+    const own = read(accountKey(uid)) ?? { data: { log: {}, notes: {}, routine: null }, sync: null };
+    if (!write(accountKey(previous), { data: this.loadSyncable(), sync: read(KEYS.sync) })) throw new Error('sin espacio');
+    // Primero sin cuenta: si se corta a medias, nada parece borrado por nadie.
+    write(KEYS.sync, null);
+    write(KEYS.daily, null);
+    write(KEYS.rest, null);
+    this.replaceSyncable(own.data);
+    write(KEYS.sync, own.sync ?? { uid, meta: {} });
   },
   loadSync: () => read(KEYS.sync),
   saveSync: (sync) => write(KEYS.sync, sync),

@@ -1,14 +1,15 @@
-import { Fragment, StrictMode } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/globals.css';
 import App from './app/App';
+import { STARTER } from './features/routine/routine';
 import CloudGate from './shared/cloud/CloudGate';
 import { storage } from './shared/storage/storage';
 import { setTheme } from './shared/theme';
 import ErrorBoundary from './shared/ui/ErrorBoundary';
 
 // Sin configuración de Firebase la app funciona solo en el dispositivo.
-const Gate = import.meta.env.VITE_FIREBASE_CONFIG ? CloudGate : Fragment;
+const app = import.meta.env.VITE_FIREBASE_CONFIG ? <CloudGate newcomerRoutine={STARTER}><App /></CloudGate> : <App />;
 
 // Antes del primer render, para que no se vea un destello del otro tema.
 setTheme(storage.loadSettings().theme);
@@ -16,9 +17,7 @@ setTheme(storage.loadSettings().theme);
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
-      <Gate>
-        <App />
-      </Gate>
+      {app}
     </ErrorBoundary>
   </StrictMode>
 );

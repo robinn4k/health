@@ -24,7 +24,7 @@ function signInError(error) {
 
 // Pide iniciar sesión y mantiene los datos sincronizados. Con la sesión ya
 // iniciada en este dispositivo, la app abre también sin conexión.
-export default function CloudGate({ children }) {
+export default function CloudGate({ newcomerRoutine, children }) {
   const [firebase, setFirebase] = useState(null);
   const [user, setUser] = useState(undefined); // undefined: aún no se sabe
   const [access, setAccess] = useState('checking'); // checking | ready | offline
@@ -39,7 +39,11 @@ export default function CloudGate({ children }) {
     import('./firebase').then(module => {
       if (!isCurrent) return;
       setFirebase(module);
-      unsubscribe = module.onUser(next => setUser(next));
+      unsubscribe = module.onUser(next => {
+        // Al salir se olvida el acceso: quien entre después puede ser otra persona.
+        if (!next) setAccess('checking');
+        setUser(next);
+      });
     }, () => { if (isCurrent) setAccess('offline'); });
     return () => { isCurrent = false; unsubscribe?.(); };
   }, [attempt]);
@@ -48,7 +52,7 @@ export default function CloudGate({ children }) {
     if (!firebase || !user) return;
     let isCurrent = true;
     let timer;
-    const engine = createSyncEngine({ storage, remote: firebase, uid: user.uid });
+    const engine = createSyncEngine({ storage, remote: firebase, uid: user.uid, newcomerRoutine });
     setAccess(engine.isKnownDevice() ? 'ready' : 'checking');
 
     async function run(task) {
@@ -61,7 +65,7 @@ export default function CloudGate({ children }) {
       } catch (error) {
         if (!isCurrent) return;
         if (error?.code === 'permission-denied') {
-          setMessage('Esta cuenta de Google no tiene acceso a la app.');
+          setMessage(`${user.email} no tiene acceso. Pide que añadan ese correo o entra con otra cuenta.`);
           firebase.logOut();
           return;
         }
@@ -87,12 +91,13 @@ export default function CloudGate({ children }) {
     window.addEventListener('online', onOnline);
     return () => {
       isCurrent = false;
+      engine.stop();
       clearTimeout(timer);
       stopListening();
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('online', onOnline);
     };
-  }, [firebase, user, attempt]);
+  }, [firebase, user, attempt, newcomerRoutine]);
 
   async function handleLogIn() {
     setMessage(null);
@@ -104,7 +109,7 @@ export default function CloudGate({ children }) {
   }
 
   if (user && access === 'ready') {
-    return <CloudContext value={{ sync, logOut: firebase.logOut }}>{children}</CloudContext>;
+    return <CloudContext value={{ sync, email: user.email, logOut: firebase.logOut }}>{children}</CloudContext>;
   }
 
   if (access === 'offline') {
@@ -130,7 +135,7 @@ function GateScreen({ text, children }) {
   return (
     <main className="min-h-dvh max-w-app mx-auto flex flex-col justify-center gap-5 px-5">
       <h1 className="font-display text-figure text-accent-text">Plan Fitness</h1>
-      <p role="status" className="text-body text-muted">{text}</p>
+      <p role="status" className="text-body text-muted wrap-anywhere">{text}</p>
       {children}
     </main>
   );
@@ -149,6 +154,7 @@ export function AccountPanel() {
   return (
     <section>
       <h3 className="text-body font-semibold mb-2">Cuenta</h3>
+      <p className="text-small wrap-anywhere">{cloud.email}</p>
       <p className="text-small text-muted mb-3">{SYNC_TEXT[cloud.sync]}</p>
       <Button className="w-full" onClick={cloud.logOut}>Cerrar sesión</Button>
     </section>

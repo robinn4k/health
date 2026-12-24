@@ -1,3 +1,4 @@
+import { ALIASES } from '../src/features/body/data/aliases.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -93,4 +94,14 @@ test('busca sin tildes ni mayúsculas y junta los filtros', () => {
   const found = findExercises({ area: 'pecho', equipment: 'polea' })[0].exercises;
   assert.ok(found.length > 0 && found.every((e) => e.equipment === 'polea' && e.primary.includes('pecho')));
   assert.deepEqual(findExercises({ query: 'zzz' }), []);
+});
+
+test('el buscador encuentra por otros nombres, también en inglés', () => {
+  const find = (query) => findExercises({ query }).flatMap((s) => s.exercises.map((e) => e.id));
+  assert.ok(find('pull ups').includes('dominadas'));
+  assert.ok(find('Rompecráneos').length > 0);
+  assert.ok(find('smith squat').length > 0);
+  const ids = new Set(CATALOG.map((e) => e.id));
+  assert.ok(Object.keys(ALIASES).every((id) => ids.has(id)));
+  assert.deepEqual([find('peso muerto'), find('deadlift')], [[], []]);
 });
