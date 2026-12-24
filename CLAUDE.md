@@ -26,7 +26,7 @@ npm run build
 - `src/features/routine/` — editor de la rutina; `routine.js` (funciones puras: leer la guardada y cambiarla) y `useRoutine.js`; `useDragSort.js` (ordenar arrastrando). Se abre desde Entreno y Cuerpo, y en el ordenador usa dos columnas
 - `src/features/progress/` — Progreso: gráfica por ejercicio y entrenos anteriores (`progress.js`, funciones puras). Se abre desde Hoy y desde las opciones de un ejercicio en Entreno
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
-- `src/features/body/` — pestaña Cuerpo, con dos vistas: «Ejercicios» (`ExerciseCatalog.jsx`, `exercises.js`) y «Mis series» (`MySets.jsx`); `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `catalog.js` (los ejercicios, con valoración y estudios), `moreExercises.js` (la ampliación: unos 800, con sus pasos en la misma fila), `steps.js` (cómo se hacen los demás), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
+- `src/features/body/` — pestaña Cuerpo, con dos vistas: «Ejercicios» (`ExerciseCatalog.jsx`, `exercises.js`) y «Mis series» (`MySets.jsx`); `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `catalog.js` (los ejercicios, con valoración y estudios), `moreExercises.js` (la ampliación: unos 800, con sus pasos en la misma fila), `steps.js` (cómo se hacen los demás), `aliases.js` (otros nombres, solo para buscar), `scale.js` (umbrales de color) y `stretches.js` (estiramientos)
 - `src/features/body/model/` — cuerpo en 3D. Es lo único que usa Three.js y se carga con `import()`: no lo importes desde otro sitio. Ver `docs/modelo-3d.md`
 - `src/shared/ui/` — botones, tarjetas, selector, hoja inferior, iconos SVG y pantalla de error
 - `src/shared/hooks/` — estado persistente, estado del día, notas y ajustes
@@ -69,6 +69,7 @@ npm run build
 - Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.
 - `elevacion-escapular` y `colgado-pasivo` usan la imagen de otro ejercicio con el mismo gesto; la de colgado es un fotograma sin color.
 - El catálogo también está aprobado (lo añadido en `moreExercises.js`, pedido en bloque): no añadas ejercicios ni cambies su valoración sin preguntar. Nada de peso muerto ni sus variantes. Los pasos no hablan de repeticiones.
+- `aliases.js` son datos de MoveKit (CC BY 4.0): mantén su reconocimiento. Sus vídeos e imágenes son de pago y las vistas previas no se pueden publicar.
 - La vista «Mis series» mide series, no crecimiento, y la lista debe dar la misma información que el 3D.
 - Un músculo sin estiramiento es a propósito: no añadas ninguno de espalda baja o abdomen sin preguntar.
 - Las imágenes son de Gym visual: mantén el texto «© Gym visual» y el enlace a gymvisual.com. Un ejercicio sin imagen no lleva `media`.
