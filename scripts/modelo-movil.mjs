@@ -55,7 +55,31 @@ const SIDE = { clav: [[0.05, 1.41, 0], [0.155, 1.4, -0.01]], arm: [[0.175, 1.36,
 const SHARPNESS = { default: 60, clav: 45, neck: 50, lumbar: 28 };
 const segment = new T.Line3(), near = new T.Vector3();
 
+// La mano se reparte entre palma, dedos y pulgar.
 function getWeights(name, p) {
+  const weights = getBodyWeights(name, p);
+  const i = weights.findIndex(([bone]) => bone.startsWith('hand'));
+  if (i < 0) return weights;
+  const [[hand, amount]] = weights.splice(i, 1);
+  const side = hand.slice(-1);
+  const [bend, end, thumb] = getHandShares(name, near.set(Math.abs(p.x), p.y, p.z));
+  return [...weights, [hand, amount * (1 - bend) * (1 - thumb)], [`grip${side}`, amount * bend * (1 - end)], [`tip${side}`, amount * bend * end], [`thumb${side}`, amount * thumb]];
+}
+const past = (p, bone, next) => {
+  const [a, b] = [bone, next].map(point => new T.Vector3(...point));
+  return p.clone().sub(a).dot(b.sub(a).normalize());
+};
+const [KNUCKLE, MIDDLE] = [JOINTS.gripL[1], JOINTS.tipL[1]];
+function getHandShares(name, p) {
+  if (/phalanx of thumb/.test(name)) return [0, 0, 1];
+  if (/pollicis/.test(name)) return [0, 0, smooth(-0.008, 0.01, past(p, JOINTS.thumbL[1], [0.315, 0.81, 0.085]))];
+  if (/Proximal phalanx/.test(name)) return [1, 0, 0];
+  if (/(Middle|Distal) phalanx/.test(name)) return [1, 1, 0];
+  if (/metacarpal/.test(name)) return [0, 0, 0];
+  return [smooth(-0.008, 0.008, past(p, KNUCKLE, MIDDLE)), smooth(-0.007, 0.007, past(p, MIDDLE, [0.272, 0.745, 0.1])), 0];
+}
+
+function getBodyWeights(name, p) {
   const chain = BONES_OF.find(([names]) => names.test(name))?.[1] ?? ['head'];
   const side = p.x >= 0 ? 'L' : 'R';
   const entries = chain.map(bone => {

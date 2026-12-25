@@ -6,6 +6,7 @@ import ExerciseImage, { ImageCredit } from '../workout/ExerciseImage';
 import { EQUIPMENT, STUDIES } from './data/catalog';
 import { getExerciseLevels, isOnBack } from './exercises';
 import { listNames, Section, Steps } from './sheetParts';
+import ExerciseMotion, { hasMotion } from './ExerciseMotion';
 import LevelBadge from './LevelBadge';
 import BodyModel from './model/BodyModel';
 
@@ -48,14 +49,18 @@ export default function ExerciseSheet({ exercise, days, onAdd, onClose }) {
         <Steps steps={steps} />
       </Section>
 
+      {hasMotion(exercise.id) && <Section title="Míralo en 3D"><ExerciseMotion exercise={exercise} /></Section>}
+
       <Section title="Qué músculos trabaja">
-        <BodyModel
-          label="Cuerpo en 3D con los músculos de este ejercicio. Debajo están sus nombres."
-          levels={levels}
-          legend={{ title: 'En el cuerpo', items: secondary.length > 0 ? [PRIMARY, HELP] : [PRIMARY] }}
-          startAngle={isOnBack(primary[0]) ? Math.PI : 0}
-          className="h-80"
-        />
+        {!hasMotion(exercise.id) && (
+          <BodyModel
+            label="Cuerpo en 3D con los músculos de este ejercicio. Debajo están sus nombres."
+            levels={levels}
+            legend={{ title: 'En el cuerpo', items: secondary.length > 0 ? [PRIMARY, HELP] : [PRIMARY] }}
+            startAngle={isOnBack(primary[0]) ? Math.PI : 0}
+            className="h-80"
+          />
+        )}
         <dl className="mt-4 grid gap-2 text-body">
           <div><dt className="inline text-muted">Principal: </dt><dd className="inline font-semibold">{listNames(primary)}</dd></div>
           {secondary.length > 0 && <div><dt className="inline text-muted">Ayuda: </dt><dd className="inline">{listNames(secondary)}</dd></div>}

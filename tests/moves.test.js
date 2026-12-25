@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { getExercise } from '../src/features/body/exercises.js';
 import { MUSCLES } from '../src/features/body/data/muscles.js';
 import { STRETCH_LIST } from '../src/features/body/data/stretches.js';
 import { applyPose, BONES, createRig, JOINTS } from '../src/features/body/model/rig.js';
-import { getPose, getProgress, STRETCH_MOVES } from '../src/features/body/model/stretchMoves.js';
+import { getPose, getProgress, STILL } from '../src/features/body/model/poses.js';
+import { EXERCISE_MOVES } from '../src/features/body/model/exerciseMoves.js';
+import { STRETCH_MOVES } from '../src/features/body/model/stretchMoves.js';
 
+const ALL_MOVES = { ...STRETCH_MOVES, ...EXERCISE_MOVES };
 const steps = Array.from({ length: 11 }, (_, i) => i / 10);
 const near = (a, b, max) => Math.hypot(a.x - b[0], a.y - b[1], a.z - b[2]) < max;
 
@@ -16,9 +20,29 @@ test('cada estiramiento del catálogo tiene su animación', () => {
   }
 });
 
+test('cada ejercicio animado está en el catálogo y se mueve', () => {
+  for (const [id, { isLift, view, focus, seconds, from, to }] of Object.entries(EXERCISE_MOVES)) {
+    assert.ok(getExercise(id), id);
+    assert.ok(isLift && Number.isFinite(view) && focus.length === 2 && seconds >= 3, id);
+    assert.notDeepEqual(getPose({ from, to }, 1), getPose({ from, to }, 0), id);
+  }
+});
+
+// En los dos extremos, lo que se agarra no cambia de tamaño: la barra es rígida.
+test('las manos que cogen una barra no se separan', () => {
+  const rig = createRig();
+  for (const [id, move] of Object.entries(EXERCISE_MOVES).filter(([, m]) => m.props.some((p) => p.ends?.every(([bone]) => /^hand/.test(bone))))) {
+    const widths = steps.map((t) => {
+      const { place } = applyPose(rig, getPose(move, t));
+      return place.handL.distanceTo(place.handR);
+    });
+    assert.ok(Math.max(...widths) - Math.min(...widths) < 0.12, `${id} ${widths.map((w) => w.toFixed(2))}`);
+  }
+});
+
 test('la postura de pie deja cada hueso en su sitio', () => {
   const { place } = applyPose(createRig(), {});
-  for (const id of BONES.filter((bone) => !/arm|fore|hand|clav/.test(bone))) {
+  for (const id of BONES.filter((bone) => !/arm|fore|hand|clav|grip|tip|thumb/.test(bone))) {
     assert.ok(near(place[id], JOINTS[id][1], 0.015), id);
   }
 });
@@ -27,13 +51,13 @@ test('ningún hueso cambia de largo y nada se hunde en el suelo', () => {
   const rig = createRig();
   const length = (place, id) => place[id].distanceTo(place[JOINTS[id][0]]);
   const { place: standing } = applyPose(rig, {});
-  for (const [id, move] of Object.entries(STRETCH_MOVES)) {
+  for (const [id, move] of Object.entries(ALL_MOVES)) {
     for (const t of steps) {
       const { place } = applyPose(rig, getPose(move, t));
       for (const bone of BONES) {
         assert.ok(Object.values(place[bone]).every(Number.isFinite), `${id} ${bone}`);
         if (JOINTS[bone][0]) assert.ok(Math.abs(length(place, bone) - length(standing, bone)) < 0.002, `${id} ${bone}`);
-        assert.ok(place[bone].y > (/hand|fore/.test(bone) ? 0.01 : 0.03), `${id} ${bone} bajo el suelo`);
+        assert.ok(place[bone].y > (/hand|fore/.test(bone) ? 0.01 : /grip|tip|thumb/.test(bone) ? -0.01 : 0.03), `${id} ${bone} bajo el suelo`);
       }
     }
   }
@@ -41,7 +65,7 @@ test('ningún hueso cambia de largo y nada se hunde en el suelo', () => {
 
 test('manos y pies llegan a donde se apoyan', () => {
   const rig = createRig();
-  for (const [id, move] of Object.entries(STRETCH_MOVES)) {
+  for (const [id, move] of Object.entries(ALL_MOVES)) {
     for (const t of steps) {
       const pose = getPose(move, t);
       const { place, spin, pointOn } = applyPose(rig, pose);
@@ -62,6 +86,9 @@ test('el movimiento empieza y acaba igual, y se detiene estirado', () => {
   assert.equal(getProgress(0), 0);
   assert.equal(getProgress(1), 0);
   assert.equal(getProgress(0.5), 1);
+  assert.equal(getProgress(0, true), 0);
+  assert.equal(getProgress(1, true), 0);
+  assert.equal(getProgress(STILL, true), 1);
 });
 
 test('el modelo móvil tiene una pieza por músculo, con sus huesos', () => {

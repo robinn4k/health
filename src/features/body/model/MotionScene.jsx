@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Color, DoubleSide, Float32BufferAttribute, Matrix4, MeshLambertMaterial, SkinnedMesh, Vector3 } from 'three';
+import { Float32BufferAttribute, Vector3 } from 'three';
 import Controls from './Controls';
 import modelUrl from './cuerpo-movil.glb?url';
 import { partsLoader } from './loadParts';
-import { applyPose, createRig } from './rig';
-import { getPose, getProgress, STILL } from './stretchMoves';
+import { createMovingBody } from './movingBody';
+import { getProgress, STILL } from './poses';
 
 const FOV = 25;
 const TILT = 0.17; // la cámara mira un poco desde arriba, para ver el suelo
@@ -37,8 +37,8 @@ export const loadParts = () => loadBody().then(parts => parts.map(({ name, geome
 }));
 
 // Un cuerpo que se mueve entre dos posturas. Solo dibuja mientras se mueve.
-// colors: { resto, hueso, muscle, relaxed, tense, props, rope }
-export default function MotionScene({ parts, colors, move, muscles, isPlaying }) {
+// colors: los de movingBody.js y `props`, el del suelo
+export default function MotionScene({ parts, colors, move, levels, isPlaying }) {
   const { view, focus: [center, size], shift: [x, z] = [0, 0] } = move;
   const distance = useMemo(() => {
     const start = size / 2 / Math.tan(FOV / 2 * Math.PI / 180);
@@ -58,7 +58,7 @@ export default function MotionScene({ parts, colors, move, muscles, isPlaying })
       <hemisphereLight args={['#ffffff', '#8a8a8a', 1.9]} />
       <Controls center={center} range={range} distance={distance} tilt={TILT} />
       <group position={[-x, 0, -z]}>
-        <Body parts={parts} colors={colors} move={move} muscles={muscles} isPlaying={isPlaying} />
+        <Body parts={parts} colors={colors} move={move} levels={levels} isPlaying={isPlaying} />
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[FLOOR_RADIUS, 48]} />
@@ -68,71 +68,20 @@ export default function MotionScene({ parts, colors, move, muscles, isPlaying })
   );
 }
 
-function Body({ parts, colors, move, muscles, isPlaying }) {
+function Body({ parts, colors, move, levels, isPlaying }) {
   const invalidate = useThree(state => state.invalidate);
   const time = useRef(STILL);
-  const props = useRef([]);
-  const [relaxed, tense] = useMemo(() => [new Color(colors.relaxed), new Color(colors.tense)], [colors]);
+  const body = useMemo(() => createMovingBody(parts, move, levels), [parts, move, levels]);
 
-  const { rig, meshes } = useMemo(() => {
-    const rig = createRig();
-    const meshes = parts.map(({ name, geometry }) => {
-      const mesh = new SkinnedMesh(geometry, [0, 1].map(() => new MeshLambertMaterial({ side: DoubleSide })));
-      mesh.name = name;
-      mesh.frustumCulled = false; // sus límites son los del cuerpo de pie
-      mesh.bind(rig.skeleton, new Matrix4());
-      return mesh;
-    });
-    return { rig, meshes };
-  }, [parts]);
-
-  useEffect(() => () => {
-    rig.skeleton.dispose();
-    for (const mesh of meshes) for (const material of mesh.material) material.dispose();
-  }, [rig, meshes]);
-
-  useEffect(() => { invalidate(); }, [move, colors, isPlaying, invalidate]);
+  useEffect(() => () => body.dispose(), [body]);
+  useEffect(() => { invalidate(); }, [body, colors, isPlaying, invalidate]);
 
   useFrame((_, delta) => {
     // Tras un rato sin dibujar, `delta` llega enorme.
     if (isPlaying) time.current = (time.current + Math.min(delta, 0.05) / move.seconds) % 1;
-    const progress = getProgress(time.current);
-    const { pointOn } = applyPose(rig, getPose(move, progress));
-    move.props?.forEach((prop, i) => placeProp(props.current[i], prop, progress, pointOn));
-    for (const { name, material } of meshes) {
-      material.forEach((side, i) => {
-        if (muscles.includes(name) && (move.side[name] ?? move.side).includes('LR'[i])) side.color.lerpColors(relaxed, tense, progress);
-        else side.color.set(colors[name] ?? colors.muscle);
-      });
-    }
+    body.update(getProgress(time.current, move.isLift), colors);
     if (isPlaying) invalidate();
   });
 
-  return (
-    <>
-      <primitive object={rig.root} />
-      {meshes.map(mesh => <primitive key={mesh.name} object={mesh} />)}
-      {move.props?.map((prop, i) => (
-        <mesh key={i} ref={(mesh) => { props.current[i] = mesh; }} position={prop.at}>
-          {prop.box && <boxGeometry args={prop.box} />}
-          {prop.ball && <sphereGeometry args={[prop.ball, 48, 32]} />}
-          {prop.rope && <cylinderGeometry args={[prop.rope, prop.rope, 1, 12]} />}
-          <meshLambertMaterial color={prop.rope ? colors.rope : colors.resto} transparent={!prop.rope} opacity={prop.rope ? 1 : 0.6} />
-        </mesh>
-      ))}
-    </>
-  );
-}
-
-const UP = new Vector3(0, 1, 0);
-
-// La pelota rueda de `at` a `to`; el palo y la banda van de un extremo a otro.
-function placeProp(mesh, { at, to, ends, extra = 0 }, progress, pointOn) {
-  if (to) mesh.position.fromArray(at).lerp(new Vector3(...to), progress);
-  if (!ends) return;
-  const [a, b] = ends.map(([bone, point]) => pointOn(bone, point));
-  const line = b.clone().sub(a);
-  mesh.position.copy(a).add(b).multiplyScalar(0.5);
-  mesh.scale.y = line.length() + 2 * extra;
-  mesh.quaternion.setFromUnitVectors(UP, line.normalize());
+  return <primitive object={body.object} />;
 }

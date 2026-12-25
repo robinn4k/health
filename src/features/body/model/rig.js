@@ -1,11 +1,13 @@
 // Esqueleto articulado del cuerpo: dónde está cada articulación y cómo se coloca
 // una postura. Medidas en metros, las del modelo de pie, mirando a +z. La
-// izquierda del cuerpo es +x.
+// izquierda del cuerpo es +x. Si cambian los huesos, hay que volver a generar
+// cuerpo-movil.glb (docs/modelo-3d.md).
 import { Bone, Euler, Group, MathUtils, Matrix4, Quaternion, Skeleton, Vector3 } from 'three';
 
 const vec = (a) => new Vector3(...a);
 
 // [padre, posición]. `fore2` es la mitad del antebrazo, que reparte el giro de la mano.
+// `grip` y `tip` son los nudillos y la mitad de los dedos, los cuatro a la vez.
 export const JOINTS = {
   pelvis: [null, [0, 0.93, -0.01]],
   lumbar: ['pelvis', [0, 1.06, -0.03]],
@@ -20,6 +22,9 @@ for (const [side, k] of [['L', 1], ['R', -1]]) {
     [`fore${side}`]: [`arm${side}`, [0.22 * k, 1.118, -0.015]],
     [`fore2${side}`]: [`fore${side}`, [0.237 * k, 1, 0.011]],
     [`hand${side}`]: [`fore2${side}`, [0.253 * k, 0.883, 0.037]],
+    [`grip${side}`]: [`hand${side}`, [0.26 * k, 0.802, 0.06]],
+    [`tip${side}`]: [`grip${side}`, [0.262 * k, 0.772, 0.08]],
+    [`thumb${side}`]: [`hand${side}`, [0.3 * k, 0.845, 0.068]],
     [`thigh${side}`]: ['pelvis', [0.078 * k, 0.885, 0]],
     [`shin${side}`]: [`thigh${side}`, [0.073 * k, 0.452, -0.005]],
     [`foot${side}`]: [`shin${side}`, [0.068 * k, 0.075, -0.005]],
@@ -70,7 +75,8 @@ const mirror = (v, k) => new Vector3(v.x * k, v.y, v.z);
 //   lumbar, chest, neck, head: grados respecto al de debajo
 //   footL, footR: { at: tobillo, knee: hacia dónde apunta la rodilla, toes, sole }
 //   handL, handR: { at: centro de la palma, elbow: hacia dónde apunta el codo,
-//                   fingers, palm: hacia dónde miran, on: hueso }
+//                   fingers, palm: hacia dónde miran, on: hueso,
+//                   grip: 1 cerrada, 0 suelta, -0.5 plana }
 // Con `on`, los datos son los del cuerpo de pie y siguen a ese hueso: así una
 // mano no se separa de donde agarra. Sin mano, el brazo cuelga.
 export function applyPose({ bones, root }, pose) {
@@ -99,8 +105,8 @@ export function applyPose({ bones, root }, pose) {
 
   for (const [side, k] of [['L', 1], ['R', -1]]) {
     const [clavicle, arm, fore, fore2, hand] = ['clav', 'arm', 'fore', 'fore2', 'hand'].map(part => part + side);
-    const spec = pose[hand] ?? { at: [0.27 * k, 0.81, 0.07], elbow: [0.15 * k, 0, -1], fingers: [0.05 * k, -1, 0.25], palm: [-0.8 * k, 0, 0.6], on: 'chest' };
-    const { on } = spec;
+    const spec = pose[hand] ?? { at: [0.27 * k, 0.81, 0.07], elbow: [0.15 * k, 0, -1], fingers: [0.05 * k, -1, 0.25], palm: [-0.8 * k, 0, 0.6], on: 'chest', grip: 0.3 };
+    const { on, grip = 0 } = spec;
     const direction = (v) => (on ? vec(v).applyQuaternion(spin[on]) : vec(v));
     const fingers = direction(spec.fingers).normalize();
     const palm = direction(spec.palm);
@@ -122,6 +128,10 @@ export function applyPose({ bones, root }, pose) {
     const twist = twistAround(spin[fore].clone().invert().multiply(turned), at[hand].clone().sub(at[fore]).normalize());
     follow(fore2, spin[fore].clone().multiply(new Quaternion().slerp(twist, 0.6)));
     follow(hand, turned);
+    const curl = (id, degrees) => follow(id + side, spin[JOINTS[id + side][0]].clone().multiply(rotation(degrees)));
+    curl('grip', [-55 * grip, 0, 0]);
+    curl('tip', [-85 * grip, 0, 0]);
+    curl('thumb', [-25 * grip, 0, -50 * grip * k]);
   }
 
   bones.pelvis.position.copy(place.pelvis);
