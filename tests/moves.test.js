@@ -105,3 +105,10 @@ test('el modelo móvil tiene una pieza por músculo, con sus huesos, y la siluet
   // Sin el sombreado de los pliegues (scripts/sombreado.mjs) el cuerpo saldría negro.
   for (const { name, primitives } of meshes) if (name !== 'sombra') assert.ok('_AO' in primitives[0].attributes, name);
 });
+
+test('las placas de las máquinas no se salen de su torre', () => {
+  for (const [id, { props = [] }] of Object.entries(EXERCISE_MOVES)) {
+    const top = Math.max(...props.filter((p) => p.beam).flatMap((p) => p.ends.map(([, [, y]]) => y)));
+    for (const { stack, at, rise } of props.filter((p) => p.stack)) assert.ok(at[1] + stack + rise < top - 0.05, id);
+  }
+});

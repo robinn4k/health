@@ -38,6 +38,7 @@
   --gear-rubber: #23272C;
   --gear-metal: #B9BEC3;
   --gear-pad: #5A6068;
+  --gear-plate: #23272C;
   --gear-frame: #C3C9C6;
   --shadow-strength: 0.24;
   --status-bar: var(--accent);
@@ -85,6 +86,7 @@
   --gear-rubber: #9BA0A8;
   --gear-metal: #DDE0E4;
   --gear-pad: #454A53;
+  --gear-plate: #5C616A;
   --gear-frame: #30343B;
   --shadow-strength: 0.55;
   --status-bar: var(--bg);
