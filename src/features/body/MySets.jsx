@@ -5,7 +5,7 @@ import SegmentedToggle from '../../shared/ui/SegmentedToggle';
 import { WEEKLY_OPTIONS } from '../../shared/storage/storage';
 import { preloadImages } from '../workout/ExerciseImage';
 import { getLevel, LEVELS } from './data/scale';
-import { STRETCHES } from './data/stretches';
+import { STRETCH_LIST } from './data/stretches';
 import BodyModel, { COLUMNS } from './model/BodyModel';
 import { countRoutineSets, formatSets, getMuscleLoad } from './muscleLoad';
 import MuscleSheet from './MuscleSheet';
@@ -37,7 +37,7 @@ export default function MySets({ workout, days, settings, goTo }) {
 
   // Los estiramientos se usan en el gimnasio, quizá sin cobertura.
   useEffect(() => {
-    const wait = setTimeout(() => preloadImages(new Set(Object.values(STRETCHES))), PRELOAD_DELAY);
+    const wait = setTimeout(() => preloadImages(STRETCH_LIST), PRELOAD_DELAY);
     return () => clearTimeout(wait);
   }, []);
 
