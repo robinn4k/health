@@ -33,6 +33,8 @@
   --level-3: #C4122F;
   --body-rest: #DDE1DF;
   --body-bone: #F1F2EF;
+  --head-bone: #DDE1DF;
+  --head-teeth: #FFFFFF;
   --status-bar: var(--accent);
   color-scheme: light;
 
@@ -73,6 +75,8 @@
   --level-3: #E3173E;
   --body-rest: #3C4047;
   --body-bone: #595D65;
+  --head-bone: #767B84;
+  --head-teeth: #E4E6E9;
   --status-bar: var(--bg);
   color-scheme: dark;
 }

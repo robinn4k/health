@@ -1,23 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useThemeColors } from '../../../shared/hooks/useThemeColors';
 import Button from '../../../shared/ui/Button';
 import ErrorBoundary from '../../../shared/ui/ErrorBoundary';
 import { MUSCLES } from '../data/muscles';
+import { useScene } from './useScene';
 
 const TOKENS = ['--level-0', '--level-1', '--level-2', '--level-3', '--body-rest', '--body-bone', '--text'];
 
+const loadBody = () => import('./BodyScene');
+
 // Con sitio, el cuerpo a un lado y su lista al otro.
 export const COLUMNS = 'wide:grid wide:grid-cols-2 wide:items-start wide:gap-8';
-
-function hasWebGL() {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(gl);
-  } catch {
-    return false;
-  }
-}
 
 // El cuerpo en 3D. Three.js y el modelo se descargan aquí, no al abrir la app.
 // `children` va justo debajo del cuerpo, donde se ve al tocar un músculo.
@@ -27,20 +20,9 @@ function hasWebGL() {
 // legend:     { title, items: [{ level, label }] }
 // startAngle: desde dónde se ve al abrir (0 de frente, Math.PI de espaldas)
 export default function BodyModel({ label, levels, legend, selectedId, onSelect, startAngle = 0, className = 'h-body', children }) {
-  const [canRender] = useState(hasWebGL);
-  const [scene, setScene] = useState(null); // { Scene, parts }
-  const [hasFailed, setHasFailed] = useState(false);
+  const { canRender, scene, hasFailed, retry } = useScene(loadBody);
   const [turn, setTurn] = useState(null);
   const tokens = useThemeColors(TOKENS);
-
-  useEffect(() => {
-    if (!canRender || hasFailed) return;
-    let isActive = true;
-    import('./BodyScene')
-      .then(async ({ default: Scene, loadParts }) => ({ Scene, parts: await loadParts() }))
-      .then(loaded => { if (isActive) setScene(loaded); }, () => { if (isActive) setHasFailed(true); });
-    return () => { isActive = false; };
-  }, [canRender, hasFailed]);
 
   const colors = useMemo(() => ({
     muscles: Object.fromEntries(Object.keys(MUSCLES).map(id => [id, tokens[levels[id] ?? 0]])),
@@ -56,7 +38,7 @@ export default function BodyModel({ label, levels, legend, selectedId, onSelect,
       <>
         <Message>
           No se ha podido cargar el cuerpo en 3D. La primera vez hace falta conexión; mientras, tienes el texto de abajo.
-          <Button variant="outline" className="mx-auto mt-4" onClick={() => setHasFailed(false)}>Reintentar</Button>
+          <Button variant="outline" className="mx-auto mt-4" onClick={retry}>Reintentar</Button>
         </Message>
         {children}
       </>
