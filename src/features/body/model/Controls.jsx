@@ -9,7 +9,8 @@ const UP = new Vector3(0, 1, 0);
 // Un dedo gira en horizontal (en vertical sigue moviendo la página); dos dedos
 // amplían y desplazan. `turn` = { angle } pide girar hasta un ángulo.
 // center: altura a la que mira. range: hasta dónde se puede desplazar en vertical.
-export default function Controls({ turn, center, range, distance }) {
+// tilt: cuánto mira desde arriba, en radianes.
+export default function Controls({ turn, center, range, distance, tilt = 0 }) {
   const camera = useThree(state => state.camera);
   const canvas = useThree(state => state.gl.domElement);
   const invalidate = useThree(state => state.invalidate);
@@ -20,8 +21,8 @@ export default function Controls({ turn, center, range, distance }) {
   useEffect(() => {
     const orbit = new OrbitControls(camera, canvas);
     orbit.target.set(0, center, 0);
-    orbit.minPolarAngle = Math.PI / 2;
-    orbit.maxPolarAngle = Math.PI / 2;
+    orbit.minPolarAngle = Math.PI / 2 - tilt;
+    orbit.maxPolarAngle = Math.PI / 2 - tilt;
     orbit.minDistance = distance.min;
     orbit.maxDistance = distance.max;
     orbit.enableDamping = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,7 +39,7 @@ export default function Controls({ turn, center, range, distance }) {
       canvas.removeEventListener('webglcontextrestored', redraw);
       orbit.dispose();
     };
-  }, [camera, canvas, invalidate, center, distance]);
+  }, [camera, canvas, invalidate, center, distance, tilt]);
 
   useEffect(() => {
     if (!turn) return;
@@ -65,7 +66,7 @@ export default function Controls({ turn, center, range, distance }) {
     const height = Math.min(range[1], Math.max(range[0], orbit.target.y));
     camera.position.x -= orbit.target.x;
     camera.position.z -= orbit.target.z;
-    camera.position.y = height;
+    camera.position.y += height - orbit.target.y;
     orbit.target.set(0, height, 0);
 
     // La luz va con la cámara: la espalda se ve igual de bien que el frente.
