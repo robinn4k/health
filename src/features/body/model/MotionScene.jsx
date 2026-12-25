@@ -1,0 +1,120 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Color, DoubleSide, Float32BufferAttribute, Matrix4, MeshLambertMaterial, SkinnedMesh, Vector3 } from 'three';
+import Controls from './Controls';
+import modelUrl from './cuerpo-movil.glb?url';
+import { partsLoader } from './loadParts';
+import { applyPose, createRig, mixPose } from './rig';
+import { getEndPose, getProgress, STILL } from './stretchMoves';
+
+const FOV = 25;
+const TILT = 0.17; // la cámara mira un poco desde arriba, para ver el suelo
+const FLOOR_RADIUS = 1;
+
+const loadBody = partsLoader(modelUrl);
+
+// Cada pieza, en metros y con sus triángulos separados: izquierda y derecha.
+export const loadParts = () => loadBody().then(parts => parts.map(({ name, geometry: original, position, scale }) => {
+  const geometry = original.clone();
+  const points = geometry.attributes.position;
+  const array = [];
+  const v = new Vector3();
+  for (let i = 0; i < points.count; i++) array.push(...v.fromBufferAttribute(points, i).multiply(scale).add(position));
+  geometry.setAttribute('position', new Float32BufferAttribute(array, 3));
+
+  const index = geometry.index.array;
+  const left = [];
+  const right = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const x = array[index[i] * 3] + array[index[i + 1] * 3] + array[index[i + 2] * 3];
+    (x >= 0 ? left : right).push(index[i], index[i + 1], index[i + 2]);
+  }
+  geometry.setIndex([...left, ...right]);
+  geometry.clearGroups();
+  geometry.addGroup(0, left.length, 0);
+  geometry.addGroup(left.length, right.length, 1);
+  return { name, geometry };
+}));
+
+// Un cuerpo que se mueve entre dos posturas. Solo dibuja mientras se mueve.
+// colors: { resto, hueso, muscle, relaxed, tense, props }
+export default function MotionScene({ parts, colors, move, muscles, isPlaying }) {
+  const { view, focus: [center, size], props = [] } = move;
+  const distance = useMemo(() => {
+    const start = size / 2 / Math.tan(FOV / 2 * Math.PI / 180);
+    return { start, min: start * 0.4, max: start * 1.2 };
+  }, [size]);
+  const range = useMemo(() => [Math.max(0.1, center - size / 3), center + size / 3], [center, size]);
+  const angle = view * Math.PI / 180;
+  const flat = Math.cos(TILT) * distance.start;
+
+  return (
+    <Canvas
+      flat
+      frameloop="demand"
+      dpr={[1, 2]}
+      camera={{ fov: FOV, position: [Math.sin(angle) * flat, center + Math.sin(TILT) * distance.start, Math.cos(angle) * flat], near: 0.1, far: 20 }}
+    >
+      <hemisphereLight args={['#ffffff', '#8a8a8a', 1.9]} />
+      <Controls center={center} range={range} distance={distance} tilt={TILT} />
+      <Body parts={parts} colors={colors} move={move} muscles={muscles} isPlaying={isPlaying} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[FLOOR_RADIUS, 48]} />
+        <meshBasicMaterial color={colors.props} />
+      </mesh>
+      {props.map(({ at, size: box }) => (
+        <mesh key={at.join()} position={at}>
+          <boxGeometry args={box} />
+          <meshLambertMaterial color={colors.resto} transparent opacity={0.6} />
+        </mesh>
+      ))}
+    </Canvas>
+  );
+}
+
+function Body({ parts, colors, move, muscles, isPlaying }) {
+  const invalidate = useThree(state => state.invalidate);
+  const time = useRef(STILL);
+  const end = useMemo(() => getEndPose(move), [move]);
+  const [relaxed, tense] = useMemo(() => [new Color(colors.relaxed), new Color(colors.tense)], [colors]);
+
+  const { rig, meshes } = useMemo(() => {
+    const rig = createRig();
+    const meshes = parts.map(({ name, geometry }) => {
+      const mesh = new SkinnedMesh(geometry, [0, 1].map(() => new MeshLambertMaterial({ side: DoubleSide })));
+      mesh.name = name;
+      mesh.frustumCulled = false; // sus límites son los del cuerpo de pie
+      mesh.bind(rig.skeleton, new Matrix4());
+      return mesh;
+    });
+    return { rig, meshes };
+  }, [parts]);
+
+  useEffect(() => () => {
+    rig.skeleton.dispose();
+    for (const mesh of meshes) for (const material of mesh.material) material.dispose();
+  }, [rig, meshes]);
+
+  useEffect(() => { invalidate(); }, [move, colors, isPlaying, invalidate]);
+
+  useFrame((_, delta) => {
+    // Tras un rato sin dibujar, `delta` llega enorme.
+    if (isPlaying) time.current = (time.current + Math.min(delta, 0.05) / move.seconds) % 1;
+    const progress = getProgress(time.current);
+    applyPose(rig, mixPose(move.from, end, progress));
+    for (const { name, material } of meshes) {
+      material.forEach((side, i) => {
+        if (muscles.includes(name) && move.side === 'LR'[i]) side.color.lerpColors(relaxed, tense, progress);
+        else side.color.set(colors[name] ?? colors.muscle);
+      });
+    }
+    if (isPlaying) invalidate();
+  });
+
+  return (
+    <>
+      <primitive object={rig.root} />
+      {meshes.map(mesh => <primitive key={mesh.name} object={mesh} />)}
+    </>
+  );
+}

@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { MUSCLES } from '../src/features/body/data/muscles.js';
+import { STRETCH_LIST } from '../src/features/body/data/stretches.js';
+import { applyPose, BONES, createRig, JOINTS, mixPose } from '../src/features/body/model/rig.js';
+import { getEndPose, getProgress, STRETCH_MOVES } from '../src/features/body/model/stretchMoves.js';
+
+const steps = Array.from({ length: 11 }, (_, i) => i / 10);
+const near = (a, b, max) => Math.hypot(a.x - b[0], a.y - b[1], a.z - b[2]) < max;
+
+test('cada animación es de un estiramiento del catálogo', () => {
+  const ids = STRETCH_LIST.map(({ id }) => id);
+  for (const [id, { side, view, focus, seconds }] of Object.entries(STRETCH_MOVES)) {
+    assert.ok(ids.includes(id), id);
+    assert.ok('LR'.includes(side) && Number.isFinite(view) && focus.length === 2 && seconds >= 5, id);
+  }
+});
+
+test('la postura de pie deja cada hueso en su sitio', () => {
+  const { place } = applyPose(createRig(), {});
+  for (const id of BONES.filter((bone) => !/arm|fore|hand|clav/.test(bone))) {
+    assert.ok(near(place[id], JOINTS[id][1], 0.015), id);
+  }
+});
+
+test('ningún hueso cambia de largo y nada se hunde en el suelo', () => {
+  const rig = createRig();
+  const length = (place, id) => place[id].distanceTo(place[JOINTS[id][0]]);
+  const { place: standing } = applyPose(rig, {});
+  for (const [id, move] of Object.entries(STRETCH_MOVES)) {
+    for (const t of steps) {
+      const { place } = applyPose(rig, mixPose(move.from, getEndPose(move), t));
+      for (const bone of BONES) {
+        assert.ok(Object.values(place[bone]).every(Number.isFinite), `${id} ${bone}`);
+        if (JOINTS[bone][0]) assert.ok(Math.abs(length(place, bone) - length(standing, bone)) < 0.002, `${id} ${bone}`);
+        assert.ok(place[bone].y > 0.03, `${id} ${bone} bajo el suelo`);
+      }
+    }
+  }
+});
+
+test('manos y pies llegan a donde se apoyan', () => {
+  const rig = createRig();
+  for (const [id, move] of Object.entries(STRETCH_MOVES)) {
+    for (const t of steps) {
+      const pose = mixPose(move.from, getEndPose(move), t);
+      const { place, spin, pointOn } = applyPose(rig, pose);
+      for (const foot of ['footL', 'footR']) if (pose[foot]) assert.ok(near(place[foot], pose[foot].at, 0.01), `${id} ${foot} ${t}`);
+      for (const hand of ['handL', 'handR']) {
+        const spec = pose[hand];
+        if (!spec) continue;
+        const target = spec.on ? pointOn(spec.on, spec.at) : { x: spec.at[0], y: spec.at[1], z: spec.at[2] };
+        const wrist = place[hand].distanceTo(target);
+        assert.ok(wrist < 0.095, `${id} ${hand} ${t}: ${wrist.toFixed(3)}`);
+        assert.ok(spin[hand]);
+      }
+    }
+  }
+});
+
+test('el movimiento empieza y acaba igual, y se detiene estirado', () => {
+  assert.equal(getProgress(0), 0);
+  assert.equal(getProgress(1), 0);
+  assert.equal(getProgress(0.5), 1);
+});
+
+test('el modelo móvil tiene una pieza por músculo, con sus huesos', () => {
+  const glb = readFileSync(new URL('../src/features/body/model/cuerpo-movil.glb', import.meta.url));
+  const { nodes, meshes } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)));
+  assert.deepEqual(nodes.map((n) => n.name).sort(), [...Object.keys(MUSCLES), 'hueso', 'resto'].sort());
+  for (const { primitives } of meshes) assert.ok('WEIGHTS_0' in primitives[0].attributes && 'JOINTS_0' in primitives[0].attributes);
+});

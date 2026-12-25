@@ -30,3 +30,15 @@ node modelo-cabeza.mjs
 ```
 
 Los movimientos están en `model/jaw.js`: cada punto gira alrededor de la articulación según lo unido que esté a la mandíbula. Son una ilustración, no una simulación médica.
+
+# Cuerpo que se mueve
+
+`src/features/body/model/cuerpo-movil.glb` (1,1 MB) es el mismo cuerpo, con cada punto repartido entre los huesos de `model/rig.js`. Mismo original, misma licencia y mismos créditos. Se genera con una copia de `scripts/modelo-movil.mjs` y de `src/features/body/model/rig.js` en la carpeta de trabajo:
+
+```bash
+node modelo-movil.mjs
+```
+
+- Si cambian los huesos de `rig.js` (posición, nombre u orden), hay que volver a generarlo.
+- Las posturas están en `model/stretchMoves.js`: se dice dónde van la pelvis, los pies y las manos, y `rig.js` dobla rodillas y codos. Así manos y pies no resbalan de donde se apoyan; `tests/stretchMoves.test.js` lo comprueba.
+- Las posturas siguen los pasos y la imagen de cada estiramiento, pero están hechas a mano: son una ilustración, no una captura de movimiento. Los dedos no se cierran.
