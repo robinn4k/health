@@ -4,14 +4,13 @@ import Button from '../../shared/ui/Button';
 import { findInRoutine, isInDay } from '../routine/routine';
 import ExerciseImage, { ImageCredit } from '../workout/ExerciseImage';
 import { EQUIPMENT, STUDIES } from './data/catalog';
-import { MUSCLES } from './data/muscles';
 import { getExerciseLevels, isOnBack } from './exercises';
+import { listNames, Section, Steps } from './sheetParts';
 import LevelBadge from './LevelBadge';
 import BodyModel from './model/BodyModel';
 
 const PRIMARY = { level: 3, label: 'Principal' };
 const HELP = { level: 1, label: 'Ayuda' };
-const listNames = (ids) => new Intl.ListFormat('es').format(ids.map((id, i) => (i === 0 ? MUSCLES[id] : MUSCLES[id].toLowerCase())));
 
 // Ficha de un ejercicio del catálogo. Con `onAdd` (día, id) se puede añadir a la rutina.
 export default function ExerciseSheet({ exercise, days, onAdd, onClose }) {
@@ -46,14 +45,7 @@ export default function ExerciseSheet({ exercise, days, onAdd, onClose }) {
       )}
 
       <Section title="Cómo se hace">
-        <ol className="grid gap-3">
-          {steps.map((step, i) => (
-            <li key={step} className="flex gap-3 text-body">
-              <span className="font-display text-title text-accent-text">{i + 1}</span>
-              <span className="pt-0.5">{step}</span>
-            </li>
-          ))}
-        </ol>
+        <Steps steps={steps} />
       </Section>
 
       <Section title="Qué músculos trabaja">
@@ -81,14 +73,5 @@ export default function ExerciseSheet({ exercise, days, onAdd, onClose }) {
         )}
       </Section>
     </BottomSheet>
-  );
-}
-
-function Section({ title, children }) {
-  return (
-    <section className="mt-6 border-t border-line pt-5">
-      <h3 className="mb-3 font-display text-title">{title}</h3>
-      {children}
-    </section>
   );
 }

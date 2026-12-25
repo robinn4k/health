@@ -4,10 +4,10 @@ import { CheckIcon, ChevronIcon, PlusIcon, SearchIcon } from '../../shared/ui/ic
 import Select from '../../shared/ui/Select';
 import { findInRoutine, isInDay } from '../routine/routine';
 import { ExerciseThumb, ImageCredit } from '../workout/ExerciseImage';
-import { EQUIPMENT, GROUPS } from './data/catalog';
-import { MUSCLES } from './data/muscles';
+import AreaSelect from './AreaSelect';
+import { EQUIPMENT } from './data/catalog';
 import ExerciseSheet from './ExerciseSheet';
-import { findExercises, getAreaMuscles, getAreaName, groupArea } from './exercises';
+import { findExercises, getAreaMuscles, getAreaName } from './exercises';
 import LevelBadge from './LevelBadge';
 import BodyModel, { COLUMNS } from './model/BodyModel';
 
@@ -85,19 +85,7 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
 
       <section ref={results} aria-label="Ejercicios" className={`mt-6 scroll-mt-safe-top ${isWide ? 'xl:mt-0' : 'wide:mt-0'}`}>
         <div className="grid grid-cols-2 gap-2 pt-2">
-          <Select label="Músculo" value={area} onChange={setArea}>
-            <option value="">Todos</option>
-            {Object.entries(GROUPS).map(([id, group]) => (
-              group.muscles.length === 1 ? (
-                <option key={id} value={group.muscles[0]}>{group.name}</option>
-              ) : (
-                <optgroup key={id} label={group.name}>
-                  <option value={groupArea(id)}>{group.name}: todo</option>
-                  {group.muscles.map(muscle => <option key={muscle} value={muscle}>{MUSCLES[muscle]}</option>)}
-                </optgroup>
-              )
-            ))}
-          </Select>
+          <AreaSelect value={area} onChange={setArea} />
           <Select label="Material" value={equipment} onChange={setEquipment}>
             <option value="">Todo</option>
             {Object.entries(EQUIPMENT).map(([id, name]) => <option key={id} value={id}>{name}</option>)}

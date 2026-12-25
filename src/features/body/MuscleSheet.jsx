@@ -1,6 +1,6 @@
 import BottomSheet from '../../shared/ui/BottomSheet';
 import ExerciseImage, { ImageCredit } from '../workout/ExerciseImage';
-import { STRETCHES } from './data/stretches';
+import { HOLD, STRETCHES } from './data/stretches';
 import { getExercise } from './exercises';
 import { formatSets } from './muscleLoad';
 
@@ -32,9 +32,9 @@ export default function MuscleSheet({ muscle, period, onClose }) {
             <ExerciseImage exercise={stretch} className="mx-auto mt-3 w-45" />
             <ImageCredit />
             <p className="mt-2 text-body font-semibold">{stretch.name}</p>
-            <p className="mt-1 text-body">{stretch.text}</p>
+            <p className="mt-1 text-body">{stretch.steps.join(' ')}</p>
             <p className="mt-2 text-small text-muted">
-              De 20 a 30 segundos por lado, sin rebotes ni dolor. Si tienes una lesión, pregunta antes a tu fisio.
+              {HOLD} Si tienes una lesión, pregunta antes a tu fisio.
             </p>
           </>
         ) : (

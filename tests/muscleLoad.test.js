@@ -73,8 +73,8 @@ test('los niveles de color van en orden y cubren cualquier número de series', (
 });
 
 test('los estiramientos son de músculos que existen y tienen imagen', () => {
-  for (const [muscle, { id, text }] of Object.entries(STRETCHES)) {
-    assert.ok(MUSCLES[muscle] && text);
+  for (const [muscle, { id, steps }] of Object.entries(STRETCHES)) {
+    assert.ok(MUSCLES[muscle] && steps.length);
     for (const type of ['gif', 'jpg']) assert.ok(existsSync(new URL(`../public/ejercicios/${id}.${type}`, import.meta.url)), id);
   }
 });

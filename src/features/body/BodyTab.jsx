@@ -5,9 +5,13 @@ import { preloadImages } from '../workout/ExerciseImage';
 import ExerciseCatalog from './ExerciseCatalog';
 import { getExercise } from './exercises';
 import MySets from './MySets';
+import Relief from './Relief';
+import StretchCatalog from './StretchCatalog';
 
 const VIEWS = [
   { value: 'exercises', label: 'Ejercicios' },
+  { value: 'stretches', label: 'Estirar' },
+  { value: 'relief', label: 'Aliviar' },
   { value: 'sets', label: 'Mis series' },
 ];
 
@@ -24,9 +28,10 @@ export default function BodyTab({ workout, routine, settings, initialView = 'exe
       <h1 className="font-display text-hero mb-4">Cuerpo</h1>
       <SegmentedToggle label="Qué ver" options={VIEWS} value={view} onChange={setView} />
       <div className="mt-4">
-        {view === 'exercises'
-          ? <ExerciseCatalog days={routine.days} onAdd={handleAdd} />
-          : <MySets workout={workout} days={routine.days} settings={settings} goTo={goTo} />}
+        {view === 'exercises' && <ExerciseCatalog days={routine.days} onAdd={handleAdd} />}
+        {view === 'stretches' && <StretchCatalog />}
+        {view === 'relief' && <Relief />}
+        {view === 'sets' && <MySets workout={workout} days={routine.days} settings={settings} goTo={goTo} />}
       </div>
 
       <p className="text-label text-muted mt-4">
