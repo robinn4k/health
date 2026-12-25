@@ -1,15 +1,11 @@
-import { useMemo } from 'react';
 import BottomSheet from '../../shared/ui/BottomSheet';
 import ExerciseImage, { ImageCredit } from '../workout/ExerciseImage';
 import { HOLD, HOLD_STUDY } from './data/stretches';
-import { getExerciseLevels, isOnBack } from './exercises';
-import BodyModel from './model/BodyModel';
-import StretchDemo, { hasStretchDemo } from './model/StretchDemo';
+import StretchDemo from './model/StretchDemo';
 import { listNames, Section, Steps } from './sheetParts';
 
 export default function StretchSheet({ stretch, onClose }) {
-  const { id, name, material, muscles, steps, hold = HOLD } = stretch;
-  const levels = useMemo(() => getExerciseLevels({ primary: muscles, secondary: [] }), [muscles]);
+  const { name, material, muscles, steps, hold = HOLD } = stretch;
 
   return (
     <BottomSheet title={name} onClose={onClose}>
@@ -20,18 +16,10 @@ export default function StretchSheet({ stretch, onClose }) {
 
       <Section title="Cómo se hace"><Steps steps={steps} /></Section>
 
-      {hasStretchDemo(id) && <Section title="Míralo en 3D"><StretchDemo stretch={stretch} /></Section>}
+      <Section title="Míralo en 3D"><StretchDemo stretch={stretch} /></Section>
 
       <Section title="Qué estira">
-        {!hasStretchDemo(id) && (
-          <BodyModel
-            label="Cuerpo en 3D con los músculos de este estiramiento. Debajo están sus nombres."
-            levels={levels}
-            startAngle={isOnBack(muscles[0]) ? Math.PI : 0}
-            className="h-80"
-          />
-        )}
-        <p className="mt-4 text-body font-semibold">{listNames(muscles)}</p>
+        <p className="text-body font-semibold">{listNames(muscles)}</p>
       </Section>
 
       <Section title="En qué se basa">

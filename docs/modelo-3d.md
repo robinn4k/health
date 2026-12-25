@@ -41,4 +41,5 @@ node modelo-movil.mjs
 
 - Si cambian los huesos de `rig.js` (posición, nombre u orden), hay que volver a generarlo.
 - Las posturas están en `model/stretchMoves.js`: se dice dónde van la pelvis, los pies y las manos, y `rig.js` dobla rodillas y codos. Así manos y pies no resbalan de donde se apoyan; `tests/stretchMoves.test.js` lo comprueba.
+- Los accesorios (pared, pelota, palo, banda) son figuras simples; el palo y la banda van de hueso a hueso.
 - Las posturas siguen los pasos y la imagen de cada estiramiento, pero están hechas a mano: son una ilustración, no una captura de movimiento. Los dedos no se cierran.

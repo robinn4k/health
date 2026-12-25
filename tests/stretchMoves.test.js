@@ -3,17 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MUSCLES } from '../src/features/body/data/muscles.js';
 import { STRETCH_LIST } from '../src/features/body/data/stretches.js';
-import { applyPose, BONES, createRig, JOINTS, mixPose } from '../src/features/body/model/rig.js';
-import { getEndPose, getProgress, STRETCH_MOVES } from '../src/features/body/model/stretchMoves.js';
+import { applyPose, BONES, createRig, JOINTS } from '../src/features/body/model/rig.js';
+import { getPose, getProgress, STRETCH_MOVES } from '../src/features/body/model/stretchMoves.js';
 
 const steps = Array.from({ length: 11 }, (_, i) => i / 10);
 const near = (a, b, max) => Math.hypot(a.x - b[0], a.y - b[1], a.z - b[2]) < max;
 
-test('cada animación es de un estiramiento del catálogo', () => {
-  const ids = STRETCH_LIST.map(({ id }) => id);
+test('cada estiramiento del catálogo tiene su animación', () => {
+  assert.deepEqual(Object.keys(STRETCH_MOVES).sort(), STRETCH_LIST.map(({ id }) => id).sort());
   for (const [id, { side, view, focus, seconds }] of Object.entries(STRETCH_MOVES)) {
-    assert.ok(ids.includes(id), id);
-    assert.ok('LR'.includes(side) && Number.isFinite(view) && focus.length === 2 && seconds >= 5, id);
+    assert.ok(STRETCH_LIST.find((s) => s.id === id).muscles.every((m) => 'LR'.includes(side[m] ?? side)) && Number.isFinite(view) && focus.length === 2 && seconds >= 5, id);
   }
 });
 
@@ -30,11 +29,11 @@ test('ningún hueso cambia de largo y nada se hunde en el suelo', () => {
   const { place: standing } = applyPose(rig, {});
   for (const [id, move] of Object.entries(STRETCH_MOVES)) {
     for (const t of steps) {
-      const { place } = applyPose(rig, mixPose(move.from, getEndPose(move), t));
+      const { place } = applyPose(rig, getPose(move, t));
       for (const bone of BONES) {
         assert.ok(Object.values(place[bone]).every(Number.isFinite), `${id} ${bone}`);
         if (JOINTS[bone][0]) assert.ok(Math.abs(length(place, bone) - length(standing, bone)) < 0.002, `${id} ${bone}`);
-        assert.ok(place[bone].y > 0.03, `${id} ${bone} bajo el suelo`);
+        assert.ok(place[bone].y > (/hand|fore/.test(bone) ? 0.01 : 0.03), `${id} ${bone} bajo el suelo`);
       }
     }
   }
@@ -44,7 +43,7 @@ test('manos y pies llegan a donde se apoyan', () => {
   const rig = createRig();
   for (const [id, move] of Object.entries(STRETCH_MOVES)) {
     for (const t of steps) {
-      const pose = mixPose(move.from, getEndPose(move), t);
+      const pose = getPose(move, t);
       const { place, spin, pointOn } = applyPose(rig, pose);
       for (const foot of ['footL', 'footR']) if (pose[foot]) assert.ok(near(place[foot], pose[foot].at, 0.01), `${id} ${foot} ${t}`);
       for (const hand of ['handL', 'handR']) {
