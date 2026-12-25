@@ -72,6 +72,7 @@ const mirror = (v, k) => new Vector3(v.x * k, v.y, v.z);
 
 // Coloca el esqueleto en una postura:
 //   root:  { at: dónde está la pelvis, turn: grados }
+//   shrug: grados que suben los hombros
 //   lumbar, chest, neck, head: grados respecto al de debajo
 //   footL, footR: { at: tobillo, knee: hacia dónde apunta la rodilla, toes, sole }
 //   handL, handR: { at: centro de la palma, elbow: hacia dónde apunta el codo,
@@ -117,7 +118,7 @@ export function applyPose({ bones, root }, pose) {
     // Al subir el brazo, el hombro sube y acompaña.
     follow(clavicle, spin.chest);
     const reach = wrist.clone().sub(pointOn(clavicle, at[arm])).applyQuaternion(spin.chest.clone().invert()).normalize();
-    const lift = MathUtils.clamp(reach.y + 0.35, 0, 1.35) * 24;
+    const lift = MathUtils.clamp(reach.y + 0.35, 0, 1.35) * 24 + (pose.shrug ?? 0);
     const forward = MathUtils.clamp(reach.z, -0.4, 1) * 14 + MathUtils.clamp(-reach.x * k, 0, 1) * 10;
     spin[clavicle] = spin.chest.clone().multiply(rotation([0, -forward * k, lift * k]));
 

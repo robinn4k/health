@@ -1,5 +1,5 @@
 // Lo que rodea al cuerpo, con figuras simples:
-//   { box: tamaño, at }, { ball: radio, at, to }
+//   { box: tamaño, at, turn: grados hacia delante }, { ball: radio, at, to }
 //   { rope: grosor, ends, extra, disc }  palo, banda, cable o barra (con discos)
 //   { dumbbell: largo, on: hueso, point, axis }
 // Los extremos son [hueso, punto con el cuerpo de pie] y siguen al hueso; [null,
@@ -10,7 +10,7 @@ const UP = new Vector3(0, 1, 0);
 const DISC = 0.022; // medio grosor
 
 // Devuelve { object, update(avance, pointOn, colores), dispose }.
-export function createProp({ box, ball, rope, dumbbell, at, to, ends, extra = 0, disc, on, point, axis }) {
+export function createProp({ box, ball, rope, dumbbell, at, to, turn = 0, ends, extra = 0, disc, on, point, axis }) {
   const object = new Group();
   const isSolid = Boolean(rope || dumbbell);
   const material = new MeshLambertMaterial(isSolid ? {} : { transparent: true, opacity: 0.6 });
@@ -29,6 +29,7 @@ export function createProp({ box, ball, rope, dumbbell, at, to, ends, extra = 0,
     for (const k of [1, -1]) add(new CylinderGeometry(0.052, 0.052, 0.06, 24)).position.y = k * (dumbbell / 2 - 0.02);
   }
   if (at) object.position.fromArray(at);
+  object.rotation.x = turn * Math.PI / 180;
 
   const findEnd = (end, pointOn) => {
     if (Array.isArray(end[0])) return end.reduce((sum, e) => sum.add(findEnd(e, pointOn)), new Vector3()).divideScalar(end.length);
