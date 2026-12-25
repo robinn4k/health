@@ -40,7 +40,7 @@ export function createMovingBody(parts, move, levels) {
 
   return {
     object,
-    // progress: de 0 a 1. colors: { resto, hueso, muscle, help, relaxed, tense, rubber, metal, pad, frame }
+    // progress: de 0 a 1. colors: { resto, hueso, muscle, help, relaxed, tense, rubber, metal, pad, plate, frame }
     update(progress, colors) {
       const { pointOn } = applyPose(rig, getPose(move, progress));
       for (const prop of props) prop.update(progress, pointOn, colors);

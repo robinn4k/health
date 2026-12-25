@@ -24,13 +24,16 @@ export function withShade(geometry) {
   return geometry;
 }
 
-// kind: 'bone', 'muscle', 'metal', 'rubber' o 'pad'
+// kind: el cuerpo ('bone', 'muscle') o el material (los demás)
 const FINISH = {
   bone: { roughness: 0.62, envMapIntensity: 0.9 },
   muscle: { roughness: 0.46, envMapIntensity: 1 },
   metal: { roughness: 0.28, metalness: 0.85, envMapIntensity: 1.5 },
   rubber: { roughness: 0.55, envMapIntensity: 0.9 },
+  plate: { roughness: 0.55, envMapIntensity: 0.9 },
   pad: { roughness: 0.75, envMapIntensity: 0.8 },
+  frame: { roughness: 0.6, envMapIntensity: 0.9 },
+  ball: { roughness: 0.75, envMapIntensity: 0.8 },
 };
 export function createMaterial(kind, options) {
   const isBody = kind === 'bone' || kind === 'muscle';

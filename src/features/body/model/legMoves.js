@@ -1,5 +1,7 @@
 // Pierna y abdomen. Cómo se escribe cada uno, en exerciseMoves.js.
-import { cable, DUMBBELLS, HANDLES, hold, lift, pair } from './equipment.js';
+import {
+  beam, DUMBBELLS, HANDLES, hold, lift, pulley,
+} from './equipment.js';
 import { both, FLOOR_FOOT } from './poses.js';
 
 export const LEG_MOVES = {
@@ -53,7 +55,7 @@ export const LEG_MOVES = {
   }),
   'puente-pies-banco': lift({
     view: 75, focus: [0.42, 1.75], shift: [0, 0.05],
-    props: [{ pad: true, box: [0.7, 0.07, 0.3], at: [0, 0.385, 0.6] }, { box: [0.6, 0.35, 0.06], at: [0, 0.175, 0.6] }],
+    props: [{ pad: true, box: [0.7, 0.07, 0.3], at: [0, 0.385, 0.6] }, ...[0.24, -0.24].flatMap(x => [beam([x, 0.03, 0.6], [x, 0.34, 0.6]), beam([x, 0.03, 0.42], [x, 0.03, 0.78])]), beam([-0.24, 0.32, 0.6], [0.24, 0.32, 0.6])],
     from: {
       root: { at: [0, 0.1, 0], turn: [-90, 0, 0] }, chest: [0, 0, 0], neck: [0, 0, 0], head: [4, 0, 0],
       ...both('foot', { at: [0.09, 0.475, 0.56], knee: [0.05, 1, -0.2], toes: [0.02, 0.8, 0.6], sole: [0, -0.6, 0.8] }),
@@ -97,8 +99,8 @@ export const LEG_MOVES = {
     to: { root: { at: [0, 0.34, 0], turn: [0, 0, 75.5] }, lumbar: [0, 0, 0], chest: [0, 0, 0] },
   }),
   'press-pallof-polea': lift({
-    eachSide: true, view: 35, focus: [0.95, 2.2], shift: [0.35, 0.1],
-    props: [cable([0.95, 1.2, 0.3]), { box: [0.12, 1.9, 0.12], at: [1.01, 0.95, 0.3] }],
+    eachSide: true, view: 35, focus: [0.92, 2.3], shift: [0.42, 0.1],
+    props: [...HANDLES, ...pulley({ at: [1.09, 0.3], yaw: 270, exit: [0.95, 1.2, 0.3], height: 1.8 })],
     from: {
       root: { at: [0, 0.905, -0.03], turn: [3, 0, 0] },
       ...both('foot', { at: [0.17, FLOOR_FOOT, 0], toes: [0.05, 0, 0.12] }),
@@ -138,8 +140,9 @@ export const LEG_MOVES = {
     props: [
       { box: [0.55, 0.5, 0.05], at: [0, 0.8, 0.4], to: [0, 1.03, 0.62], turn: -45 },
       { rope: 0.016, disc: 0.17, ends: [['footL', [0.45, -0.12, 0.05]], ['footR', [-0.45, -0.12, 0.05]]] },
-      ...pair([0.05, 1.6, 0.05], [0.33, 0.72, 0.3], 45), ...pair([0.05, 1.27, 0.05], [0.33, 0.635, 0.85]),
-      { pad: true, box: [0.34, 0.78, 0.07], at: [0, 0.47, -0.335], turn: -50 }, { pad: true, box: [0.34, 0.07, 0.32], at: [0, 0.27, 0.05] }, { box: [0.3, 0.24, 0.5], at: [0, 0.12, -0.1] },
+      ...[0.33, -0.33].flatMap(x => [beam([x, 0.155, -0.265], [x, 1.285, 0.865]), beam([x, 0.03, 0.85], [x, 1.27, 0.85]), beam([x, 0.03, -0.5], [x, 0.03, 0.95]), beam([x, 0.03, -0.265], [x, 0.155, -0.265])]),
+      beam([-0.33, 1.27, 0.85], [0.33, 1.27, 0.85]), beam([-0.33, 0.03, 0.95], [0.33, 0.03, 0.95]), beam([-0.33, 0.03, -0.5], [0.33, 0.03, -0.5]),
+      { pad: true, box: [0.34, 0.78, 0.07], at: [0, 0.47, -0.335], turn: -50 }, { pad: true, box: [0.34, 0.07, 0.32], at: [0, 0.27, 0.05] }, beam([-0.33, 0.2, 0], [0.33, 0.2, 0]), beam([0, 0.03, -0.5], [0, 0.42, -0.42]),
       ...HANDLES,
     ],
     from: {

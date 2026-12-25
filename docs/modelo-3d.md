@@ -57,5 +57,5 @@ node modelo-movil.mjs
 - Si cambian los huesos de `rig.js` (posición, nombre u orden), hay que volver a generarlo.
 - Las posturas están en `model/stretchMoves.js` y `model/exerciseMoves.js`: se dice dónde van la pelvis, los pies y las manos, y `rig.js` dobla rodillas y codos. Así manos y pies no resbalan de donde se apoyan; `tests/moves.test.js` lo comprueba.
 - Los ejercicios funcionan igual (`model/pushMoves.js`, `pullMoves.js` y `legMoves.js`), con el esfuerzo más rápido que la vuelta. Están todos los de la rutina original; los demás del catálogo siguen solo con su imagen.
-- El material (`model/props.js`) son figuras simples: bancos, poleas, barras, mancuernas, pelota, palo y banda. No copia ninguna máquina concreta.
+- El material son figuras de `model/props.js` (perfiles, tapizado, barras, mancuernas, poleas, placas, pelota…). Las máquinas se montan con las piezas de `equipment.js`: `tower` (torre de placas), `pulley` (torre con polea y cable), `shaft` (eje de los brazos) y `legs` (patas de banco). Las placas suben a la vez que el movimiento. No copian ninguna máquina concreta.
 - Las posturas siguen los pasos y la imagen de cada estiramiento o ejercicio, pero están hechas a mano: son una ilustración, no una captura de movimiento. Los dedos se cierran los cuatro a la vez.
