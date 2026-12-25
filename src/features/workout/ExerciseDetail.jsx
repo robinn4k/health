@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import BottomSheet from '../../shared/ui/BottomSheet';
 import Button from '../../shared/ui/Button';
 import NoteField from '../../shared/ui/NoteField';
+import { getExercise } from '../body/exercises';
+import ExerciseMotion, { hasMotion } from '../body/ExerciseMotion';
 import ExerciseImage, { ImageCredit } from './ExerciseImage';
 import { MAX_WEIGHTS } from './workoutLog';
 
 export default function ExerciseDetail({ exercise, swapTo, sets, note, onChangeSets, onChangeNote, onShowProgress, onSwap, onClose }) {
+  const [isMoving, setIsMoving] = useState(false);
   const active = sets.findIndex(s => !s.done);
   const weights = sets[active]?.weights;
   const last = sets[sets.length - 1];
@@ -16,6 +20,13 @@ export default function ExerciseDetail({ exercise, swapTo, sets, note, onChangeS
       <ExerciseImage exercise={exercise} className="mx-auto w-45" />
       {exercise.media && <ImageCredit />}
       <p className="mt-3 text-center text-body">{exercise.target}</p>
+      {hasMotion(exercise.id) && (
+        <div className="mt-4">
+          {isMoving
+            ? <ExerciseMotion exercise={getExercise(exercise.id)} />
+            : <Button variant="outline" className="w-full" onClick={() => setIsMoving(true)}>Ver en 3D</Button>}
+        </div>
+      )}
 
       <div className="mt-5 grid gap-4">
         {weights && exercise.kind !== 'timed' && (

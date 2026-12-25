@@ -1,11 +1,15 @@
+import { useMemo } from 'react';
 import BottomSheet from '../../shared/ui/BottomSheet';
 import ExerciseImage, { ImageCredit } from '../workout/ExerciseImage';
 import { HOLD, HOLD_STUDY } from './data/stretches';
-import StretchDemo from './model/StretchDemo';
+import { getExerciseLevels } from './exercises';
+import MotionDemo from './model/MotionDemo';
+import { STRETCH_MOVES } from './model/stretchMoves';
 import { listNames, Section, Steps } from './sheetParts';
 
 export default function StretchSheet({ stretch, onClose }) {
-  const { name, material, muscles, steps, hold = HOLD } = stretch;
+  const { id, name, material, muscles, steps, hold = HOLD } = stretch;
+  const levels = useMemo(() => getExerciseLevels({ primary: muscles, secondary: [] }), [muscles]);
 
   return (
     <BottomSheet title={name} onClose={onClose}>
@@ -16,7 +20,9 @@ export default function StretchSheet({ stretch, onClose }) {
 
       <Section title="Cómo se hace"><Steps steps={steps} /></Section>
 
-      <Section title="Míralo en 3D"><StretchDemo stretch={stretch} /></Section>
+      <Section title="Míralo en 3D">
+        <MotionDemo name={name} move={STRETCH_MOVES[id]} levels={levels} caption="Va acelerado: al hacerlo, mantén la postura el tiempo que pone arriba." />
+      </Section>
 
       <Section title="Qué estira">
         <p className="text-body font-semibold">{listNames(muscles)}</p>
