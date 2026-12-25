@@ -22,6 +22,6 @@ export const pair = (box, [x, y, z], turn) => [x, -x].map(side => ({ box, at: [s
 export const STANDING = both('foot', { at: [0.11, FLOOR_FOOT, -0.01], toes: [0.06, 0, 0.12] });
 
 // Sentado, con la pelvis en [0, 0.57, 0].
-export const SEAT = [{ box: [0.36, 0.07, 0.36], at: [0, 0.445, 0] }, { box: [0.1, 0.41, 0.1], at: [0, 0.205, 0] }];
-export const SEAT_BACK = { box: [0.3, 0.75, 0.07], at: [0, 0.94, -0.215], turn: -8 };
+export const SEAT = [{ pad: true, box: [0.36, 0.07, 0.36], at: [0, 0.445, 0] }, { box: [0.1, 0.41, 0.1], at: [0, 0.205, 0] }];
+export const SEAT_BACK = { pad: true, box: [0.3, 0.75, 0.07], at: [0, 0.94, -0.215], turn: -8 };
 export const SEATED = { root: { at: [0, 0.57, 0], turn: [-8, 0, 0] }, ...both('foot', { at: [0.17, FLOOR_FOOT, 0.4], toes: [0.06, 0, 0.12] }) };

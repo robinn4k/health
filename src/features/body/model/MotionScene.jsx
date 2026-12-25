@@ -6,10 +6,12 @@ import modelUrl from './cuerpo-movil.glb?url';
 import { partsLoader } from './loadParts';
 import { createMovingBody } from './movingBody';
 import { getProgress, STILL } from './poses';
+import { createFloor } from './studio';
 
 const FOV = 25;
 const TILT = 0.17; // la cámara mira un poco desde arriba, para ver el suelo
-const FLOOR_RADIUS = 1;
+const FLOOR_RADIUS = 1.25;
+const SHADOWS = { size: 1.5, center: 0.9 };
 
 const loadBody = partsLoader(modelUrl);
 
@@ -37,7 +39,7 @@ export const loadParts = () => loadBody().then(parts => parts.map(({ name, geome
 }));
 
 // Un cuerpo que se mueve entre dos posturas. Solo dibuja mientras se mueve.
-// colors: los de movingBody.js y `props`, el del suelo
+// colors: los de movingBody.js y, para el suelo, `floor` y `shadow`
 export default function MotionScene({ parts, colors, move, levels, isPlaying }) {
   const { view, focus: [center, size], shift: [x, z] = [0, 0] } = move;
   const distance = useMemo(() => {
@@ -51,21 +53,25 @@ export default function MotionScene({ parts, colors, move, levels, isPlaying }) 
   return (
     <Canvas
       flat
+      shadows="percentage"
       frameloop="demand"
       dpr={[1, 2]}
       camera={{ fov: FOV, position: [Math.sin(angle) * flat, center + Math.sin(TILT) * distance.start, Math.cos(angle) * flat], near: 0.1, far: 20 }}
     >
-      <hemisphereLight args={['#ffffff', '#8a8a8a', 1.9]} />
-      <Controls center={center} range={range} distance={distance} tilt={TILT} />
+      <Controls center={center} range={range} distance={distance} tilt={TILT} shadows={SHADOWS} />
       <group position={[-x, 0, -z]}>
         <Body parts={parts} colors={colors} move={move} levels={levels} isPlaying={isPlaying} />
       </group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[FLOOR_RADIUS, 48]} />
-        <meshBasicMaterial color={colors.props} />
-      </mesh>
+      <Floor colors={colors} />
     </Canvas>
   );
+}
+
+function Floor({ colors }) {
+  const floor = useMemo(() => createFloor(FLOOR_RADIUS), []);
+  useEffect(() => () => floor.dispose(), [floor]);
+  useEffect(() => { floor.setColors(colors); }, [floor, colors]);
+  return <primitive object={floor.object} />;
 }
 
 function Body({ parts, colors, move, levels, isPlaying }) {

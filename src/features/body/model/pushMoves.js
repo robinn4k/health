@@ -6,7 +6,7 @@ export const PUSH_MOVES = {
   'press-inclinado-mancuernas': lift({
     view: 50, focus: [0.75, 1.85], shift: [0, -0.02],
     props: [
-      ...DUMBBELLS, { box: [0.28, 0.85, 0.07], at: [0, 0.605, -0.36], turn: -60 }, { box: [0.3, 0.07, 0.34], at: [0, 0.43, 0.12] },
+      ...DUMBBELLS, { pad: true, box: [0.28, 0.85, 0.07], at: [0, 0.605, -0.36], turn: -60 }, { pad: true, box: [0.3, 0.07, 0.34], at: [0, 0.43, 0.12] },
       { box: [0.2, 0.4, 0.06], at: [0, 0.2, 0.15] }, { box: [0.1, 0.52, 0.06], at: [0, 0.26, -0.45] },
     ],
     from: {
@@ -18,7 +18,7 @@ export const PUSH_MOVES = {
   }),
   'press-plano-mancuernas': lift({
     view: 50, focus: [0.62, 1.6], shift: [0, -0.15],
-    props: [...DUMBBELLS, { box: [0.28, 0.07, 1.05], at: [0, 0.415, -0.38] }, { box: [0.2, 0.38, 0.06], at: [0, 0.19, -0.02] }, { box: [0.2, 0.38, 0.06], at: [0, 0.19, -0.75] }],
+    props: [...DUMBBELLS, { pad: true, box: [0.28, 0.07, 1.05], at: [0, 0.415, -0.38] }, { box: [0.2, 0.38, 0.06], at: [0, 0.19, -0.02] }, { box: [0.2, 0.38, 0.06], at: [0, 0.19, -0.75] }],
     from: {
       root: { at: [0, 0.55, 0], turn: [-90, 0, 0] },
       ...both('foot', { at: [0.22, FLOOR_FOOT, 0.38], knee: [0.3, 1, 0.6], toes: [0.05, 0, 0.12] }),
@@ -71,7 +71,7 @@ export const PUSH_MOVES = {
   }),
   butterfly: lift({
     view: 30, focus: [0.87, 1.95],
-    props: [...HANDLES, ...levers([0.165, 1.66, -0.04]), ...SEAT, SEAT_BACK, { box: [0.5, 1.7, 0.1], at: [0, 0.85, -0.42] }, { box: [0.5, 0.08, 0.5], at: [0, 1.7, -0.2] }],
+    props: [...HANDLES, ...levers([0.165, 1.66, -0.04]), ...SEAT, SEAT_BACK, { box: [0.5, 1.7, 0.1], at: [0, 0.85, -0.42] }, { pad: true, box: [0.5, 0.08, 0.5], at: [0, 1.7, -0.2] }],
     from: { ...SEATED, ...both('hand', { at: [0.66, 0.97, 0.06], fingers: [1, 0, 0.2], palm: [-0.2, 0, 1], elbow: [0, -0.5, -1], grip: 1 }) },
     mid: { ...both('hand', { at: [0.47, 0.97, 0.38], fingers: [0.6, 0, 0.8], palm: [-0.8, 0, 0.6], elbow: [0.6, -0.5, -0.6] }) },
     to: { ...both('hand', { at: [0.06, 0.98, 0.46], fingers: [-0.3, 0, 1], palm: [-1, 0, -0.3], elbow: [1, -0.6, 0] }) },

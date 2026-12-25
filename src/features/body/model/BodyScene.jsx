@@ -4,6 +4,7 @@ import { BackSide, MeshBasicMaterial } from 'three';
 import Controls from './Controls';
 import modelUrl from './cuerpo.glb?url';
 import { partsLoader } from './loadParts';
+import { createMaterial } from './studio';
 
 const CENTER = 0.87; // mitad de la altura del cuerpo, en metros
 const DISTANCE = { start: 4.1, min: 1.3, max: 4.6 };
@@ -23,7 +24,6 @@ export default function BodyScene({ parts, colors, selectedId, startAngle, turn,
       dpr={[1, 2]}
       camera={{ fov: FOV, position: [Math.sin(startAngle) * DISTANCE.start, CENTER, Math.cos(startAngle) * DISTANCE.start], near: 0.1, far: 20 }}
     >
-      <hemisphereLight args={['#ffffff', '#8a8a8a', 1.9]} />
       <Controls turn={turn} center={CENTER} range={[0.15, 1.6]} distance={DISTANCE} />
       {parts.map(part => {
         const isMuscle = part.name in colors.muscles;
@@ -38,7 +38,7 @@ export default function BodyScene({ parts, colors, selectedId, startAngle, turn,
               if (e.delta <= MAX_TAP) onSelect?.(isMuscle ? part.name : null);
             }}
           >
-            <meshLambertMaterial color={isMuscle ? colors.muscles[part.name] : colors[part.name]} />
+            <Finish kind={isMuscle ? 'muscle' : 'bone'} color={isMuscle ? colors.muscles[part.name] : colors[part.name]} />
           </mesh>
         );
       })}
@@ -47,6 +47,11 @@ export default function BodyScene({ parts, colors, selectedId, startAngle, turn,
       ))}
     </Canvas>
   );
+}
+
+function Finish({ kind, color }) {
+  const material = useMemo(() => createMaterial(kind), [kind]);
+  return <primitive object={material} attach="material" color={color} />;
 }
 
 // La misma pieza, algo hinchada y vista por dentro: solo asoma el borde.

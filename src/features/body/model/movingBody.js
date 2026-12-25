@@ -1,7 +1,8 @@
-import { Color, DoubleSide, Group, Matrix4, MeshLambertMaterial, SkinnedMesh } from 'three';
+import { Color, Group, Matrix4, MeshBasicMaterial, SkinnedMesh } from 'three';
 import { getPose } from './poses';
 import { createProp } from './props';
 import { applyPose, createRig } from './rig';
+import { createMaterial } from './studio';
 
 // Un cuerpo que hace un movimiento, con lo que lo rodea.
 // levels: { [músculo]: 3 si es de los principales, 1 si ayuda }
@@ -10,9 +11,20 @@ export function createMovingBody(parts, move, levels) {
   const rig = createRig();
   object.add(rig.root);
 
-  const meshes = parts.map(({ name, geometry }) => {
+  // La sombra la da una silueta simplificada que no se ve: con los músculos habría
+  // que dibujar el cuerpo entero dos veces.
+  const outline = parts.find(({ name }) => name === 'sombra');
+  const shadow = outline && new SkinnedMesh(outline.geometry, new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  if (shadow) {
+    shadow.castShadow = true;
+    shadow.frustumCulled = false;
+    shadow.bind(rig.skeleton, new Matrix4());
+    object.add(shadow);
+  }
+
+  const meshes = parts.filter(part => part !== outline).map(({ name, geometry }) => {
     // Un color por lado: 0 el izquierdo, 1 el derecho.
-    const mesh = new SkinnedMesh(geometry, [0, 1].map(() => new MeshLambertMaterial({ side: DoubleSide })));
+    const mesh = new SkinnedMesh(geometry, [0, 1].map(() => createMaterial(name === 'hueso' || name === 'resto' ? 'bone' : 'muscle')));
     mesh.name = name;
     mesh.frustumCulled = false; // sus límites son los del cuerpo de pie
     mesh.bind(rig.skeleton, new Matrix4());
@@ -28,7 +40,7 @@ export function createMovingBody(parts, move, levels) {
 
   return {
     object,
-    // progress: de 0 a 1. colors: { resto, hueso, muscle, help, relaxed, tense, rope }
+    // progress: de 0 a 1. colors: { resto, hueso, muscle, help, relaxed, tense, rubber, metal, pad, frame }
     update(progress, colors) {
       const { pointOn } = applyPose(rig, getPose(move, progress));
       for (const prop of props) prop.update(progress, pointOn, colors);
@@ -42,6 +54,7 @@ export function createMovingBody(parts, move, levels) {
     },
     dispose() {
       rig.skeleton.dispose();
+      shadow?.material.dispose();
       for (const prop of props) prop.dispose();
       for (const mesh of meshes) for (const material of mesh.material) material.dispose();
     },

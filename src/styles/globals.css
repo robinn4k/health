@@ -31,10 +31,15 @@
   --level-1: #E7A9B1;
   --level-2: #D65A6D;
   --level-3: #C4122F;
-  --body-rest: #DDE1DF;
-  --body-bone: #F1F2EF;
-  --head-bone: #DDE1DF;
-  --head-teeth: #FFFFFF;
+  --body-rest: #C2C8C4;
+  --body-bone: #CFCDC5;
+  --head-bone: #CFCDC5;
+  --head-teeth: #F1F0EA;
+  --gear-rubber: #23272C;
+  --gear-metal: #B9BEC3;
+  --gear-pad: #5A6068;
+  --gear-frame: #C3C9C6;
+  --shadow-strength: 0.24;
   --status-bar: var(--accent);
   color-scheme: light;
 
@@ -77,6 +82,11 @@
   --body-bone: #595D65;
   --head-bone: #767B84;
   --head-teeth: #E4E6E9;
+  --gear-rubber: #9BA0A8;
+  --gear-metal: #DDE0E4;
+  --gear-pad: #454A53;
+  --gear-frame: #30343B;
+  --shadow-strength: 0.55;
   --status-bar: var(--bg);
   color-scheme: dark;
 }

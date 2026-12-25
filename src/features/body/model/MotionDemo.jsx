@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useThemeColors } from '../../../shared/hooks/useThemeColors';
 import MotionStage from './MotionStage';
 
-const TOKENS = ['--body-rest', '--body-bone', '--level-0', '--level-1', '--level-2', '--level-3', '--surface', '--text'];
+const TOKENS = ['--body-rest', '--body-bone', '--level-0', '--level-1', '--level-2', '--level-3', '--gear-rubber', '--gear-metal', '--gear-pad', '--gear-frame', '--surface', '--shadow-strength'];
 const loadMovingBody = () => import('./MotionScene');
 
 // Un estiramiento o un ejercicio en 3D, con sus músculos en rojo.
@@ -10,8 +10,8 @@ const loadMovingBody = () => import('./MotionScene');
 export default function MotionDemo({ name, move, levels, caption }) {
   const tokens = useThemeColors(TOKENS);
   const colors = useMemo(() => {
-    const [resto, hueso, muscle, light, medium, tense, props, rope] = tokens;
-    return { resto, hueso, muscle, help: light, relaxed: move.isLift ? medium : light, tense, props, rope };
+    const [resto, hueso, muscle, light, medium, tense, rubber, metal, pad, frame, floor, shadow] = tokens;
+    return { resto, hueso, muscle, help: light, relaxed: move.isLift ? medium : light, tense, rubber, metal, pad, frame, floor, shadow: Number(shadow) };
   }, [tokens, move]);
 
   return (

@@ -97,9 +97,11 @@ test('el movimiento empieza y acaba igual, y se detiene estirado', () => {
   assert.equal(getProgress(STILL, true), 1);
 });
 
-test('el modelo móvil tiene una pieza por músculo, con sus huesos', () => {
+test('el modelo móvil tiene una pieza por músculo, con sus huesos, y la silueta de la sombra', () => {
   const glb = readFileSync(new URL('../src/features/body/model/cuerpo-movil.glb', import.meta.url));
   const { nodes, meshes } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)));
-  assert.deepEqual(nodes.map((n) => n.name).sort(), [...Object.keys(MUSCLES), 'hueso', 'resto'].sort());
+  assert.deepEqual(nodes.map((n) => n.name).sort(), [...Object.keys(MUSCLES), 'hueso', 'resto', 'sombra'].sort());
   for (const { primitives } of meshes) assert.ok('WEIGHTS_0' in primitives[0].attributes && 'JOINTS_0' in primitives[0].attributes);
+  // Sin el sombreado de los pliegues (scripts/sombreado.mjs) el cuerpo saldría negro.
+  for (const { name, primitives } of meshes) if (name !== 'sombra') assert.ok('_AO' in primitives[0].attributes, name);
 });
