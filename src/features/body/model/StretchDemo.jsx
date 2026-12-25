@@ -3,18 +3,16 @@ import { useThemeColors } from '../../../shared/hooks/useThemeColors';
 import MotionStage from './MotionStage';
 import { STRETCH_MOVES } from './stretchMoves';
 
-const TOKENS = ['--body-rest', '--body-bone', '--level-0', '--level-1', '--level-3', '--surface'];
+const TOKENS = ['--body-rest', '--body-bone', '--level-0', '--level-1', '--level-3', '--surface', '--text'];
 const loadMovingBody = () => import('./MotionScene');
-
-export const hasStretchDemo = (id) => id in STRETCH_MOVES;
 
 // Un estiramiento en 3D, con sus músculos en rojo mientras se estiran.
 export default function StretchDemo({ stretch }) {
   const { id, name, muscles } = stretch;
   const tokens = useThemeColors(TOKENS);
   const colors = useMemo(() => {
-    const [resto, hueso, muscle, relaxed, tense, props] = tokens;
-    return { resto, hueso, muscle, relaxed, tense, props };
+    const [resto, hueso, muscle, relaxed, tense, props, rope] = tokens;
+    return { resto, hueso, muscle, relaxed, tense, props, rope };
   }, [tokens]);
 
   return (

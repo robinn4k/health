@@ -4,8 +4,8 @@ import { Color, DoubleSide, Float32BufferAttribute, Matrix4, MeshLambertMaterial
 import Controls from './Controls';
 import modelUrl from './cuerpo-movil.glb?url';
 import { partsLoader } from './loadParts';
-import { applyPose, createRig, mixPose } from './rig';
-import { getEndPose, getProgress, STILL } from './stretchMoves';
+import { applyPose, createRig } from './rig';
+import { getPose, getProgress, STILL } from './stretchMoves';
 
 const FOV = 25;
 const TILT = 0.17; // la cámara mira un poco desde arriba, para ver el suelo
@@ -37,9 +37,9 @@ export const loadParts = () => loadBody().then(parts => parts.map(({ name, geome
 }));
 
 // Un cuerpo que se mueve entre dos posturas. Solo dibuja mientras se mueve.
-// colors: { resto, hueso, muscle, relaxed, tense, props }
+// colors: { resto, hueso, muscle, relaxed, tense, props, rope }
 export default function MotionScene({ parts, colors, move, muscles, isPlaying }) {
-  const { view, focus: [center, size], props = [] } = move;
+  const { view, focus: [center, size], shift: [x, z] = [0, 0] } = move;
   const distance = useMemo(() => {
     const start = size / 2 / Math.tan(FOV / 2 * Math.PI / 180);
     return { start, min: start * 0.4, max: start * 1.2 };
@@ -57,17 +57,13 @@ export default function MotionScene({ parts, colors, move, muscles, isPlaying })
     >
       <hemisphereLight args={['#ffffff', '#8a8a8a', 1.9]} />
       <Controls center={center} range={range} distance={distance} tilt={TILT} />
-      <Body parts={parts} colors={colors} move={move} muscles={muscles} isPlaying={isPlaying} />
+      <group position={[-x, 0, -z]}>
+        <Body parts={parts} colors={colors} move={move} muscles={muscles} isPlaying={isPlaying} />
+      </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[FLOOR_RADIUS, 48]} />
         <meshBasicMaterial color={colors.props} />
       </mesh>
-      {props.map(({ at, size: box }) => (
-        <mesh key={at.join()} position={at}>
-          <boxGeometry args={box} />
-          <meshLambertMaterial color={colors.resto} transparent opacity={0.6} />
-        </mesh>
-      ))}
     </Canvas>
   );
 }
@@ -75,7 +71,7 @@ export default function MotionScene({ parts, colors, move, muscles, isPlaying })
 function Body({ parts, colors, move, muscles, isPlaying }) {
   const invalidate = useThree(state => state.invalidate);
   const time = useRef(STILL);
-  const end = useMemo(() => getEndPose(move), [move]);
+  const props = useRef([]);
   const [relaxed, tense] = useMemo(() => [new Color(colors.relaxed), new Color(colors.tense)], [colors]);
 
   const { rig, meshes } = useMemo(() => {
@@ -101,10 +97,11 @@ function Body({ parts, colors, move, muscles, isPlaying }) {
     // Tras un rato sin dibujar, `delta` llega enorme.
     if (isPlaying) time.current = (time.current + Math.min(delta, 0.05) / move.seconds) % 1;
     const progress = getProgress(time.current);
-    applyPose(rig, mixPose(move.from, end, progress));
+    const { pointOn } = applyPose(rig, getPose(move, progress));
+    move.props?.forEach((prop, i) => placeProp(props.current[i], prop, progress, pointOn));
     for (const { name, material } of meshes) {
       material.forEach((side, i) => {
-        if (muscles.includes(name) && move.side === 'LR'[i]) side.color.lerpColors(relaxed, tense, progress);
+        if (muscles.includes(name) && (move.side[name] ?? move.side).includes('LR'[i])) side.color.lerpColors(relaxed, tense, progress);
         else side.color.set(colors[name] ?? colors.muscle);
       });
     }
@@ -115,6 +112,27 @@ function Body({ parts, colors, move, muscles, isPlaying }) {
     <>
       <primitive object={rig.root} />
       {meshes.map(mesh => <primitive key={mesh.name} object={mesh} />)}
+      {move.props?.map((prop, i) => (
+        <mesh key={i} ref={(mesh) => { props.current[i] = mesh; }} position={prop.at}>
+          {prop.box && <boxGeometry args={prop.box} />}
+          {prop.ball && <sphereGeometry args={[prop.ball, 48, 32]} />}
+          {prop.rope && <cylinderGeometry args={[prop.rope, prop.rope, 1, 12]} />}
+          <meshLambertMaterial color={prop.rope ? colors.rope : colors.resto} transparent={!prop.rope} opacity={prop.rope ? 1 : 0.6} />
+        </mesh>
+      ))}
     </>
   );
+}
+
+const UP = new Vector3(0, 1, 0);
+
+// La pelota rueda de `at` a `to`; el palo y la banda van de un extremo a otro.
+function placeProp(mesh, { at, to, ends, extra = 0 }, progress, pointOn) {
+  if (to) mesh.position.fromArray(at).lerp(new Vector3(...to), progress);
+  if (!ends) return;
+  const [a, b] = ends.map(([bone, point]) => pointOn(bone, point));
+  const line = b.clone().sub(a);
+  mesh.position.copy(a).add(b).multiplyScalar(0.5);
+  mesh.scale.y = line.length() + 2 * extra;
+  mesh.quaternion.setFromUnitVectors(UP, line.normalize());
 }
