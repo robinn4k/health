@@ -31,6 +31,21 @@ node modelo-cabeza.mjs
 
 Los movimientos están en `model/jaw.js`: cada punto gira alrededor de la articulación según lo unido que esté a la mandíbula. Son una ilustración, no una simulación médica.
 
+# Aspecto
+
+Luces, sombras y materiales están en `model/studio.js` y son los mismos en todas las escenas; los colores, en `globals.css`.
+
+- **Pliegues:** cada punto de los modelos lleva apuntado cuánto lo tapan los de alrededor (`_AO`). Se calcula una vez, así que en el móvil no cuesta nada. Tras generar cualquier modelo hay que pasarle `scripts/sombreado.mjs`, con una copia en la carpeta de trabajo y `npm install three-mesh-bvh`:
+
+```bash
+node sombreado.mjs cuerpo-movil.glb
+```
+
+- **Luces:** una principal con sombra, otra por detrás que marca el borde y los reflejos de una sala. Van con la cámara.
+- **Sombra en el suelo:** solo en los cuerpos que se mueven. La proyecta `sombra`, una silueta de unos 6.000 triángulos que también añade ese guion: con los músculos habría que dibujar el cuerpo entero dos veces.
+- **Una sola cara por triángulo:** pintar las dos costaba casi un tercio más y no se nota.
+- No se usan efectos sobre la imagen ya dibujada (oclusión en directo, brillos, desenfoque): gastan batería y piden otra librería.
+
 # Cuerpo que se mueve
 
 `src/features/body/model/cuerpo-movil.glb` (1,1 MB) es el mismo cuerpo, con cada punto repartido entre los huesos de `model/rig.js`. Mismo original, misma licencia y mismos créditos. Se genera con una copia de `scripts/modelo-movil.mjs` y de `src/features/body/model/rig.js` en la carpeta de trabajo:
@@ -41,6 +56,6 @@ node modelo-movil.mjs
 
 - Si cambian los huesos de `rig.js` (posición, nombre u orden), hay que volver a generarlo.
 - Las posturas están en `model/stretchMoves.js` y `model/exerciseMoves.js`: se dice dónde van la pelvis, los pies y las manos, y `rig.js` dobla rodillas y codos. Así manos y pies no resbalan de donde se apoyan; `tests/moves.test.js` lo comprueba.
-- Los ejercicios funcionan igual (`model/exerciseMoves.js`), con el esfuerzo más rápido que la vuelta. Los que no están ahí siguen solo con su imagen.
+- Los ejercicios funcionan igual (`model/pushMoves.js`, `pullMoves.js` y `legMoves.js`), con el esfuerzo más rápido que la vuelta. Están todos los de la rutina original; los demás del catálogo siguen solo con su imagen.
 - El material (`model/props.js`) son figuras simples: bancos, poleas, barras, mancuernas, pelota, palo y banda. No copia ninguna máquina concreta.
 - Las posturas siguen los pasos y la imagen de cada estiramiento o ejercicio, pero están hechas a mano: son una ilustración, no una captura de movimiento. Los dedos se cierran los cuatro a la vez.

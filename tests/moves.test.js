@@ -7,6 +7,7 @@ import { STRETCH_LIST } from '../src/features/body/data/stretches.js';
 import { applyPose, BONES, createRig, JOINTS } from '../src/features/body/model/rig.js';
 import { getPose, getProgress, STILL } from '../src/features/body/model/poses.js';
 import { EXERCISE_MOVES } from '../src/features/body/model/exerciseMoves.js';
+import { workoutDays } from '../src/features/workout/data/workout.js';
 import { STRETCH_MOVES } from '../src/features/body/model/stretchMoves.js';
 
 const ALL_MOVES = { ...STRETCH_MOVES, ...EXERCISE_MOVES };
@@ -20,10 +21,15 @@ test('cada estiramiento del catálogo tiene su animación', () => {
   }
 });
 
+test('toda la rutina original, con sus alternativas, tiene animación', () => {
+  const ids = workoutDays.flatMap((day) => day.exercises.flatMap((e) => (e.alternative ? [e.id, e.alternative.id] : [e.id])));
+  assert.deepEqual(ids.filter((id) => !(id in EXERCISE_MOVES)), []);
+});
+
 test('cada ejercicio animado está en el catálogo y se mueve', () => {
-  for (const [id, { isLift, view, focus, seconds, from, to }] of Object.entries(EXERCISE_MOVES)) {
+  for (const [id, { isLift, isHold, view, focus, seconds, from, to }] of Object.entries(EXERCISE_MOVES)) {
     assert.ok(getExercise(id), id);
-    assert.ok(isLift && Number.isFinite(view) && focus.length === 2 && seconds >= 3, id);
+    assert.ok(Boolean(isLift) !== Boolean(isHold) && Number.isFinite(view) && focus.length === 2 && seconds >= 3, id);
     assert.notDeepEqual(getPose({ from, to }, 1), getPose({ from, to }, 0), id);
   }
 });
@@ -31,7 +37,7 @@ test('cada ejercicio animado está en el catálogo y se mueve', () => {
 // En los dos extremos, lo que se agarra no cambia de tamaño: la barra es rígida.
 test('las manos que cogen una barra no se separan', () => {
   const rig = createRig();
-  for (const [id, move] of Object.entries(EXERCISE_MOVES).filter(([, m]) => m.props.some((p) => p.ends?.every(([bone]) => /^hand/.test(bone))))) {
+  for (const [id, move] of Object.entries(EXERCISE_MOVES).filter(([, m]) => m.props?.some((p) => p.ends?.map(([bone]) => bone).join() === 'handL,handR'))) {
     const widths = steps.map((t) => {
       const { place } = applyPose(rig, getPose(move, t));
       return place.handL.distanceTo(place.handR);
@@ -91,9 +97,11 @@ test('el movimiento empieza y acaba igual, y se detiene estirado', () => {
   assert.equal(getProgress(STILL, true), 1);
 });
 
-test('el modelo móvil tiene una pieza por músculo, con sus huesos', () => {
+test('el modelo móvil tiene una pieza por músculo, con sus huesos, y la silueta de la sombra', () => {
   const glb = readFileSync(new URL('../src/features/body/model/cuerpo-movil.glb', import.meta.url));
   const { nodes, meshes } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)));
-  assert.deepEqual(nodes.map((n) => n.name).sort(), [...Object.keys(MUSCLES), 'hueso', 'resto'].sort());
+  assert.deepEqual(nodes.map((n) => n.name).sort(), [...Object.keys(MUSCLES), 'hueso', 'resto', 'sombra'].sort());
   for (const { primitives } of meshes) assert.ok('WEIGHTS_0' in primitives[0].attributes && 'JOINTS_0' in primitives[0].attributes);
+  // Sin el sombreado de los pliegues (scripts/sombreado.mjs) el cuerpo saldría negro.
+  for (const { name, primitives } of meshes) if (name !== 'sombra') assert.ok('_AO' in primitives[0].attributes, name);
 });

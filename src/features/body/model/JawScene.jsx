@@ -5,6 +5,7 @@ import modelUrl from './cabeza.glb?url';
 import Controls from './Controls';
 import { JAW_MOVES, MAX_ANGLE, openPoint } from './jaw';
 import { partsLoader } from './loadParts';
+import { createMaterial } from './studio';
 
 const CENTER = 1.595;
 const DISTANCE = { start: 0.62, min: 0.35, max: 0.85 };
@@ -57,7 +58,6 @@ export default function JawScene({ parts, colors, move, isPlaying }) {
       dpr={[1, 2]}
       camera={{ fov: 25, position: [Math.sin(START_ANGLE) * DISTANCE.start, CENTER, Math.cos(START_ANGLE) * DISTANCE.start], near: 0.05, far: 5 }}
     >
-      <hemisphereLight args={['#ffffff', '#8a8a8a', 1.9]} />
       <Controls center={CENTER} range={[1.53, 1.67]} distance={DISTANCE} />
       <Head parts={parts} colors={colors} move={JAW_MOVES[move]} isPlaying={isPlaying} />
     </Canvas>
@@ -71,6 +71,10 @@ function Head({ parts, colors, move, isPlaying }) {
   const time = useRef(0);
   const path = useMemo(() => move.touch && getTouchPath(parts, move.touch), [parts, move]);
   const [relaxed, tense] = useMemo(() => [new Color(colors.relaxed), new Color(colors.tense)], [colors]);
+
+  const materials = useMemo(() => Object.fromEntries(
+    parts.map(({ name }) => [name, createMaterial(name === 'masetero' || name === 'temporal' ? 'muscle' : 'bone')])
+  ), [parts]);
 
   useEffect(() => { time.current = move.still; }, [move]);
   useEffect(() => { invalidate(); }, [move, colors, isPlaying, invalidate]);
@@ -100,13 +104,13 @@ function Head({ parts, colors, move, isPlaying }) {
     <>
       {parts.map(({ name, geometry }) => (
         <mesh key={name} ref={(mesh) => { meshes.current[name] = mesh; }} geometry={geometry} morphTargetInfluences={[0]}>
-          <meshLambertMaterial color={name.startsWith('dientes') ? colors.teeth : colors.bone} side={DoubleSide} />
+          <primitive object={materials[name]} attach="material" color={name.startsWith('dientes') ? colors.teeth : colors.bone} />
         </mesh>
       ))}
       {path && [0, 1].map(i => (
         <mesh key={i} ref={(mesh) => { fingers.current[i] = mesh; }}>
           <sphereGeometry args={[FINGER, 20, 14]} />
-          <meshLambertMaterial color={colors.finger} />
+          <meshStandardMaterial color={colors.finger} roughness={0.6} />
         </mesh>
       ))}
     </>

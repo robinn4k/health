@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { createStudio } from './studio';
 
 const TURN_SPEED = 7;
 const UP = new Vector3(0, 1, 0);
@@ -9,14 +10,22 @@ const UP = new Vector3(0, 1, 0);
 // Un dedo gira en horizontal (en vertical sigue moviendo la página); dos dedos
 // amplían y desplazan. `turn` = { angle } pide girar hasta un ángulo.
 // center: altura a la que mira. range: hasta dónde se puede desplazar en vertical.
-// tilt: cuánto mira desde arriba, en radianes.
-export default function Controls({ turn, center, range, distance, tilt = 0 }) {
+// tilt: cuánto mira desde arriba, en radianes. shadows: ver createStudio.
+export default function Controls({ turn, center, range, distance, tilt = 0, shadows }) {
   const camera = useThree(state => state.camera);
-  const canvas = useThree(state => state.gl.domElement);
+  const gl = useThree(state => state.gl);
+  const scene = useThree(state => state.scene);
+  const canvas = gl.domElement;
   const invalidate = useThree(state => state.invalidate);
   const controls = useRef(null);
   const goal = useRef(null);
-  const light = useRef(null);
+  const studio = useRef(null);
+
+  useEffect(() => {
+    studio.current = createStudio(gl, scene, shadows);
+    invalidate();
+    return () => studio.current.dispose();
+  }, [gl, scene, shadows, invalidate]);
 
   useEffect(() => {
     const orbit = new OrbitControls(camera, canvas);
@@ -69,11 +78,10 @@ export default function Controls({ turn, center, range, distance, tilt = 0 }) {
     camera.position.y += height - orbit.target.y;
     orbit.target.set(0, height, 0);
 
-    // La luz va con la cámara: la espalda se ve igual de bien que el frente.
-    light.current.position.copy(camera.position).add(UP);
+    studio.current?.update(camera, orbit.target);
   });
 
-  return <directionalLight ref={light} intensity={1.7} />;
+  return null;
 }
 
 const shortestTurn = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
