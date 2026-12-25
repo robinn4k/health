@@ -20,3 +20,13 @@ node modelo-3d.mjs .25
 ```
 
 Tarda minuto y medio y deja `cuerpo.glb`. Estos paquetes no son dependencias de la app.
+
+# Cabeza en 3D
+
+`src/features/body/model/cabeza.glb` (0,34 MB) sale del mismo original, con la misma licencia y los mismos créditos. Lleva cráneo, mandíbula, dientes, maseteros y temporales; se reducen los triángulos y no se quita nada más. Se genera igual, con una copia de `scripts/modelo-cabeza.mjs`:
+
+```bash
+node modelo-cabeza.mjs
+```
+
+Los movimientos están en `model/jaw.js`: cada punto gira alrededor de la articulación según lo unido que esté a la mandíbula. Son una ilustración, no una simulación médica.

@@ -27,7 +27,7 @@ npm run build
 - `src/features/progress/` — Progreso: gráfica por ejercicio y entrenos anteriores (`progress.js`, funciones puras). Se abre desde Hoy y desde las opciones de un ejercicio en Entreno
 - `src/features/settings/` — tema, descanso, exportar/importar y cuenta
 - `src/features/body/` — pestaña Cuerpo, con cuatro vistas: «Ejercicios» (`ExerciseCatalog.jsx`, `exercises.js`), «Estirar» (`StretchCatalog.jsx`), «Aliviar» (`Relief.jsx`) y «Mis series» (`MySets.jsx`); `muscleLoad.js` (series por músculo, funciones puras) y en `data/`: `muscles.js` (músculos de cada ejercicio), `catalog.js` (los ejercicios, con valoración y estudios), `moreExercises.js` (la ampliación: unos 800, con sus pasos en la misma fila), `steps.js` (cómo se hacen los demás), `aliases.js` (otros nombres, solo para buscar), `scale.js` (umbrales de color) `stretches.js` (estiramientos) y `relief.js` (qué hacer con una zona tensa)
-- `src/features/body/model/` — cuerpo en 3D. Es lo único que usa Three.js y se carga con `import()`: no lo importes desde otro sitio. Ver `docs/modelo-3d.md`
+- `src/features/body/model/` — cuerpo en 3D y mandíbula animada (`JawDemo.jsx`; movimientos en `jaw.js`). Es lo único que usa Three.js y se carga con `import()`: no lo importes desde otro sitio. Ver `docs/modelo-3d.md`
 - `src/shared/ui/` — botones, tarjetas, selector, hoja inferior, iconos SVG y pantalla de error
 - `src/shared/hooks/` — estado persistente, estado del día, notas y ajustes
 - `src/shared/storage/` — único sitio que toca localStorage, con las migraciones y la copia en JSON (`backup.js`)
@@ -79,7 +79,7 @@ npm run build
 - Fuentes: Barlow Condensed (títulos y cifras) y Barlow (texto)
 - Colores solo con las variables de `globals.css`; cada color nuevo necesita su valor en los dos temas y contraste ≥ 4,5
 - Texto ≥ 13 px, zonas de toque ≥ 44 px, iconos SVG de `icons.jsx`, textos en español
-- El cuerpo en 3D solo dibuja si algo cambia (`frameloop="demand"`)
+- El cuerpo en 3D solo dibuja si algo cambia (`frameloop="demand"`); una animación, solo mientras se ve y no está en pausa. Con «reducir movimiento» empieza en pausa
 - El tema sigue al del móvil salvo que se fije en Ajustes (`shared/theme.js`)
 
 ## Testing
