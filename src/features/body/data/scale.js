@@ -8,5 +8,11 @@ export const LEVELS = [
   { from: 10, label: '10 o más' },
 ];
 
-// Índice del nivel que corresponde a unas series.
-export const getLevel = (sets) => LEVELS.findLastIndex(level => sets >= level.from);
+// Nivel que corresponde a unas series, con decimales según lo cerca que esté del
+// siguiente: así cada serie nueva se nota en el color.
+export function getLevel(sets) {
+  const level = LEVELS.findLastIndex(({ from }) => sets >= from);
+  const next = LEVELS[level + 1];
+  if (level === 0 || !next) return level;
+  return level + (sets - LEVELS[level].from) / (next.from - LEVELS[level].from);
+}

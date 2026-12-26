@@ -69,7 +69,9 @@ test('aguanta sesiones raras y ejercicios que no conoce', () => {
 test('los niveles de color van en orden y cubren cualquier número de series', () => {
   assert.equal(LEVELS[0].from, 0);
   assert.ok(LEVELS.every((level, i) => i === 0 || level.from > LEVELS[i - 1].from));
-  assert.deepEqual([0, 0.5, 4.5, 5, 9.5, 10, 40].map(getLevel), [0, 1, 1, 2, 2, 3, 3]);
+  assert.deepEqual([0, 0.5, 5, 7.5, 10, 40].map(getLevel), [0, 1, 2, 2.5, 3, 3]);
+  const upTo10 = Array.from({ length: 21 }, (_, i) => getLevel(i / 2));
+  assert.ok(upTo10.every((level, i) => i === 0 || level > upTo10[i - 1]), 'hasta 10, cada media serie sube el color');
 });
 
 test('los estiramientos son de músculos que existen y tienen imagen', () => {
