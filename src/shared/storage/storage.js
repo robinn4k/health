@@ -105,10 +105,7 @@ export const storage = {
   loadSettings: () => readSettings(read(KEYS.settings)),
   saveSettings: (settings) => write(KEYS.settings, settings),
 
-  loadRest() {
-    const rest = read(KEYS.rest);
-    return rest?.endsAt > Date.now() && rest.total > 0 ? rest : null;
-  },
+  loadRest: () => read(KEYS.rest),
   saveRest: (rest) => write(KEYS.rest, rest),
 
   // Lo que se guarda en la nube. El estado del día se queda en el móvil.

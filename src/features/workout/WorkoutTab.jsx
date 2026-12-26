@@ -89,6 +89,7 @@ export default function WorkoutTab({ daily, workout, routine, notes, settings, g
           note={notes.get(`ex_${current.exercise.id}`)}
           onChangeSets={saveSets}
           onSetDone={handleSetDone}
+          onResumeRest={timer.resume}
           onNext={() => goToExercise(next?.exercise.id ?? null)}
           onShowDetail={() => setSheet('detail')}
         />
