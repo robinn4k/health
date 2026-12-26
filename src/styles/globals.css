@@ -57,7 +57,8 @@
   color-scheme: light;
 
   /* Lo que ocupa el menú: abajo en vertical, a la izquierda en `wide` */
-  --nav-bottom: calc(68px + max(env(safe-area-inset-bottom) - 12px, 8px));
+  --nav-gap: max(env(safe-area-inset-bottom) - 10px, 10px);
+  --nav-bottom: calc(66px + var(--nav-gap));
   --nav-side: 0px;
   --body-height: min(440px, 56dvh);
   --timer-size: min(150px, 24dvh);
@@ -184,6 +185,7 @@
   --container-page: 1080px;
   --container-wide: 1320px;
   --spacing-nav: var(--nav-bottom);
+  --spacing-nav-gap: var(--nav-gap);
   --spacing-rail: var(--nav-side);
   --spacing-body: var(--body-height);
   --spacing-safe-top: env(safe-area-inset-top);
