@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { storage } from '../../shared/storage/storage';
+import { readRest, resumeRest, skipRest } from './restClock';
 import { playRestSound, prepareSound } from './restSound';
 
 const TICK = 250;
@@ -10,7 +11,7 @@ const MAX_DELAY = 3000; // si la app estaba en segundo plano, ya no se avisa
 // sigue bien si se bloquea el móvil, se cambia de pestaña o se recarga.
 // withSound: si suena al acabar.
 export function useRestTimer(withSound) {
-  const [rest, setRest] = useState(storage.loadRest);
+  const [rest, setRest] = useState(() => readRest(storage.loadRest(), Date.now()));
   const [now, setNow] = useState(Date.now);
   const [isOver, setIsOver] = useState(false);
   const sound = useRef(withSound);
@@ -24,7 +25,7 @@ export function useRestTimer(withSound) {
   }
 
   useEffect(() => {
-    if (!rest) return;
+    if (!rest?.endsAt) return;
     let isClosed = false; // acabado o cancelado: que no avise dos veces
     const tick = () => {
       if (isClosed) return;
@@ -61,7 +62,7 @@ export function useRestTimer(withSound) {
     return () => clearTimeout(wait);
   }, [isOver]);
 
-  const left = rest ? rest.endsAt - now : 0;
+  const left = rest?.endsAt ? rest.endsAt - now : 0;
   return {
     isResting: left > 0,
     isOver,
@@ -77,5 +78,11 @@ export function useRestTimer(withSound) {
       save({ endsAt: rest.endsAt + seconds * 1000, total: Math.max(rest.total, left + seconds * 1000) });
     },
     stop: () => save(null),
+    skip: () => save(skipRest(rest, Date.now())),
+    // Solo si hay uno saltado que se pueda recuperar.
+    resume: readRest(rest, Date.now())?.left ? () => {
+      if (withSound) prepareSound();
+      save(resumeRest(rest, Date.now()));
+    } : null,
   };
 }

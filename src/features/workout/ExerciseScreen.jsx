@@ -10,7 +10,7 @@ const LONG_NAME = 28; // letras; con más, la pantalla no cabe sin bajar
 
 // Un ejercicio a pantalla completa. Las series ya vienen con los pesos de la
 // última vez: si se repiten, basta un toque en «Serie hecha».
-export default function ExerciseScreen({ exercise, sets, lastSets, next, note, onChangeSets, onSetDone, onNext, onShowDetail }) {
+export default function ExerciseScreen({ exercise, sets, lastSets, next, note, onChangeSets, onSetDone, onResumeRest, onNext, onShowDetail }) {
   const [plate, setPlate] = useState(0);
   const pending = sets.findIndex(s => !s.done);
   const isDone = pending === -1;
@@ -67,7 +67,7 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
         ))}
       </div>
 
-      <div className="sticky bottom-nav z-10 -mx-5 bg-bg px-5 pt-3 wide:static wide:mx-0 wide:px-0">
+      <div className="sticky bottom-nav z-10 -mx-5 bg-bg px-5 pt-3 wide:static wide:mx-0 wide:px-0 short:pt-0">
         {exercise.kind !== 'timed' && !isDone && (
           <div className="mb-3">
             <WeightStepper
@@ -85,9 +85,16 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
         {isDone
           ? <Button variant="primary" size="lg" className="w-full" onClick={onNext}>{next ? 'Siguiente ejercicio' : 'Terminar'}</Button>
           : <Button variant="primary" size="lg" className="w-full" onClick={handleDone}>Serie hecha</Button>}
-        <button type="button" onClick={onNext} className="min-h-11 w-full text-small text-muted" disabled={!next}>
-          {next ? `Después: ${next.name}` : 'Es el último ejercicio'}
-        </button>
+        <div className="flex items-center gap-3">
+          {onResumeRest && (
+            <button type="button" onClick={onResumeRest} className="my-2 min-h-11 shrink-0 short:my-0 rounded-control border-2 border-line px-3 text-small font-semibold">
+              Volver al descanso
+            </button>
+          )}
+          <button type="button" onClick={onNext} className="min-h-11 min-w-0 flex-1 text-small text-muted" disabled={!next}>
+            {next ? `Después: ${next.name}` : 'Es el último ejercicio'}
+          </button>
+        </div>
       </div>
     </div>
   );

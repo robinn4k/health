@@ -23,7 +23,7 @@ export default function RestScreen({ timer, title, detail }) {
         <p className="font-display text-title">{detail}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button variant="outline" size="lg" onClick={() => (isOver ? timer.start(30) : timer.extend(30))}>+30 s</Button>
-          <Button size="lg" className={isOver ? 'bg-white text-accent!' : 'bg-on-rest! text-rest!'} onClick={timer.stop}>{isOver ? 'Seguir' : 'Saltar'}</Button>
+          <Button size="lg" className={isOver ? 'bg-white text-accent!' : 'bg-on-rest! text-rest!'} onClick={isOver ? timer.stop : timer.skip}>{isOver ? 'Seguir' : 'Saltar'}</Button>
         </div>
       </div>
     </section>

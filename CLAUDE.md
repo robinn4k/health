@@ -42,7 +42,7 @@ npm run build
 - `plan_fitness_v1`: estado del día, se reinicia al cambiar la fecha
 - `plan_fitness_tab`: última pestaña · `plan_fitness_data_version`: versión del formato
 - `plan_fitness_routine`: la rutina, solo si se ha cambiado (`shared/storage/routineFormat.js`); sin ella vale la de `workout.js`
-- `plan_fitness_settings`: `{ theme, rest, sound, weekly }` · `plan_fitness_rest`: descanso en marcha
+- `plan_fitness_settings`: `{ theme, rest, sound, weekly }` · `plan_fitness_rest`: descanso en marcha o saltado
 - `plan_fitness_backup_before_import`: lo que había antes de la última importación
 - `plan_fitness_sync`: qué registros están ya en la nube y de qué cuenta
 - `plan_fitness_account_<uid>`: lo de otra cuenta que ha usado el dispositivo; nunca se mezclan
@@ -65,7 +65,7 @@ npm run build
 - Hoy propone Pierna según las veces por semana de «Mis series» (`suggestDay`); la persona siempre puede elegir otro día.
 - En los ejercicios asistidos el peso es ayuda: menos es mejor (`progress.js`).
 - No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
-- El descanso es negro en los dos temas y muestra centésimas (`RestScreen.jsx`); al acabar, rojo.
+- El descanso es negro en los dos temas y muestra centésimas (`RestScreen.jsx`); al acabar, rojo. Si se salta, queda en pausa 15 minutos para poder volver.
 - Una serie con bajadas de peso (dropset) cuenta como una sola serie.
 - Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.
 - `elevacion-escapular` y `colgado-pasivo` usan la imagen de otro ejercicio con el mismo gesto; la de colgado es un fotograma sin color.
