@@ -11,10 +11,10 @@ import { countRoutineSets, formatSets, getMuscleLoad } from './muscleLoad';
 import MuscleSheet from './MuscleSheet';
 
 const VIEWS = [
-  { value: 'recent', label: 'Últimos 7 días', period: 'en los últimos 7 días' },
-  { value: 'routine', label: 'Mi rutina', period: 'por semana en tu rutina' },
+  { value: 'recent', label: 'Últimos 7 días', hint: 'Las series que marcas como hechas en Entreno. Un ejercicio recién añadido se ve en «Mi rutina».', period: 'en los últimos 7 días' },
+  { value: 'routine', label: 'Mi rutina', hint: 'Lo que harías en una semana, con los ejercicios que añades.', period: 'por semana en tu rutina' },
 ];
-const LEGEND = { title: 'Series en una semana', items: LEVELS.map(({ label }, level) => ({ level, label })) };
+const LEGEND = { title: 'Series en una semana', items: LEVELS.map(({ label }, level) => ({ level, label })), isGradual: true };
 const TIMES = WEEKLY_OPTIONS.map(value => ({ value, label: String(value) }));
 const PRELOAD_DELAY = 3000;
 
@@ -49,6 +49,7 @@ export default function MySets({ workout, days, settings, goTo }) {
   return (
     <>
       <SegmentedToggle label="Qué contar" options={VIEWS} value={view} onChange={setView} />
+      <p className="text-small text-muted mt-2">{VIEWS.find(v => v.value === view).hint}</p>
 
       <div className={COLUMNS}>
         <div className="wide:sticky wide:top-4">
@@ -106,7 +107,7 @@ export default function MySets({ workout, days, settings, goTo }) {
             </div>
           ) : (
             <p className="text-small text-muted mt-5">
-              De menos a más trabajado{isRecent ? ', solo con las series que has marcado' : ' en una semana'}.
+              De menos a más trabajado{isRecent ? '' : ' en una semana'}.
             </p>
           )}
 

@@ -27,7 +27,7 @@
   /* Luz de fondo, para que el cristal tenga qué dejar ver */
   --edge: #F6DBE1; /* arriba y abajo: el color con el que Safari pinta sus barras */
   --edge-dim: #948388; /* lo mismo, con una hoja abierta */
-  --glow: rgb(255 70 95 / 0.16);
+  --glow: #F8CBD3;
   --text: #1C1C1E;
   --muted: #5F5F65;
   --accent: #D70015;
@@ -94,7 +94,7 @@
   --glass-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
   --edge: #30080F;
   --edge-dim: #1D0509;
-  --glow: rgb(224 22 43 / 0.24);
+  --glow: #4A0A14;
   --text: #FFFFFF;
   --muted: #AEAEB2;
   --accent: #E0162B;
@@ -216,14 +216,15 @@ html[data-rest='over'] { background: var(--accent); }
   body { min-height: calc(100lvh + 1px); }
 }
 
+/* Colores opacos: con transparencias, la captura de página completa de Safari
+   pinta la luz como una mancha maciza. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(85% 22% at 15% 23%, var(--glow), transparent),
-    linear-gradient(var(--edge), var(--bg) 48%, var(--bg) 62%, var(--edge));
+    linear-gradient(var(--edge), var(--glow) 18%, var(--bg) 48%, var(--bg) 62%, var(--edge));
 }
 
 body {
@@ -283,6 +284,6 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); }
     --sheet: var(--bg);
     --edge: var(--bg);
     --edge-dim: var(--bg);
-    --glow: transparent;
+    --glow: var(--bg);
   }
 }
