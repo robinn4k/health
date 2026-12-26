@@ -1,8 +1,9 @@
 export default function BottomNav({ tabs, activeId, onChange }) {
   const index = tabs.findIndex(t => t.id === activeId);
   return (
-    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-nav px-5 pt-1.5 wide:pointer-events-auto wide:top-0 wide:right-auto wide:h-auto wide:w-rail wide:p-0">
-      <div className="pointer-events-auto mx-auto max-w-sm rounded-full p-1 glass-float wide:absolute wide:inset-y-3 wide:right-0 wide:left-[calc(env(safe-area-inset-left)+8px)] wide:rounded-card">
+    // No toca el borde de abajo: si algo fijo lo toca, Safari tapa ahí la página con una franja lisa.
+    <nav className="fixed inset-x-5 bottom-nav-gap z-40 wide:inset-y-0 wide:right-auto wide:left-0 wide:w-rail">
+      <div className="mx-auto max-w-sm rounded-full p-1 glass-float wide:absolute wide:inset-y-3 wide:right-0 wide:left-[calc(env(safe-area-inset-left)+8px)] wide:rounded-card">
         <div className="relative flex wide:h-full wide:flex-col wide:justify-center wide:gap-3">
           {/* La burbuja se desliza hasta la pestaña elegida. */}
           <span
