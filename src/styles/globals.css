@@ -26,6 +26,9 @@
   --plate: #15181C;
   --on-plate: #FFFFFF;
   --done: #0C6B45;
+  /* Descanso: igual en los dos temas */
+  --rest: #000000;
+  --on-rest: #FFFFFF;
   /* Cuerpo en 3D: de ninguna serie a muchas, y lo que no se mide */
   --level-0: #A9B0AE;
   --level-1: #E7A9B1;
@@ -49,6 +52,7 @@
   --nav-side: 0px;
   --body-height: min(440px, 56dvh);
   --timer-size: min(200px, 26dvh);
+  --clock-size: min(25.4vw, 150px, 26dvh);
   --plate-size: 100vw; /* tope del disco grande; en vertical lo limita el ancho */
 
   @variant wide {
@@ -58,6 +62,7 @@
   }
   @variant short {
     --timer-size: 40dvh;
+    --clock-size: min(10.7vw, 150px, 40dvh);
     --plate-size: 25dvh;
   }
 }
@@ -109,6 +114,8 @@
   --color-plate: var(--plate);
   --color-on-plate: var(--on-plate);
   --color-done: var(--done);
+  --color-rest: var(--rest);
+  --color-on-rest: var(--on-rest);
   --color-level-0: var(--level-0);
   --color-level-1: var(--level-1);
   --color-level-2: var(--level-2);
@@ -135,6 +142,8 @@
   --text-figure--line-height: 0.9;
   --text-timer: var(--timer-size);
   --text-timer--line-height: 0.8;
+  --text-clock: var(--clock-size); /* con centésimas */
+  --text-clock--line-height: 0.8;
 
   --radius-*: initial;
   --radius-control: 14px;

@@ -36,6 +36,7 @@ export function useRestTimer(withSound) {
       if (sound.current) playRestSound();
     };
     const timer = setInterval(tick, TICK);
+    const end = setTimeout(tick, rest.endsAt - Date.now()); // justo al llegar a cero
     document.addEventListener('visibilitychange', tick);
 
     // Que no se apague la pantalla mientras descansas, si el navegador lo permite.
@@ -48,6 +49,7 @@ export function useRestTimer(withSound) {
     return () => {
       isClosed = true;
       clearInterval(timer);
+      clearTimeout(end);
       document.removeEventListener('visibilitychange', tick);
       lock?.release();
     };
@@ -63,8 +65,8 @@ export function useRestTimer(withSound) {
   return {
     isResting: left > 0,
     isOver,
-    seconds: Math.ceil(left / 1000),
-    progress: rest ? Math.min(1, left / rest.total) : 0,
+    endsAt: rest?.endsAt,
+    total: rest?.total,
     // Se llama desde un toque: es cuando Safari deja preparar el sonido.
     start(seconds) {
       if (withSound) prepareSound();
