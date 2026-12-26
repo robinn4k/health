@@ -3,7 +3,8 @@ import { MinusIcon, PlusIcon } from '../../shared/ui/icons';
 import { formatNumber, parseWeight, stepWeight } from './workoutLog';
 
 // − y + para ajustar, o tocar el número para escribirlo.
-export default function WeightStepper({ label, unit, weight, step, onChange }) {
+// hidesLabel: el nombre queda solo para el lector de pantalla.
+export default function WeightStepper({ label, hidesLabel = false, unit, weight, step, onChange }) {
   const [draft, setDraft] = useState(null);
 
   function handleType(text) {
@@ -16,7 +17,7 @@ export default function WeightStepper({ label, unit, weight, step, onChange }) {
     <div className="grid grid-cols-[72px_1fr_72px] items-center">
       <StepButton label={`Bajar ${formatNumber(step)} kg`} icon={MinusIcon} onClick={() => onChange(stepWeight(weight, -step))} />
       <label className="text-center">
-        <span className="block text-small text-muted">{label}</span>
+        <span className={hidesLabel ? 'sr-only' : 'block text-small text-muted'}>{label}</span>
         <span className="flex items-baseline justify-center gap-1 text-body font-semibold">
           <input
             type="text"
