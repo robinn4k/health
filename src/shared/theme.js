@@ -6,7 +6,7 @@ function apply() {
   const isDark = current === 'dark' || (current === 'auto' && systemDark.matches);
   const root = document.documentElement;
   root.dataset.theme = isDark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--edge').trim();
   listeners.forEach(fn => fn());
 }
 

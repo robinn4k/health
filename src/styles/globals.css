@@ -25,8 +25,9 @@
   --glass-rim: inset 0 1px 0.5px rgb(255 255 255), inset 0 -1px 1px rgb(255 255 255 / 0.7), inset 0 0 0 0.5px rgb(0 0 0 / 0.09);
   --glass-shadow: 0 6px 20px rgb(60 20 30 / 0.12);
   /* Luz de fondo, para que el cristal tenga qué dejar ver */
-  --glow-1: rgb(255 70 95 / 0.26);
-  --glow-2: rgb(255 140 110 / 0.24);
+  --edge: #F6DBE1; /* arriba y abajo: el color con el que Safari pinta sus barras */
+  --edge-dim: #948388; /* lo mismo, con una hoja abierta */
+  --glow: rgb(255 70 95 / 0.16);
   --text: #1C1C1E;
   --muted: #5F5F65;
   --accent: #D70015;
@@ -90,13 +91,14 @@
   --sheet: rgb(28 28 30 / 0.8);
   --glass-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.38), inset 0 -1px 0.5px rgb(255 255 255 / 0.12), inset 0 0 0 0.5px rgb(255 255 255 / 0.14);
   --glass-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
-  --glow-1: rgb(224 22 43 / 0.42);
-  --glow-2: rgb(150 20 70 / 0.38);
+  --edge: #30080F;
+  --edge-dim: #1D0509;
+  --glow: rgb(224 22 43 / 0.24);
   --text: #FFFFFF;
   --muted: #AEAEB2;
   --accent: #E0162B;
   --on-accent: #FFFFFF;
-  --accent-text: #FF7B74;
+  --accent-text: #FF8A84;
   --done: #30D158;
   --level-0: #7B8088;
   --level-1: #9C6570;
@@ -112,7 +114,7 @@
   --gear-plate: #5C616A;
   --gear-frame: #30343B;
   --shadow-strength: 0.55;
-  --status-bar: rgb(0 0 0 / 0.5);
+  --status-bar: rgb(48 8 15 / 0.6);
   color-scheme: dark;
 }
 
@@ -200,7 +202,17 @@
 
 * { -webkit-tap-highlight-color: transparent; }
 
-html { background: var(--bg); }
+/* Safari pinta sus barras con el fondo de <html> y no dibuja detrás lo que está
+   fijo: por eso la luz acaba en ese mismo color, sin corte. */
+html { background: var(--edge); }
+html:has(dialog[open]) { background: var(--edge-dim); }
+html[data-rest='running'] { background: var(--rest); }
+html[data-rest='over'] { background: var(--accent); }
+
+/* En el navegador, siempre algo de recorrido: al deslizar, Safari encoge su barra. */
+@media (display-mode: browser) and (pointer: coarse) {
+  body { min-height: calc(100lvh + 1px); }
+}
 
 body::before {
   content: '';
@@ -208,8 +220,8 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(90% 45% at 12% 8%, var(--glow-1), transparent),
-    radial-gradient(80% 42% at 95% 88%, var(--glow-2), transparent);
+    radial-gradient(85% 22% at 15% 23%, var(--glow), transparent),
+    linear-gradient(var(--edge), var(--bg) 48%, var(--bg) 62%, var(--edge));
 }
 
 body {
@@ -267,7 +279,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); }
     --glass: var(--surface);
     --glass-float: var(--surface);
     --sheet: var(--bg);
-    --glow-1: transparent;
-    --glow-2: transparent;
+    --edge: var(--bg);
+    --edge-dim: var(--bg);
+    --glow: transparent;
   }
 }
