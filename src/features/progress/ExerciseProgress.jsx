@@ -35,9 +35,9 @@ export default function ExerciseProgress({ progress, onClose }) {
       )}
 
       <h3 className="mt-6 font-display text-title">Cada día</h3>
-      <ul className="mt-2 border-t border-line">
+      <ul className="mt-2 rounded-card bg-surface px-4">
         {days.slice(0, limit).map(({ time, sets, weights }) => (
-          <li key={time} className="flex justify-between gap-3 border-b border-line py-3 text-small">
+          <li key={time} className="flex justify-between gap-3 border-b border-line last:border-b-0 py-3 text-small">
             <span>
               <span className="block text-body font-semibold">{weights || base.kind === 'timed' ? formatWeights(base, weights ?? []) : 'Sin peso apuntado'}</span>
               <span className="text-muted">{formatSets(sets)}</span>

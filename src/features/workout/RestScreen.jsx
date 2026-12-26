@@ -21,9 +21,9 @@ export default function RestScreen({ timer, title, detail }) {
       <div className="wide:max-w-app">
         <p className="text-body">{title}</p>
         <p className="font-display text-title">{detail}</p>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button variant="outline" size="lg" onClick={() => (isOver ? timer.start(30) : timer.extend(30))}>+30 s</Button>
-          <Button size="lg" className={isOver ? 'bg-white text-accent!' : 'bg-on-rest! text-rest!'} onClick={isOver ? timer.stop : timer.skip}>{isOver ? 'Seguir' : 'Saltar'}</Button>
+        <div className="mt-5 flex justify-between wide:justify-start wide:gap-6">
+          <Button className="size-22 bg-rest-fill! text-on-rest!" onClick={() => (isOver ? timer.start(30) : timer.extend(30))}>+30 s</Button>
+          <Button className={`size-22 ${isOver ? 'bg-white! text-accent!' : 'bg-accent! text-on-accent!'}`} onClick={isOver ? timer.stop : timer.skip}>{isOver ? 'Seguir' : 'Saltar'}</Button>
         </div>
       </div>
     </section>
@@ -51,7 +51,7 @@ function Countdown({ endsAt, total }) {
 
   return (
     <>
-      <p ref={clock} role="timer" className="whitespace-nowrap text-center font-display text-clock" />
+      <p ref={clock} role="timer" className="whitespace-nowrap text-center text-clock font-extralight tracking-tight" />
       <p className="mt-8 text-center text-body font-semibold">Descanso</p>
       <div className="mt-6 h-2 overflow-hidden rounded-full bg-on-rest/20">
         <div ref={bar} className="h-full origin-left bg-accent" />

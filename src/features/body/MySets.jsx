@@ -110,12 +110,12 @@ export default function MySets({ workout, days, settings, goTo }) {
             </p>
           )}
 
-          <ul className="mt-3 border-t border-line">
+          <ul className="mt-3 rounded-card bg-surface px-4">
             {muscles.map(({ id, name, sets }) => (
-              <li key={id} className="border-b border-line">
+              <li key={id} className="border-b border-line last:border-b-0">
                 <button type="button" onClick={() => openMuscle(id)} className="flex min-h-14 w-full items-center gap-3 text-left">
                   <span className="flex-1 text-body font-semibold">{name}</span>
-                  <span className="h-2 w-20 rounded-full bg-surface">
+                  <span className="h-2 w-20 rounded-full bg-fill">
                     <span className="block h-full rounded-full bg-accent" style={{ width: `${max && (sets / max) * 100}%` }} />
                   </span>
                   <span className="w-18 text-right text-small font-semibold">{formatSets(sets)}</span>

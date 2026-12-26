@@ -11,11 +11,11 @@ export default function WorkoutList({ days, dayId, items, currentId, storedSets,
   return (
     <BottomSheet title="Entreno" onClose={onClose}>
       <SegmentedToggle label="Día" options={days.map(d => ({ value: d.id, label: d.name }))} value={dayId} onChange={onChangeDay} />
-      <ol className="mt-3">
+      <ol className="mt-4 rounded-card bg-surface px-4">
         {items.map(({ exercise, sets }, i) => {
           const done = sets.filter(s => s.done).length;
           return (
-            <li key={exercise.id} className="border-b border-line">
+            <li key={exercise.id} className="border-b border-line last:border-b-0">
               <button
                 type="button"
                 aria-current={exercise.id === currentId ? 'step' : undefined}
@@ -23,7 +23,7 @@ export default function WorkoutList({ days, dayId, items, currentId, storedSets,
                 className="flex min-h-16 w-full items-center gap-3 py-2 text-left"
               >
                 <span className={`grid size-9 shrink-0 place-items-center rounded-full font-semibold ${
-                  exercise.id === currentId ? 'bg-accent text-on-accent' : 'bg-surface'
+                  exercise.id === currentId ? 'bg-accent text-on-accent' : 'bg-fill'
                 }`}
                 >
                   {i + 1}
@@ -43,12 +43,12 @@ export default function WorkoutList({ days, dayId, items, currentId, storedSets,
       <Button variant="outline" className="mt-5 w-full" onClick={onEdit}>Editar rutina</Button>
 
       {Object.keys(storedSets).length > 0 && (isConfirming ? (
-        <div className="mt-5 rounded-card border-2 border-accent-text p-4">
+        <div className="mt-5 rounded-card bg-surface p-4">
           <p className="text-body font-semibold">¿Borrar las series de hoy?</p>
           <p className="mt-1 text-small text-muted">Los días anteriores no cambian.</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button onClick={() => setIsConfirming(false)}>Cancelar</Button>
-            <Button variant="accent" onClick={() => { onReset(); setIsConfirming(false); }}>Borrar</Button>
+            <Button variant="primary" onClick={() => { onReset(); setIsConfirming(false); }}>Borrar</Button>
           </div>
         </div>
       ) : (

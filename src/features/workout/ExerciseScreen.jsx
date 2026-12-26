@@ -43,10 +43,10 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
             <ExerciseImage key={exercise.id} exercise={exercise} />
           </button>
         </div>
-        {note && <p className="mt-3 border-l-4 border-accent-text pl-3 text-small">{note}</p>}
+        {note && <p className="mt-3 rounded-control bg-surface px-3 py-2 text-small">{note}</p>}
       </div>
 
-      <div className="mt-4 flex gap-1 wide:col-start-1 wide:row-start-2 wide:mb-11 wide:self-end">
+      <div className="mt-4 flex rounded-full bg-fill p-0.5 wide:col-start-1 wide:row-start-2 wide:mb-11 wide:self-end">
         {sets.map((set, i) => (
           <button
             key={i}
@@ -54,8 +54,8 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
             disabled={!set.done}
             aria-label={set.done ? `Serie ${i + 1} hecha. Tocar para desmarcar` : `Serie ${i + 1}`}
             onClick={() => onChangeSets(patchSet(i, { done: false, isOwn: true }))}
-            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control px-2 text-small font-semibold ${
-              set.done ? 'text-done' : i === active ? 'bg-surface' : 'text-muted'
+            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-small font-semibold ${
+              set.done ? 'text-done' : i === active ? 'bg-thumb shadow-sm' : 'text-muted'
             }`}
           >
             Serie {i + 1}{set.done && <CheckIcon size={18} />}
@@ -88,7 +88,7 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
           : <Button variant="primary" size="lg" className="w-full" onClick={handleDone}>Serie hecha</Button>}
         <div className="flex items-center gap-3">
           {onResumeRest && (
-            <button type="button" onClick={onResumeRest} className="my-2 min-h-11 shrink-0 short:my-0 rounded-control border-2 border-line px-3 text-small font-semibold">
+            <button type="button" onClick={onResumeRest} className="my-2 min-h-11 shrink-0 short:my-0 rounded-full bg-fill px-4 text-small font-semibold text-accent-text">
               Volver al descanso
             </button>
           )}

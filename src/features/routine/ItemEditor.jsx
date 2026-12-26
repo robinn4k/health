@@ -32,9 +32,9 @@ export default function ItemEditor({ day, exercise, weights, routine, workout, o
       <div className="flex items-center justify-between gap-3">
         <span className="text-body">Series</span>
         <span className="flex items-center gap-4">
-          <IconButton label="Quitar una serie" icon={MinusIcon} disabled={sets <= 1} className="bg-surface disabled:opacity-40" onClick={() => setSets(sets - 1)} />
+          <IconButton label="Quitar una serie" icon={MinusIcon} disabled={sets <= 1} className="bg-fill disabled:opacity-40" onClick={() => setSets(sets - 1)} />
           <span aria-live="polite" className="w-5 text-center font-display text-title">{sets}</span>
-          <IconButton label="Añadir una serie" icon={PlusIcon} disabled={sets >= MAX_SETS} className="bg-surface disabled:opacity-40" onClick={() => setSets(sets + 1)} />
+          <IconButton label="Añadir una serie" icon={PlusIcon} disabled={sets >= MAX_SETS} className="bg-fill disabled:opacity-40" onClick={() => setSets(sets + 1)} />
         </span>
       </div>
 

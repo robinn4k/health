@@ -15,7 +15,7 @@ export default function MuscleTotals({ days, weekly }) {
         {muscles.map(({ id, name, sets }) => (
           <li key={id} className="flex min-h-9 items-center gap-3">
             <span className="flex-1 text-small">{name}</span>
-            <span className="h-2 w-24 rounded-full bg-surface">
+            <span className="h-2 w-24 rounded-full bg-fill">
               <span className="block h-full rounded-full bg-accent" style={{ width: `${max && (sets / max) * 100}%` }} />
             </span>
             <span className="w-18 text-right text-small font-semibold">{formatSets(sets)}</span>

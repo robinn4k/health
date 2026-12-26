@@ -33,13 +33,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const { request } = e;
 
-  // Solo se guardan los archivos de la app y las fuentes. Las llamadas de inicio
+  // Solo se guardan los archivos de la app. Las llamadas de inicio
   // de sesión y de datos van directas a la red y no quedan en la caché.
   const { origin } = new URL(request.url);
-  const isCacheable = origin === self.location.origin
-    || origin === 'https://fonts.googleapis.com'
-    || origin === 'https://fonts.gstatic.com';
-  if (request.method !== 'GET' || !isCacheable) return;
+  if (request.method !== 'GET' || origin !== self.location.origin) return;
 
   const { pathname } = new URL(request.url);
   if (pathname.startsWith(`${BASE}assets/`) || pathname.startsWith(`${BASE}ejercicios/`)) {

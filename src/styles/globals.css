@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700&display=swap');
-
 @import "tailwindcss";
 
 /* Dos columnas y menú al lado: ordenador, tableta en horizontal y móvil girado. */
@@ -15,20 +13,21 @@
 
 /* Tema claro. `shared/theme.js` pone data-theme en <html>. */
 :root {
-  --bg: #FFFFFF;
-  --surface: #EDEFEE;
-  --line: #CBD0CE;
-  --text: #15181C;
-  --muted: #545B63;
-  --accent: #C4122F;
+  --bg: #F2F2F7;
+  --surface: #FFFFFF;
+  --fill: #E4E4EA; /* botones, campos y pistas, sobre el fondo o una tarjeta */
+  --thumb: #FFFFFF; /* opción elegida de un selector */
+  --line: #DCDCE1;
+  --text: #1C1C1E;
+  --muted: #5F5F65;
+  --accent: #D70015;
   --on-accent: #FFFFFF;
-  --accent-text: #C4122F;
-  --plate: #15181C;
-  --on-plate: #FFFFFF;
-  --done: #0C6B45;
+  --accent-text: #C4001A;
+  --done: #16692D;
   /* Descanso: igual en los dos temas */
   --rest: #000000;
   --on-rest: #FFFFFF;
+  --rest-fill: #2C2C2E;
   /* Cuerpo en 3D: de ninguna serie a muchas, y lo que no se mide */
   --level-0: #A9B0AE;
   --level-1: #E7A9B1;
@@ -48,40 +47,41 @@
   color-scheme: light;
 
   /* Lo que ocupa el menú: abajo en vertical, a la izquierda en `wide` */
-  --nav-bottom: calc(60px + max(env(safe-area-inset-bottom), 8px));
+  --nav-bottom: calc(68px + max(env(safe-area-inset-bottom) - 12px, 8px));
   --nav-side: 0px;
   --body-height: min(440px, 56dvh);
-  --timer-size: min(200px, 26dvh);
-  --clock-size: min(25.4vw, 150px, 26dvh);
-  /* Disco grande: el alto que deja libre lo demás, para que quepa sin bajar */
-  --plate-size: clamp(100px, 100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 536px, 230px);
+  --timer-size: min(150px, 24dvh);
+  --clock-size: min(20.5vw, 130px, 26dvh);
+  /* Anillo grande: el alto que deja libre lo demás, para que quepa sin bajar */
+  --plate-size: clamp(100px, 100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 542px, 230px);
 
   @variant wide {
     --nav-bottom: env(safe-area-inset-bottom);
     --nav-side: calc(88px + env(safe-area-inset-left));
     --body-height: clamp(200px, 100dvh - 300px, 560px);
+    --clock-size: min(9vw, 120px, 26dvh);
     --plate-size: 300px;
   }
   @variant short {
     --timer-size: 40dvh;
-    --clock-size: min(10.7vw, 150px, 40dvh);
+    --clock-size: min(7.4vw, 130px, 40dvh);
     --plate-size: 25dvh;
   }
 }
 
 /* Tema oscuro */
 :root[data-theme='dark'] {
-  --bg: #0B0C0E;
-  --surface: #202328;
-  --line: #3A3E45;
-  --text: #F5F4F0;
-  --muted: #B4B5B8;
-  --accent: #D2183A;
+  --bg: #000000;
+  --surface: #1C1C1E;
+  --fill: #2C2C2E;
+  --thumb: #636366;
+  --line: #38383A;
+  --text: #FFFFFF;
+  --muted: #AEAEB2;
+  --accent: #E0162B;
   --on-accent: #FFFFFF;
-  --accent-text: #FF7A8E;
-  --plate: #F5F4F0;
-  --on-plate: #0B0C0E;
-  --done: #6FD79A;
+  --accent-text: #FF7B74;
+  --done: #30D158;
   --level-0: #7B8088;
   --level-1: #9C6570;
   --level-2: #BC4058;
@@ -100,6 +100,14 @@
   color-scheme: dark;
 }
 
+/* Una hoja va por encima de la pantalla: en oscuro, un tono más clara. */
+:root[data-theme='dark'] dialog {
+  --bg: #1C1C1E;
+  --surface: #2C2C2E;
+  --fill: #363638;
+  --line: #48484A;
+}
+
 @theme inline {
   --color-*: initial;
   --color-transparent: transparent;
@@ -113,19 +121,21 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-text: var(--accent-text);
-  --color-plate: var(--plate);
-  --color-on-plate: var(--on-plate);
+  --color-fill: var(--fill);
+  --color-thumb: var(--thumb);
   --color-done: var(--done);
   --color-rest: var(--rest);
   --color-on-rest: var(--on-rest);
+  --color-rest-fill: var(--rest-fill);
   --color-level-0: var(--level-0);
   --color-level-1: var(--level-1);
   --color-level-2: var(--level-2);
   --color-level-3: var(--level-3);
   --color-status-bar: var(--status-bar);
 
-  --font-sans: 'Barlow', system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  /* La letra del sistema: San Francisco en iPhone y Mac */
+  --font-sans: -apple-system, system-ui, sans-serif;
+  --font-figure: ui-rounded, -apple-system, system-ui, sans-serif; /* cifras */
 
   --text-*: initial;
   --text-label: 13px;
@@ -134,22 +144,22 @@
   --text-small--line-height: 1.4;
   --text-body: 17px;
   --text-body--line-height: 1.4;
-  --text-title: 26px;
-  --text-title--line-height: 1.1;
-  --text-long: 32px; /* nombres largos en Entreno */
-  --text-long--line-height: 1;
-  --text-hero: 40px;
-  --text-hero--line-height: 0.98;
-  --text-figure: 64px;
-  --text-figure--line-height: 0.9;
+  --text-title: 22px;
+  --text-title--line-height: 1.2;
+  --text-long: 26px; /* nombres largos en Entreno */
+  --text-long--line-height: 1.12;
+  --text-hero: 34px;
+  --text-hero--line-height: 1.1;
+  --text-figure: 48px;
+  --text-figure--line-height: 1.05;
   --text-timer: var(--timer-size);
   --text-timer--line-height: 0.8;
   --text-clock: var(--clock-size); /* con centésimas */
-  --text-clock--line-height: 0.8;
+  --text-clock--line-height: 1;
 
   --radius-*: initial;
   --radius-control: 14px;
-  --radius-card: 20px;
+  --radius-card: 24px;
 
   --container-app: 640px;
   --container-page: 1080px;
@@ -174,7 +184,6 @@
 
 body {
   font-family: var(--font-sans);
-  font-weight: 500;
   font-size: 17px;
   font-variant-numeric: tabular-nums;
   background: var(--bg);
@@ -185,6 +194,12 @@ body {
 }
 
 button { cursor: pointer; }
+
+/* Títulos, como los de iOS */
+@utility font-display {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
 
 :focus-visible {
   outline: 3px solid var(--accent-text);
