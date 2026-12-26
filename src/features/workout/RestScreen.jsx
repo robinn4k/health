@@ -5,6 +5,14 @@ import { formatRest } from './restClock';
 // Cuenta atrás sobre negro, en los dos temas. Al acabar, unos segundos en rojo.
 export default function RestScreen({ timer, title, detail }) {
   const { isOver } = timer;
+
+  // Para que las barras de Safari cojan el mismo color (globals.css).
+  useLayoutEffect(() => {
+    const { dataset } = document.documentElement;
+    dataset.rest = isOver ? 'over' : 'running';
+    return () => { delete dataset.rest; };
+  }, [isOver]);
+
   return (
     <section className={`flex min-h-screen-area flex-col px-5 pb-5 wide:fixed wide:inset-y-0 wide:right-0 wide:left-rail wide:grid wide:grid-cols-2 wide:items-center wide:gap-10 wide:px-10 ${isOver ? 'bg-accent text-on-accent' : 'bg-rest text-on-rest'}`}>
       {/* El mismo color hasta los bordes, también detrás del menú. */}
