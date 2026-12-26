@@ -8,7 +8,7 @@ export default function Select({ label, value, onChange, children }) {
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-12 w-full appearance-none truncate rounded-control border-2 border-line bg-bg pl-3 pr-9 text-body"
+        className="min-h-12 w-full appearance-none truncate rounded-control bg-fill pl-3 pr-9 text-body"
       >
         {children}
       </select>

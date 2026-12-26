@@ -26,7 +26,7 @@ function Section({ title, exercises, pageSize, renderExercise }) {
   return (
     <section className="mt-4">
       <h2 className="font-display text-title">{title}</h2>
-      <ul className="mt-2 border-t border-line">{exercises.slice(0, limit).map(renderExercise)}</ul>
+      <ul className="mt-2 rounded-card glass px-4">{exercises.slice(0, limit).map(renderExercise)}</ul>
       {hidden > 0 && (
         <Button className="mt-3 w-full" onClick={() => setLimit(limit + 40)}>
           Ver más: quedan {hidden}<span className="sr-only"> en {title}</span>
@@ -67,7 +67,7 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
           selectedId={area}
           onSelect={(id) => setArea(id ?? '')}
         >
-          <div className="mt-2 flex min-h-16 items-center justify-between gap-3 rounded-card bg-surface px-4 py-2">
+          <div className="mt-2 flex min-h-16 items-center justify-between gap-3 rounded-card glass px-4 py-2">
             {area ? (
               <>
                 <span>
@@ -95,7 +95,7 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
             <input
               type="search" enterKeyHint="search" autoComplete="off"
               value={query} onChange={(e) => setQuery(e.target.value)}
-              className="min-h-12 w-full appearance-none rounded-control border-2 border-line bg-bg pr-3 pl-11 text-body"
+              className="min-h-12 w-full appearance-none rounded-control bg-fill pr-3 pl-11 text-body"
             />
             <span className="pointer-events-none absolute bottom-3.5 left-3 text-muted"><SearchIcon size={20} /></span>
           </label>
@@ -118,7 +118,7 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
             key={`${title}-${area}-${equipment}-${query}`}
             title={title} exercises={exercises} pageSize={sections.length > 2 ? 8 : 40}
             renderExercise={exercise => (
-              <li key={exercise.id} className="flex items-center gap-2 border-b border-line">
+              <li key={exercise.id} className="flex items-center gap-2 border-b border-line last:border-b-0">
                 <button type="button" onClick={() => setOpen(exercise)} className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left">
                   <ExerciseThumb exercise={exercise} />
                   <span className="min-w-0 flex-1">
@@ -137,7 +137,7 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
                 ) : (
                   <IconButton
                     label={`Añadir ${exercise.name} a ${addTo.name}`} icon={PlusIcon}
-                    className="bg-plate text-on-plate" onClick={() => onAdd(addTo.id, exercise.id)}
+                    className="bg-fill text-accent-text" onClick={() => onAdd(addTo.id, exercise.id)}
                   />
                 ))}
               </li>

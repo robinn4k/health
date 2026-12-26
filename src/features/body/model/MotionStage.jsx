@@ -27,7 +27,7 @@ export default function MotionStage({ load, name, label, controls, caption, clas
   if (!canRender) return null;
   if (hasFailed) {
     return (
-      <div className="mt-4 rounded-card bg-surface p-4 text-center text-small text-muted">
+      <div className="mt-4 rounded-card glass p-4 text-center text-small text-muted">
         No se ha podido cargar {name} en 3D. La primera vez hace falta conexión.
         <Button variant="outline" className="mx-auto mt-4" onClick={retry}>Reintentar</Button>
       </div>

@@ -5,7 +5,7 @@ import { HOLD, STRETCH_LIST } from './data/stretches';
 import JawDemo from './model/JawDemo';
 import { Section, Steps } from './sheetParts';
 
-const Warning = ({ children }) => <p className="mt-3 rounded-card bg-surface p-4 text-small font-semibold">{children}</p>;
+const Warning = ({ children }) => <p className="mt-3 rounded-card glass p-4 text-small font-semibold">{children}</p>;
 
 export default function ReliefSheet({ zone, onClose }) {
   const { id, name, detail, intro, warning, steps, stretches, seekHelp, evidence, sources } = zone;

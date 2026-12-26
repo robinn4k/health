@@ -1,4 +1,4 @@
-function Icon({ size = 24, strokeWidth = 2, children }) {
+function Icon({ size = 24, strokeWidth = 1.8, children }) {
   return (
     <svg
       viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor"

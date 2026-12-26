@@ -8,5 +8,5 @@ const STYLES = {
 
 // Lo recomendado que es un ejercicio.
 export default function LevelBadge({ level }) {
-  return <span className={`inline-block rounded-control border-2 px-2 text-label font-semibold ${STYLES[level]}`}>{LEVEL_NAMES[level]}</span>;
+  return <span className={`inline-block rounded-full border px-2 text-label font-semibold ${STYLES[level]}`}>{LEVEL_NAMES[level]}</span>;
 }

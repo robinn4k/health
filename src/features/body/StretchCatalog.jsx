@@ -35,7 +35,7 @@ export default function StretchCatalog() {
           selectedId={area}
           onSelect={(id) => setArea(id ?? '')}
         >
-          <div className="mt-2 flex min-h-16 items-center rounded-card bg-surface px-4 py-2">
+          <div className="mt-2 flex min-h-16 items-center rounded-card glass px-4 py-2">
             <p className="text-small text-muted">
               {area
                 ? <><span className="block text-body font-semibold text-text">{getAreaName(area)}</span>{count(found.length)}</>
@@ -53,9 +53,9 @@ export default function StretchCatalog() {
           <p className="mt-4 text-body">Aún no hay un estiramiento para {getAreaName(area).toLowerCase()}. Pregunta a tu fisio cuál te conviene.</p>
         ) : (
           <>
-            <ul className="mt-3 border-t border-line">
+            <ul className="mt-3 rounded-card glass px-4">
               {found.map(stretch => (
-                <li key={stretch.id} className="border-b border-line">
+                <li key={stretch.id} className="border-b border-line last:border-b-0">
                   <button type="button" onClick={() => setOpen(stretch)} className="flex w-full items-center gap-3 py-3 text-left">
                     <ExerciseThumb exercise={stretch} />
                     <span className="min-w-0 flex-1">

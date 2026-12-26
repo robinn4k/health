@@ -73,12 +73,12 @@ export default function RoutineTab({ daily, workout, routine, settings, goTo }) 
       {(isWide || panel === 'day') && routine.isCustom && (
         <div className="mt-8 lg:max-w-107">
           {isConfirming ? (
-            <div role="alertdialog" aria-label="Volver a la rutina original" className="rounded-card border-2 border-accent-text p-4">
+            <div role="alertdialog" aria-label="Volver a la rutina original" className="rounded-card glass p-4">
               <p className="text-body font-semibold">¿Volver a la rutina original?</p>
               <p className="mt-1 text-small text-muted">Se quitan todos tus cambios en los tres días. Los entrenos guardados no cambian.</p>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <Button onClick={() => setIsConfirming(false)}>Cancelar</Button>
-                <Button variant="accent" onClick={() => { routine.reset(); setIsConfirming(false); setMessage('Has vuelto a la rutina original.'); }}>Volver</Button>
+                <Button variant="primary" onClick={() => { routine.reset(); setIsConfirming(false); setMessage('Has vuelto a la rutina original.'); }}>Volver</Button>
               </div>
             </div>
           ) : (

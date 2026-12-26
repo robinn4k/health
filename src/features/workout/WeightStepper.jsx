@@ -18,7 +18,7 @@ export default function WeightStepper({ label, hidesLabel = false, unit, weight,
       <StepButton label={`Bajar ${formatNumber(step)} kg`} icon={MinusIcon} onClick={() => onChange(stepWeight(weight, -step))} />
       <label className="text-center">
         <span className={hidesLabel ? 'sr-only' : 'block text-small text-muted'}>{label}</span>
-        <span className="flex items-baseline justify-center gap-1 text-body font-semibold">
+        <span className="flex items-baseline justify-center gap-1 text-body">
           <input
             type="text"
             inputMode="decimal"
@@ -28,7 +28,7 @@ export default function WeightStepper({ label, hidesLabel = false, unit, weight,
             onChange={e => handleType(e.target.value)}
             onBlur={() => setDraft(null)}
             onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); }}
-            className="h-11 w-20 rounded-control border-2 border-line bg-bg text-center placeholder:text-muted"
+            className="h-11 w-20 rounded-control font-semibold bg-fill text-center placeholder:text-muted"
           />
           {unit}
         </span>
@@ -40,7 +40,7 @@ export default function WeightStepper({ label, hidesLabel = false, unit, weight,
 
 function StepButton({ label, icon: Icon, onClick }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick} className="grid h-14 place-items-center rounded-full bg-surface">
+    <button type="button" aria-label={label} onClick={onClick} className="grid h-14 place-items-center rounded-full glass transition-transform duration-300 ease-liquid active:scale-105">
       <Icon size={28} />
     </button>
   );

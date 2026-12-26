@@ -31,30 +31,29 @@ export default function TodayTab({ daily, workout, routine, settings, goTo }) {
 
   return (
     <div className="px-5 pt-4 pb-6 grid gap-4 wide:grid-cols-2 wide:items-start wide:gap-6">
-      <header className="flex wide:col-span-2 items-start justify-between gap-3">
-        <h1 className="font-display text-hero">{formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
+      <header className="flex items-end justify-between gap-3 wide:col-span-2">
+        <div>
+          <p className="text-small font-semibold text-muted">{formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="font-display text-hero">Hoy</h1>
+        </div>
         <IconButton label="Ajustes" icon={SettingsIcon} onClick={() => setShowSettings(true)} />
       </header>
 
-      <section className="rounded-card bg-accent text-on-accent p-5">
-        <p className="text-small font-semibold">{hasStarted ? 'Entreno de hoy' : 'Hoy toca'}</p>
-        <h2 className="font-display text-figure mt-1 wrap-anywhere">{day.name}</h2>
-        <p className="text-body mt-2">{day.subtitle}</p>
+      <section className="rounded-card glass p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-small font-semibold text-accent-text">{hasStarted ? 'Entreno de hoy' : 'Hoy toca'}</p>
+            <h2 className="font-display text-hero wrap-anywhere">{day.name}</h2>
+            <p className="mt-1 text-small text-muted">{day.subtitle}</p>
+          </div>
+          <ProgressRing done={done} total={total} />
+        </div>
         {isLegsProposal && (
-          <p className="text-small mt-2">
+          <p className="mt-3 text-small">
             {workout.daysSinceLegs === null ? 'Aún no la has hecho nunca.' : `La última vez fue hace ${workout.daysSinceLegs} días.`}
           </p>
         )}
-        <div
-          role="progressbar" aria-label="Ejercicios hechos" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}
-          className="mt-5 flex gap-1"
-        >
-          {day.exercises.map((ex, i) => (
-            <span key={ex.id} className={`h-2 flex-1 rounded-full bg-on-accent ${i < done ? '' : 'opacity-30'}`} />
-          ))}
-        </div>
-        <p className="text-small mt-2">{done} de {total} ejercicios</p>
-        <Button size="lg" className="w-full mt-4 bg-white text-accent!" onClick={() => goTo('workout')}>
+        <Button variant="primary" size="lg" className="mt-5 w-full" onClick={() => goTo('workout')}>
           {isComplete ? 'Ver el entreno' : hasStarted ? 'Seguir' : 'Empezar'}
         </Button>
         {isLegsProposal && (
@@ -80,7 +79,7 @@ export default function TodayTab({ daily, workout, routine, settings, goTo }) {
               <p className="text-small text-muted">En los últimos 7 días</p>
               <ul className="mt-2">
                 {muscles.slice(0, WEAKEST_COUNT).map(({ id, name, sets }) => (
-                  <li key={id} className="flex justify-between gap-3 border-b border-line py-2 text-body">
+                  <li key={id} className="flex justify-between gap-3 border-b border-line last:border-b-0 py-2 text-body">
                     {name} <span className="font-semibold">{formatSets(sets)}</span>
                   </li>
                 ))}
@@ -97,6 +96,22 @@ export default function TodayTab({ daily, workout, routine, settings, goTo }) {
       </div>
 
       {showSettings && <SettingsSheet settings={settings} onClose={() => setShowSettings(false)} />}
+    </div>
+  );
+}
+
+// Los ejercicios hechos, en un anillo como los de Actividad.
+function ProgressRing({ done, total }) {
+  return (
+    <div
+      role="progressbar" aria-label="Ejercicios hechos" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={`${done} de ${total}`}
+      className="relative grid size-27 shrink-0 place-items-center"
+    >
+      <svg viewBox="0 0 100 100" fill="none" strokeWidth="11" aria-hidden="true" className="absolute inset-0 -rotate-90">
+        <circle cx="50" cy="50" r="44" className="stroke-fill" />
+        {done > 0 && <circle cx="50" cy="50" r="44" pathLength="1" strokeLinecap="round" strokeDasharray={`${done / total} 1`} className="stroke-accent" />}
+      </svg>
+      <span className="text-center font-figure text-title font-bold">{done}/{total}</span>
     </div>
   );
 }

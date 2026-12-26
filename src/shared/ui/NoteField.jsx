@@ -14,7 +14,7 @@ export default function NoteField({ note, onChange }) {
         value={note}
         onChange={(e) => onChange(e.target.value)}
         rows={2}
-        className="w-full rounded-control border-2 border-line bg-bg p-3 text-body resize-none"
+        className="w-full rounded-control bg-fill p-3 text-body resize-none"
       />
     </label>
   );

@@ -66,7 +66,7 @@ npm run build
 - En los ejercicios asistidos el peso es ayuda: menos es mejor (`progress.js`).
 - No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
 - El descanso es negro en los dos temas y muestra centésimas (`RestScreen.jsx`); al acabar, rojo y sin sonido. Si se salta, queda en pausa 15 minutos para poder volver.
-- La pantalla de un ejercicio cabe entera en Safari (393×695) sin bajar: el disco se ajusta al alto libre (`--plate-size`).
+- La pantalla de un ejercicio cabe entera en Safari (393×695) sin bajar: el anillo del peso se ajusta al alto libre (`--plate-size`).
 - Una serie con bajadas de peso (dropset) cuenta como una sola serie.
 - Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.
 - `elevacion-escapular` y `colgado-pasivo` usan la imagen de otro ejercicio con el mismo gesto; la de colgado es un fotograma sin color.
@@ -78,7 +78,8 @@ npm run build
 - Las imágenes son de Gym visual: mantén el texto «© Gym visual» y el enlace a gymvisual.com. Un ejercicio sin imagen no lleva `media`.
 
 ## Estilo
-- Fuentes: Barlow Condensed (títulos y cifras) y Barlow (texto)
+- Aspecto de app de Apple: letra del sistema (`font-display` para títulos, `font-figure` para cifras), listas agrupadas en tarjeta y menú flotante. Cristal (Liquid Glass): `glass` en tarjetas y botones, `glass-float` (con desenfoque, cuesta más) solo en lo que flota, y `glass-rim` para el borde de luz de lo que ya tiene color; campos y pistas, `bg-fill`. Detrás hay una luz roja suave (`--glow-1`, `--glow-2`), menos en el descanso, que es negro puro. El contraste se mide con el peor fondo Sin marcos: se separa con color de fondo
+- El rojo es para lo que se toca o se está haciendo; una pantalla, un solo botón rojo
 - Colores solo con las variables de `globals.css`; cada color nuevo necesita su valor en los dos temas y contraste ≥ 4,5
 - Texto ≥ 13 px, zonas de toque ≥ 44 px, iconos SVG de `icons.jsx`, textos en español
 - El cuerpo en 3D solo dibuja si algo cambia (`frameloop="demand"`); una animación, solo mientras se ve y no está en pausa. Con «reducir movimiento» empieza en pausa

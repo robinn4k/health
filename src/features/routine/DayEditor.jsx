@@ -36,7 +36,7 @@ export default function DayEditor({ day, routine, workout, onMessage }) {
           onChange={(e) => handleName(e.target.value)}
           onBlur={() => setName(null)}
           onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
-          className="min-h-12 w-full rounded-control border-2 border-line bg-bg px-3 text-body"
+          className="min-h-12 w-full rounded-control bg-fill px-3 text-body"
         />
       </label>
       <p className="mt-4 text-small text-muted">
@@ -46,7 +46,7 @@ export default function DayEditor({ day, routine, workout, onMessage }) {
       </p>
 
       {day.exercises.length > 0 && (
-        <ol ref={drag.listRef} className="mt-2 border-t border-line">
+        <ol ref={drag.listRef} className="mt-2 rounded-card glass px-4">
           {day.exercises.map((exercise, i) => {
             const isOpen = exercise.id === openId;
             // Los pesos que Entreno va a proponer.
@@ -54,7 +54,7 @@ export default function DayEditor({ day, routine, workout, onMessage }) {
             return (
               <li
                 key={exercise.id} style={drag.getStyle(i)}
-                className={`border-b border-line bg-bg ${drag.isDragging(i) ? 'relative z-10 rounded-control shadow-lg' : ''}`}
+                className={`border-b border-line last:border-b-0 ${drag.isDragging(i) ? 'relative z-10 rounded-control bg-surface shadow-lg' : ''}`}
               >
                 <div className="flex items-center gap-1">
                   <button

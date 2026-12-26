@@ -14,7 +14,6 @@ const THEME_OPTIONS = [
 ];
 const REST_TOGGLE = REST_OPTIONS.map(value => ({ value, label: `${value} s` }));
 
-
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const describe = (data) => {
   const { sessions, notes } = countData(data);
@@ -30,7 +29,6 @@ export default function SettingsSheet({ settings, onClose }) {
         </Group>
         <Group title="Descanso entre series">
           <SegmentedToggle label="Descanso" options={REST_TOGGLE} value={settings.rest} onChange={(rest) => settings.update({ rest })} />
-          <p className="mt-2 text-small text-muted">El aviso suena con la app abierta. En modo silencio puede que solo veas el cambio de color.</p>
         </Group>
         <BackupGroup />
         <AccountPanel />
@@ -84,7 +82,7 @@ function BackupGroup() {
   return (
     <Group title="Copia de tus datos">
       {backup ? (
-        <div role="alertdialog" aria-label="Confirmar importación" className="rounded-card border-2 border-accent-text p-4">
+        <div role="alertdialog" aria-label="Confirmar importación" className="rounded-card glass p-4">
           <p className="text-body font-semibold">¿Sustituir tus datos?</p>
           <p className="text-small text-muted mt-1">
             La copia{backup.exportedAt && ` del ${new Date(backup.exportedAt).toLocaleDateString('es-ES')}`} tiene {describe(backup.data)}.
@@ -92,7 +90,7 @@ function BackupGroup() {
           </p>
           <div className="grid grid-cols-2 gap-2 mt-4">
             <Button onClick={() => setBackup(null)}>Cancelar</Button>
-            <Button variant="accent" onClick={handleImport}>Sustituir</Button>
+            <Button variant="primary" onClick={handleImport}>Sustituir</Button>
           </div>
         </div>
       ) : (

@@ -7,6 +7,8 @@ export default function RestScreen({ timer, title, detail }) {
   const { isOver } = timer;
   return (
     <section className={`flex min-h-screen-area flex-col px-5 pb-5 wide:fixed wide:inset-y-0 wide:right-0 wide:left-rail wide:grid wide:grid-cols-2 wide:items-center wide:gap-10 wide:px-10 ${isOver ? 'bg-accent text-on-accent' : 'bg-rest text-on-rest'}`}>
+      {/* El mismo color hasta los bordes, también detrás del menú. */}
+      <div className={`fixed inset-0 -z-1 ${isOver ? 'bg-accent' : 'bg-rest'}`} />
       <div className={`fixed inset-x-0 top-0 z-50 h-safe-top ${isOver ? 'bg-accent' : 'bg-rest'}`} />
       <div className="my-auto py-6">
         {isOver ? (
@@ -21,9 +23,9 @@ export default function RestScreen({ timer, title, detail }) {
       <div className="wide:max-w-app">
         <p className="text-body">{title}</p>
         <p className="font-display text-title">{detail}</p>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button variant="outline" size="lg" onClick={() => (isOver ? timer.start(30) : timer.extend(30))}>+30 s</Button>
-          <Button size="lg" className={isOver ? 'bg-white text-accent!' : 'bg-on-rest! text-rest!'} onClick={isOver ? timer.stop : timer.skip}>{isOver ? 'Seguir' : 'Saltar'}</Button>
+        <div className="mt-5 flex justify-between wide:justify-start wide:gap-6">
+          <Button className="size-22 bg-rest-fill! text-on-rest!" onClick={() => (isOver ? timer.start(30) : timer.extend(30))}>+30 s</Button>
+          <Button className={`size-22 ${isOver ? 'bg-white! text-accent!' : 'bg-accent! text-on-accent!'}`} onClick={isOver ? timer.stop : timer.skip}>{isOver ? 'Seguir' : 'Saltar'}</Button>
         </div>
       </div>
     </section>
@@ -51,7 +53,7 @@ function Countdown({ endsAt, total }) {
 
   return (
     <>
-      <p ref={clock} role="timer" className="whitespace-nowrap text-center font-display text-clock" />
+      <p ref={clock} role="timer" className="whitespace-nowrap text-center text-clock font-extralight tracking-tight" />
       <p className="mt-8 text-center text-body font-semibold">Descanso</p>
       <div className="mt-6 h-2 overflow-hidden rounded-full bg-on-rest/20">
         <div ref={bar} className="h-full origin-left bg-accent" />

@@ -33,7 +33,7 @@ export default function App() {
 
   return (
     <div className="pl-rail pr-safe-right">
-      <div className="fixed inset-x-0 top-0 z-40 h-safe-top bg-status-bar" />
+      <div className="fixed inset-x-0 top-0 z-40 h-safe-top bg-status-bar backdrop-blur-xl" />
       <main className={`mx-auto ${isWide ? 'max-w-wide' : 'max-w-app wide:max-w-page'} pt-safe-top pb-nav`}>
         {hasWriteError && (
           <p role="alert" className="bg-accent text-on-accent px-5 py-3 text-small font-semibold">
