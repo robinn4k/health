@@ -15,7 +15,7 @@ const PRELOAD_DELAY = 1500;
 
 export default function WorkoutTab({ daily, workout, routine, notes, settings, goTo }) {
   const [sheet, setSheet] = useState(null); // null | 'list' | 'detail' | 'progress'
-  const timer = useRestTimer(settings.sound);
+  const timer = useRestTimer();
 
   const day = routine.days.find(d => d.id === (daily.activeDay ?? workout.suggestedDay)) ?? routine.days[0];
   const storedSets = workout.getTodaySets(day.id);

@@ -53,12 +53,14 @@
   --body-height: min(440px, 56dvh);
   --timer-size: min(200px, 26dvh);
   --clock-size: min(25.4vw, 150px, 26dvh);
-  --plate-size: 100vw; /* tope del disco grande; en vertical lo limita el ancho */
+  /* Disco grande: el alto que deja libre lo demás, para que quepa sin bajar */
+  --plate-size: clamp(100px, 100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 536px, 230px);
 
   @variant wide {
     --nav-bottom: env(safe-area-inset-bottom);
     --nav-side: calc(88px + env(safe-area-inset-left));
     --body-height: clamp(200px, 100dvh - 300px, 560px);
+    --plate-size: 300px;
   }
   @variant short {
     --timer-size: 40dvh;

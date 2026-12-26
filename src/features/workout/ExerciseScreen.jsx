@@ -31,26 +31,22 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
       <div>
         <div className="flex justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className={`font-display text-balance ${exercise.name.length > LONG_NAME ? 'text-long' : 'text-hero'} short:text-title`}>{exercise.name}</h1>
+            <h1 className={`font-display text-balance ${exercise.name.length > LONG_NAME ? 'text-title' : 'text-long wide:text-hero'} short:text-title`}>{exercise.name}</h1>
             {exercise.hint && <p className="mt-2 text-small text-muted">{exercise.hint}</p>}
             <p className="mt-2 text-small text-muted">
               {lastWeights
-                ? <>Última vez<br /><span className="font-semibold text-text">{formatWeights(exercise, lastWeights)}</span></>
+                ? <>Última vez: <span className="font-semibold text-text">{formatWeights(exercise, lastWeights)}</span></>
                 : lastSets && exercise.kind === 'timed' ? 'Hecho la última vez' : 'Primera vez'}
             </p>
           </div>
-          <button type="button" aria-label="Imagen, nota y opciones" onClick={onShowDetail} className="w-[36%] shrink-0 self-start">
+          <button type="button" aria-label="Imagen, nota y opciones" onClick={onShowDetail} className="w-24 shrink-0 self-start wide:w-[36%]">
             <ExerciseImage key={exercise.id} exercise={exercise} />
           </button>
         </div>
         {note && <p className="mt-3 border-l-4 border-accent-text pl-3 text-small">{note}</p>}
       </div>
 
-      <div className="my-auto py-4 short:py-0">
-        <Plates exercise={exercise} weights={weights} selected={selected} onSelect={setPlate} />
-      </div>
-
-      <div className="flex gap-2 wide:mb-11 wide:self-end">
+      <div className="mt-4 flex gap-1 wide:col-start-1 wide:row-start-2 wide:mb-11 wide:self-end">
         {sets.map((set, i) => (
           <button
             key={i}
@@ -58,8 +54,8 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
             disabled={!set.done}
             aria-label={set.done ? `Serie ${i + 1} hecha. Tocar para desmarcar` : `Serie ${i + 1}`}
             onClick={() => onChangeSets(patchSet(i, { done: false, isOwn: true }))}
-            className={`flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-control border-2 px-2 text-small font-semibold ${
-              set.done ? 'border-done text-done' : i === active ? 'border-text' : 'border-line text-muted'
+            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control px-2 text-small font-semibold ${
+              set.done ? 'text-done' : i === active ? 'bg-surface' : 'text-muted'
             }`}
           >
             Serie {i + 1}{set.done && <CheckIcon size={18} />}
@@ -67,12 +63,17 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
         ))}
       </div>
 
-      <div className="sticky bottom-nav z-10 -mx-5 bg-bg px-5 pt-3 wide:static wide:mx-0 wide:px-0 short:pt-0">
+      <div className="my-auto py-4 wide:col-start-2 wide:row-start-1 short:py-0">
+        <Plates exercise={exercise} weights={weights} selected={selected} onSelect={setPlate} />
+      </div>
+
+      <div className="sticky bottom-nav z-10 -mx-5 bg-bg px-5 pt-3 wide:static wide:col-start-2 wide:row-start-2 wide:mx-0 wide:px-0 short:pt-0">
         {exercise.kind !== 'timed' && !isDone && (
           <div className="mb-3">
             <WeightStepper
               key={`${active}-${selected}`}
               label={exercise.kind === 'added' ? 'Lastre' : PLATE_NAMES[selected]}
+              hidesLabel={exercise.kind !== 'added'}
               unit="kg"
               weight={weights[selected]}
               step={exercise.step}

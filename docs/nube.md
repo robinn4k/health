@@ -23,7 +23,7 @@ Quitarlo no borra sus datos: están en `users/{uid}/records`. Quien administra e
 ## Varias cuentas
 - Cada cuenta tiene sus entrenos, notas y rutina. Quien entra por primera vez empieza con la rutina original, sin pesos (`STARTER`).
 - Si en un dispositivo entra otra cuenta, los datos de la anterior se apartan en `plan_fitness_account_<uid>` y vuelven cuando esa cuenta entra de nuevo.
-- El tema, el descanso, el sonido y las veces por semana son del dispositivo, no de la cuenta.
+- El tema, el descanso y las veces por semana son del dispositivo, no de la cuenta.
 
 ## Qué se guarda
 - En la nube: entrenos, notas y la rutina, en `users/{uid}/records`. El estado del día se queda en el móvil.
