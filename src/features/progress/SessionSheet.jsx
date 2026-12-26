@@ -8,7 +8,7 @@ import { formatDate } from './format';
 export default function SessionSheet({ session, dayName, onClose }) {
   return (
     <BottomSheet title={`${dayName}, ${formatDate(session.time, { day: 'numeric', month: 'long' })}`} onClose={onClose}>
-      <ul className="rounded-card bg-surface px-4">
+      <ul className="rounded-card glass px-4">
         {session.exercises.map(({ id, sets }) => {
           const exercise = getExercise(id);
           const base = exercise ? getBase(id) : {};

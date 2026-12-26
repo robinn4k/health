@@ -15,7 +15,7 @@ const Ring = ({ isOn }) => <span className={`absolute inset-0 rounded-full borde
 export default function Plates({ exercise, weights, selected, onSelect }) {
   if (exercise.kind === 'timed') {
     return (
-      <div style={{ maxWidth: 'var(--plate-size)', containerType: 'inline-size' }} className="relative mx-auto grid aspect-square w-[62%] place-content-center place-items-center rounded-full bg-surface">
+      <div style={{ maxWidth: 'var(--plate-size)', containerType: 'inline-size' }} className="relative mx-auto grid aspect-square w-[62%] place-content-center place-items-center rounded-full glass">
         <Ring isOn />
         <span className="font-figure text-hero font-bold">{exercise.time}</span>
       </div>
@@ -35,7 +35,7 @@ export default function Plates({ exercise, weights, selected, onSelect }) {
             aria-label={`${PLATE_NAMES[i]}: ${text}`}
             onClick={() => onSelect(i)}
             style={{ width: `${sizes[i]}%`, containerType: 'inline-size' }}
-            className="relative grid aspect-square shrink-0 place-items-center rounded-full bg-surface font-figure font-bold"
+            className="relative grid aspect-square shrink-0 place-items-center rounded-full glass font-figure font-bold"
           >
             <Ring isOn={i === selected} />
             <span style={{ fontSize: fontSize(text), lineHeight: 1 }}>{text}</span>

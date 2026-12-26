@@ -39,7 +39,7 @@ export default function TodayTab({ daily, workout, routine, settings, goTo }) {
         <IconButton label="Ajustes" icon={SettingsIcon} onClick={() => setShowSettings(true)} />
       </header>
 
-      <section className="rounded-card bg-surface p-5">
+      <section className="rounded-card glass p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-small font-semibold text-accent-text">{hasStarted ? 'Entreno de hoy' : 'Hoy toca'}</p>

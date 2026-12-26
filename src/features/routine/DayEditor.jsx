@@ -46,7 +46,7 @@ export default function DayEditor({ day, routine, workout, onMessage }) {
       </p>
 
       {day.exercises.length > 0 && (
-        <ol ref={drag.listRef} className="mt-2 rounded-card bg-surface px-4">
+        <ol ref={drag.listRef} className="mt-2 rounded-card glass px-4">
           {day.exercises.map((exercise, i) => {
             const isOpen = exercise.id === openId;
             // Los pesos que Entreno va a proponer.
@@ -54,7 +54,7 @@ export default function DayEditor({ day, routine, workout, onMessage }) {
             return (
               <li
                 key={exercise.id} style={drag.getStyle(i)}
-                className={`border-b border-line bg-surface last:border-b-0 ${drag.isDragging(i) ? 'relative z-10 rounded-control shadow-lg' : ''}`}
+                className={`border-b border-line last:border-b-0 ${drag.isDragging(i) ? 'relative z-10 rounded-control bg-surface shadow-lg' : ''}`}
               >
                 <div className="flex items-center gap-1">
                   <button

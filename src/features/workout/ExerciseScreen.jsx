@@ -43,10 +43,10 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
             <ExerciseImage key={exercise.id} exercise={exercise} />
           </button>
         </div>
-        {note && <p className="mt-3 rounded-control bg-surface px-3 py-2 text-small">{note}</p>}
+        {note && <p className="mt-3 rounded-control glass px-3 py-2 text-small">{note}</p>}
       </div>
 
-      <div className="mt-4 flex rounded-full bg-fill p-0.5 wide:col-start-1 wide:row-start-2 wide:mb-11 wide:self-end">
+      <div className="mt-4 flex rounded-full bg-fill p-0.5 glass-rim wide:col-start-1 wide:row-start-2 wide:mb-11 wide:self-end">
         {sets.map((set, i) => (
           <button
             key={i}
@@ -55,7 +55,7 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
             aria-label={set.done ? `Serie ${i + 1} hecha. Tocar para desmarcar` : `Serie ${i + 1}`}
             onClick={() => onChangeSets(patchSet(i, { done: false, isOwn: true }))}
             className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-small font-semibold ${
-              set.done ? 'text-done' : i === active ? 'bg-thumb shadow-sm' : 'text-muted'
+              set.done ? 'text-done' : i === active ? 'bg-thumb glass-rim' : 'text-muted'
             }`}
           >
             Serie {i + 1}{set.done && <CheckIcon size={18} />}
@@ -67,7 +67,7 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
         <Plates exercise={exercise} weights={weights} selected={selected} onSelect={setPlate} />
       </div>
 
-      <div className="sticky bottom-nav z-10 -mx-5 bg-bg px-5 pt-3 wide:static wide:col-start-2 wide:row-start-2 wide:mx-0 wide:px-0 short:pt-0">
+      <div className="sticky bottom-nav z-10 -mx-5 px-5 backdrop-blur-xl wide:backdrop-blur-none pt-3 wide:static wide:col-start-2 wide:row-start-2 wide:mx-0 wide:px-0 short:pt-0">
         {exercise.kind !== 'timed' && !isDone && (
           <div className="mb-3">
             <WeightStepper
@@ -88,7 +88,7 @@ export default function ExerciseScreen({ exercise, sets, lastSets, next, note, o
           : <Button variant="primary" size="lg" className="w-full" onClick={handleDone}>Serie hecha</Button>}
         <div className="flex items-center gap-3">
           {onResumeRest && (
-            <button type="button" onClick={onResumeRest} className="my-2 min-h-11 shrink-0 short:my-0 rounded-full bg-fill px-4 text-small font-semibold text-accent-text">
+            <button type="button" onClick={onResumeRest} className="my-2 min-h-11 shrink-0 short:my-0 rounded-full glass px-4 text-small font-semibold text-accent-text">
               Volver al descanso
             </button>
           )}

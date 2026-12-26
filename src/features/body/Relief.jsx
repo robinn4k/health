@@ -11,7 +11,7 @@ export default function Relief() {
     <>
       <p className="text-body">¿Qué zona notas tensa?</p>
       <p className="mt-1 text-small text-muted">Son cuidados generales para molestias leves. No sustituyen a tu fisio ni a tu médico.</p>
-      <ul className="mt-4 rounded-card bg-surface px-4 wide:grid wide:grid-cols-2 wide:gap-x-8">
+      <ul className="mt-4 rounded-card glass px-4 wide:grid wide:grid-cols-2 wide:gap-x-8">
         {RELIEF.map(zone => (
           <li key={zone.id} className="border-b border-line last:border-b-0">
             <button type="button" onClick={() => setOpen(zone)} className="flex min-h-16 w-full items-center gap-3 py-3 text-left">

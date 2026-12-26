@@ -59,7 +59,7 @@ export default function MySets({ workout, days, settings, goTo }) {
             selectedId={selectedId}
             onSelect={setSelectedId}
           >
-            <div aria-live="polite" className="mt-2 flex min-h-16 items-center justify-between gap-3 rounded-card bg-surface px-4 py-2">
+            <div aria-live="polite" className="mt-2 flex min-h-16 items-center justify-between gap-3 rounded-card glass px-4 py-2">
               {selected ? (
                 <>
                   <span>
@@ -110,7 +110,7 @@ export default function MySets({ workout, days, settings, goTo }) {
             </p>
           )}
 
-          <ul className="mt-3 rounded-card bg-surface px-4">
+          <ul className="mt-3 rounded-card glass px-4">
             {muscles.map(({ id, name, sets }) => (
               <li key={id} className="border-b border-line last:border-b-0">
                 <button type="button" onClick={() => openMuscle(id)} className="flex min-h-14 w-full items-center gap-3 text-left">

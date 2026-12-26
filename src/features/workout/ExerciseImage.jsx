@@ -31,7 +31,7 @@ export default function ExerciseImage({ exercise, className = '' }) {
 
   if (!exercise.media || hasFailed) {
     return (
-      <div className={`grid aspect-square place-items-center rounded-card bg-surface text-muted ${className}`}>
+      <div className={`grid aspect-square place-items-center rounded-card glass text-muted ${className}`}>
         <span className="grid justify-items-center gap-1 text-label"><WorkoutIcon size={36} />Sin imagen</span>
       </div>
     );

@@ -23,7 +23,7 @@ export default function ExerciseProgress({ progress, onClose }) {
       {points.length > 1 && <WeightChart base={base} points={points} />}
 
       {best && (
-        <section className="mt-5 rounded-card bg-surface p-4 first:mt-0">
+        <section className="mt-5 rounded-card glass p-4 first:mt-0">
           <h3 className="text-small text-muted">Tu mejor marca</h3>
           <p className="font-display text-hero">{base.kind === 'added' && best.kg === 0 ? 'Sin lastre' : `${base.kind === 'added' ? '+' : ''}${formatNumber(best.kg)} kg`}</p>
           <p className="mt-1 text-small text-muted">{formatDate(best.time)}</p>
@@ -35,7 +35,7 @@ export default function ExerciseProgress({ progress, onClose }) {
       )}
 
       <h3 className="mt-6 font-display text-title">Cada día</h3>
-      <ul className="mt-2 rounded-card bg-surface px-4">
+      <ul className="mt-2 rounded-card glass px-4">
         {days.slice(0, limit).map(({ time, sets, weights }) => (
           <li key={time} className="flex justify-between gap-3 border-b border-line last:border-b-0 py-3 text-small">
             <span>

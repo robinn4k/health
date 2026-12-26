@@ -7,6 +7,8 @@ export default function RestScreen({ timer, title, detail }) {
   const { isOver } = timer;
   return (
     <section className={`flex min-h-screen-area flex-col px-5 pb-5 wide:fixed wide:inset-y-0 wide:right-0 wide:left-rail wide:grid wide:grid-cols-2 wide:items-center wide:gap-10 wide:px-10 ${isOver ? 'bg-accent text-on-accent' : 'bg-rest text-on-rest'}`}>
+      {/* El mismo color hasta los bordes, también detrás del menú. */}
+      <div className={`fixed inset-0 -z-1 ${isOver ? 'bg-accent' : 'bg-rest'}`} />
       <div className={`fixed inset-x-0 top-0 z-50 h-safe-top ${isOver ? 'bg-accent' : 'bg-rest'}`} />
       <div className="my-auto py-6">
         {isOver ? (

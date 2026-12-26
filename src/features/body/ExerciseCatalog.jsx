@@ -26,7 +26,7 @@ function Section({ title, exercises, pageSize, renderExercise }) {
   return (
     <section className="mt-4">
       <h2 className="font-display text-title">{title}</h2>
-      <ul className="mt-2 rounded-card bg-surface px-4">{exercises.slice(0, limit).map(renderExercise)}</ul>
+      <ul className="mt-2 rounded-card glass px-4">{exercises.slice(0, limit).map(renderExercise)}</ul>
       {hidden > 0 && (
         <Button className="mt-3 w-full" onClick={() => setLimit(limit + 40)}>
           Ver más: quedan {hidden}<span className="sr-only"> en {title}</span>
@@ -67,7 +67,7 @@ export default function ExerciseCatalog({ days, onAdd, addTo, isWide = false }) 
           selectedId={area}
           onSelect={(id) => setArea(id ?? '')}
         >
-          <div className="mt-2 flex min-h-16 items-center justify-between gap-3 rounded-card bg-surface px-4 py-2">
+          <div className="mt-2 flex min-h-16 items-center justify-between gap-3 rounded-card glass px-4 py-2">
             {area ? (
               <>
                 <span>

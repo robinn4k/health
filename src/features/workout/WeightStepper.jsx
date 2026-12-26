@@ -40,7 +40,7 @@ export default function WeightStepper({ label, hidesLabel = false, unit, weight,
 
 function StepButton({ label, icon: Icon, onClick }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick} className="grid h-14 place-items-center rounded-full bg-fill">
+    <button type="button" aria-label={label} onClick={onClick} className="grid h-14 place-items-center rounded-full glass transition-transform duration-300 ease-liquid active:scale-105">
       <Icon size={28} />
     </button>
   );

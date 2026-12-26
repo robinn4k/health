@@ -73,7 +73,7 @@ export default function RoutineTab({ daily, workout, routine, settings, goTo }) 
       {(isWide || panel === 'day') && routine.isCustom && (
         <div className="mt-8 lg:max-w-107">
           {isConfirming ? (
-            <div role="alertdialog" aria-label="Volver a la rutina original" className="rounded-card bg-surface p-4">
+            <div role="alertdialog" aria-label="Volver a la rutina original" className="rounded-card glass p-4">
               <p className="text-body font-semibold">¿Volver a la rutina original?</p>
               <p className="mt-1 text-small text-muted">Se quitan todos tus cambios en los tres días. Los entrenos guardados no cambian.</p>
               <div className="mt-4 grid grid-cols-2 gap-2">

@@ -78,7 +78,7 @@ npm run build
 - Las imágenes son de Gym visual: mantén el texto «© Gym visual» y el enlace a gymvisual.com. Un ejercicio sin imagen no lleva `media`.
 
 ## Estilo
-- Aspecto de app de Apple: letra del sistema (`font-display` para títulos, `font-figure` para cifras), fondo gris o negro con tarjetas (`bg-surface`), botones y campos `bg-fill`, listas agrupadas en tarjeta y menú flotante. Sin marcos: se separa con color de fondo
+- Aspecto de app de Apple: letra del sistema (`font-display` para títulos, `font-figure` para cifras), listas agrupadas en tarjeta y menú flotante. Cristal (Liquid Glass): `glass` en tarjetas y botones, `glass-float` (con desenfoque, cuesta más) solo en lo que flota, y `glass-rim` para el borde de luz de lo que ya tiene color; campos y pistas, `bg-fill`. Detrás hay una luz roja suave (`--glow-1`, `--glow-2`), menos en el descanso, que es negro puro. El contraste se mide con el peor fondo Sin marcos: se separa con color de fondo
 - El rojo es para lo que se toca o se está haciendo; una pantalla, un solo botón rojo
 - Colores solo con las variables de `globals.css`; cada color nuevo necesita su valor en los dos temas y contraste ≥ 4,5
 - Texto ≥ 13 px, zonas de toque ≥ 44 px, iconos SVG de `icons.jsx`, textos en español

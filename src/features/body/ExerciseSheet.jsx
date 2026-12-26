@@ -35,7 +35,7 @@ export default function ExerciseSheet({ exercise, days, onAdd, onClose }) {
           {place.isAlternative ? 'Es una alternativa' : 'Está'} en tu rutina, en {new Intl.ListFormat('es').format(place.days)}.
         </p>
       )}
-      {back && <p className="mt-3 rounded-card bg-surface p-4 text-small font-semibold">Carga la espalda baja. Si tienes una lesión, pregunta antes a tu fisio.</p>}
+      {back && <p className="mt-3 rounded-card glass p-4 text-small font-semibold">Carga la espalda baja. Si tienes una lesión, pregunta antes a tu fisio.</p>}
 
       {onAdd && (
         <div role="group" aria-label="Añadir a la rutina" className="mt-4 grid gap-2">

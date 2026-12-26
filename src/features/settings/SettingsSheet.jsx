@@ -82,7 +82,7 @@ function BackupGroup() {
   return (
     <Group title="Copia de tus datos">
       {backup ? (
-        <div role="alertdialog" aria-label="Confirmar importación" className="rounded-card bg-surface p-4">
+        <div role="alertdialog" aria-label="Confirmar importación" className="rounded-card glass p-4">
           <p className="text-body font-semibold">¿Sustituir tus datos?</p>
           <p className="text-small text-muted mt-1">
             La copia{backup.exportedAt && ` del ${new Date(backup.exportedAt).toLocaleDateString('es-ES')}`} tiene {describe(backup.data)}.

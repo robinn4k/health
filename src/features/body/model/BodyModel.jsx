@@ -81,5 +81,5 @@ function Legend({ title, items }) {
 }
 
 function Message({ children }) {
-  return <div className="my-4 rounded-card bg-surface p-4 text-center text-small text-muted">{children}</div>;
+  return <div className="my-4 rounded-card glass p-4 text-center text-small text-muted">{children}</div>;
 }
