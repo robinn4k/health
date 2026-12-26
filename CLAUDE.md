@@ -65,6 +65,7 @@ npm run build
 - Hoy propone Pierna según las veces por semana de «Mis series» (`suggestDay`); la persona siempre puede elegir otro día.
 - En los ejercicios asistidos el peso es ayuda: menos es mejor (`progress.js`).
 - No se piden ni se muestran repeticiones: cada serie es al fallo o casi. Las antiguas se conservan en los datos.
+- El descanso es negro en los dos temas y muestra centésimas (`RestScreen.jsx`); al acabar, rojo.
 - Una serie con bajadas de peso (dropset) cuenta como una sola serie.
 - Cada serie suma 1 al músculo principal y 0,5 al secundario. Un ejercicio nuevo necesita su fila en `EXERCISE_MUSCLES`; la tabla la aprueba la persona, no la cambies sin preguntar.
 - `elevacion-escapular` y `colgado-pasivo` usan la imagen de otro ejercicio con el mismo gesto; la de colgado es un fotograma sin color.

@@ -1,12 +1,13 @@
+import { useLayoutEffect, useRef } from 'react';
 import Button from '../../shared/ui/Button';
+import { formatRest } from './restClock';
 
-const formatTime = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-
-// Cuenta atrás en rojo. Al acabar, unos segundos con los colores cambiados.
+// Cuenta atrás sobre negro, en los dos temas. Al acabar, unos segundos en rojo.
 export default function RestScreen({ timer, title, detail }) {
   const { isOver } = timer;
   return (
-    <section className={`flex min-h-screen-area flex-col px-5 pb-5 wide:fixed wide:inset-y-0 wide:right-0 wide:left-rail wide:grid wide:grid-cols-2 wide:items-center wide:gap-10 wide:px-10 ${isOver ? 'bg-plate text-on-plate' : 'bg-accent text-on-accent'}`}>
+    <section className={`flex min-h-screen-area flex-col px-5 pb-5 wide:fixed wide:inset-y-0 wide:right-0 wide:left-rail wide:grid wide:grid-cols-2 wide:items-center wide:gap-10 wide:px-10 ${isOver ? 'bg-accent text-on-accent' : 'bg-rest text-on-rest'}`}>
+      <div className={`fixed inset-x-0 top-0 z-50 h-safe-top ${isOver ? 'bg-accent' : 'bg-rest'}`} />
       <div className="my-auto py-6">
         {isOver ? (
           <div role="alert">
@@ -14,13 +15,7 @@ export default function RestScreen({ timer, title, detail }) {
             <p className="mt-8 text-center text-body font-semibold">Descanso terminado</p>
           </div>
         ) : (
-          <>
-            <p role="timer" className="text-center font-display text-timer">{formatTime(timer.seconds)}</p>
-            <p className="mt-8 text-center text-body font-semibold">Descanso</p>
-            <div className="mt-6 h-2 rounded-full bg-on-accent/30">
-              <div className="h-full rounded-full bg-on-accent" style={{ width: `${timer.progress * 100}%` }} />
-            </div>
-          </>
+          <Countdown endsAt={timer.endsAt} total={timer.total} />
         )}
       </div>
       <div className="wide:max-w-app">
@@ -28,9 +23,39 @@ export default function RestScreen({ timer, title, detail }) {
         <p className="font-display text-title">{detail}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button variant="outline" size="lg" onClick={() => (isOver ? timer.start(30) : timer.extend(30))}>+30 s</Button>
-          <Button size="lg" variant={isOver ? 'accent' : 'secondary'} className={isOver ? '' : 'bg-white text-accent!'} onClick={timer.stop}>{isOver ? 'Seguir' : 'Saltar'}</Button>
+          <Button size="lg" className={isOver ? 'bg-white text-accent!' : 'bg-on-rest! text-rest!'} onClick={timer.stop}>{isOver ? 'Seguir' : 'Saltar'}</Button>
         </div>
       </div>
     </section>
+  );
+}
+
+// Escribe directamente en la página: con estado, React repasaría la pantalla de
+// Entreno en cada fotograma.
+function Countdown({ endsAt, total }) {
+  const clock = useRef(null);
+  const bar = useRef(null);
+
+  // De maquetación, para que se detenga antes de que el reloj salga de la página.
+  useLayoutEffect(() => {
+    let frame;
+    const draw = () => {
+      const left = endsAt - Date.now();
+      clock.current.textContent = formatRest(left);
+      bar.current.style.transform = `scaleX(${Math.min(1, Math.max(0, left / total))})`;
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, [endsAt, total]);
+
+  return (
+    <>
+      <p ref={clock} role="timer" className="whitespace-nowrap text-center font-display text-clock" />
+      <p className="mt-8 text-center text-body font-semibold">Descanso</p>
+      <div className="mt-6 h-2 overflow-hidden rounded-full bg-on-rest/20">
+        <div ref={bar} className="h-full origin-left bg-accent" />
+      </div>
+    </>
   );
 }
