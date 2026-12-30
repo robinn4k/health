@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { EXERCISES } from '../src/features/body/exercises.js';
 import { countRoutineSets, getMuscleLoad } from '../src/features/body/muscleLoad.js';
 import {
-  ORIGINAL, addExercise, findInRoutine, getAlternatives, isInDay, moveToDay, removeExercise, renameDay,
+  ORIGINAL, addExercise, applyPlan, hasPlan, findInRoutine, getAlternatives, isInDay, moveToDay, removeExercise, renameDay,
   resolveRoutine, setAlternative, moveToPlace, STARTER, swapPlaces, updateExercise,
 } from '../src/features/routine/routine.js';
+import { PLANS } from '../src/features/routine/plans.js';
 import { workoutDays } from '../src/features/workout/data/workout.js';
 import { formatWeights, getLastTime, planSets } from '../src/features/workout/workoutLog.js';
 import { isRoutine } from '../src/shared/storage/routineFormat.js';
@@ -110,4 +111,23 @@ test('la rutina de inicio no trae pesos de nadie, tampoco al añadir', () => {
   assert.ok(!hasWeight(addExercise(STARTER, 'pierna', id)));
   assert.ok(!hasWeight(setAlternative(STARTER, 'pull', STARTER.days[1].exercises[0].id, id)));
   assert.deepEqual(STARTER.days.map(d => d.exercises.map(e => e.id)), ORIGINAL.days.map(d => d.exercises.map(e => e.id)));
+});
+
+test('poner un plan cambia solo ese día y conserva los pesos', () => {
+  for (const [dayId, plan] of Object.entries(PLANS)) {
+    for (const start of [ORIGINAL, STARTER]) {
+      const mine = updateExercise(updateExercise(start, dayId, 'sentadilla-goblet', { weights: ['24', '14'] }), dayId, 'prensa-piernas', { weights: ['120'] });
+      const next = clean(applyPlan(mine, dayId, plan));
+      assert.ok(isRoutine(next));
+      assert.deepEqual(ids(next, dayId), plan.items.map(e => e.id));
+      const [press] = day(next, dayId).exercises;
+      assert.deepEqual([press.weights, press.alternative.id, press.alternative.weights], [['120'], 'sentadilla-goblet', ['24', '14']]);
+      assert.ok(day(next, dayId).exercises.every(e => e.sets === 2 && (!e.alternative || e.alternative.sets === 2)));
+      assert.deepEqual(next.days.filter(d => d.id !== dayId), clean(mine.days.filter(d => d.id !== dayId)));
+      assert.ok(hasPlan(day(next, dayId), plan) && !hasPlan(day(mine, dayId), plan));
+      assert.deepEqual(clean(applyPlan(next, dayId, plan)), next);
+      const empty = { ...mine, days: mine.days.map(d => (d.id === dayId ? { ...d, exercises: [] } : d)) };
+      assert.deepEqual(ids(applyPlan(empty, dayId, plan), dayId), plan.items.map(e => e.id));
+    }
+  }
 });
