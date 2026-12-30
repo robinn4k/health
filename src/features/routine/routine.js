@@ -161,6 +161,25 @@ export const setAlternative = (routine, dayId, id, alternativeId) => editItems(r
   return alternativeId ? { ...rest, alternative: { ...newItem(routine, alternativeId), sets: item.sets } } : rest;
 }));
 
+// Cambia los ejercicios de un día por los de un plan (plans.js). Los que ya
+// estaban, también como alternativa, conservan sus pesos.
+export const applyPlan = (routine, dayId, plan) => editItems(routine, dayId, items => {
+  const known = new Map(items.flatMap(item => (item.alternative ? [item, item.alternative] : [item])).map(item => [item.id, item]));
+  const planned = new Set(plan.items.flatMap(({ id, alternative }) => [id, alternative]));
+  return plan.items.map(({ id, sets, alternative }) => {
+    const { alternative: current, ...item } = known.get(id) ?? newItem(routine, id);
+    const other = alternative ? known.get(alternative) ?? newItem(routine, alternative) : !planned.has(current?.id) && current;
+    if (!other) return { ...item, sets };
+    const { alternative: _, ...rest } = other;
+    return { ...item, sets, alternative: { ...rest, sets } };
+  });
+});
+
+// ¿Tiene ya el día los ejercicios del plan, en cualquier orden y con otras series?
+export const hasPlan = (day, plan) => (
+  day.exercises.length === plan.items.length && plan.items.every(({ id }) => day.exercises.some(e => e.id === id))
+);
+
 export function moveToDay(routine, fromId, toId, id) {
   const item = routine.days.find(day => day.id === fromId)?.exercises.find(e => e.id === id);
   const target = routine.days.find(day => day.id === toId);

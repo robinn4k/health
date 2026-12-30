@@ -4,10 +4,12 @@ import Button from '../../shared/ui/Button';
 import SegmentedToggle from '../../shared/ui/SegmentedToggle';
 import ExerciseCatalog from '../body/ExerciseCatalog';
 import { getExercise } from '../body/exercises';
+import { formatSets } from '../body/muscleLoad';
 import { preloadImages } from '../workout/ExerciseImage';
 import DayEditor from './DayEditor';
 import MuscleTotals from './MuscleTotals';
-import { addExercise } from './routine';
+import { PLANS } from './plans';
+import { addExercise, applyPlan, hasPlan } from './routine';
 
 const PANELS = [
   { value: 'day', label: 'Mi rutina' },
@@ -30,8 +32,28 @@ export default function RoutineTab({ daily, workout, routine, settings, goTo }) 
     setMessage(`${getExercise(id).name}: añadido a ${routine.days.find(d => d.id === toDayId).name}.`);
   }
 
+  const plan = PLANS[day.id];
+
+  function handlePlan() {
+    routine.change(r => applyPlan(r, day.id, plan));
+    preloadImages(plan.items.map(({ id }) => getExercise(id)));
+    setMessage(`${plan.title}: puesto en ${day.name}. Con «Deshacer» vuelves a lo que tenías.`);
+  }
+
   const dayPanel = (
     <>
+      {plan && !hasPlan(day, plan) && (
+        <section className="mb-5 rounded-card glass p-4">
+          <h2 className="text-body font-semibold">{plan.title}</h2>
+          <ol className="mt-1 list-inside list-decimal text-small text-muted">
+            {plan.items.map(({ id, sets, alternative }) => (
+              <li key={id}>{getExercise(id).name}{alternative && ` o ${getExercise(alternative).name.toLowerCase()}`} · {formatSets(sets)}</li>
+            ))}
+          </ol>
+          <Button variant="outline" className="mt-3 w-full" onClick={handlePlan}>Usar este plan</Button>
+          <p className="mt-2 text-small text-muted">Cambia los ejercicios de {day.name}. Tus pesos y entrenos guardados no se borran.</p>
+        </section>
+      )}
       <DayEditor key={day.id} day={day} routine={routine} workout={workout} onMessage={setMessage} />
       {!isWide && (
         <Button variant="primary" className="mt-4 w-full" onClick={() => { setPanel('catalog'); window.scrollTo(0, 0); }}>Añadir ejercicios</Button>

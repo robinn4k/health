@@ -84,7 +84,7 @@ export const workoutDays = [
         alternative: { id: 'plancha-frontal', name: 'Plancha frontal', target: 'Abdomen y oblicuos', hint: 'Con o sin disco', sets: 2, weights: ['0'], kind: 'added', step: 2.5, media: true },
       },
       { id: 'abdominales', name: 'Abdominales', target: 'Abdomen', sets: 2, weights: ['0'], kind: 'added', step: 2.5, media: true },
-      { id: 'prensa-piernas', name: 'Prensa de piernas', target: 'Cuádriceps y glúteo', hint: 'Opcional, si está libre', sets: 2, weights: [''], step: 5, media: true },
+      { id: 'prensa-piernas', name: 'Prensa de piernas', target: 'Cuádriceps y glúteo', hint: 'Si está libre', sets: 2, weights: [''], step: 5, media: true },
     ],
   },
 ];
